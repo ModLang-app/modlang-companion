@@ -67,7 +67,7 @@
   <ModlangLogAnalyze>Analyze error log</ModlangLogAnalyze>
   <ModlangLogNoFile>Could not find the log file.</ModlangLogNoFile>
   <ModlangLogFailed>Failed to send the log. Please try again later.</ModlangLogFailed>
-  <ModlangLogTooBig>The log is too large.</ModlangLogTooBig>
+  <ModlangLogTooBig>The log is too large. Drop the file on the website error-log page, which automatically sends only its beginning and end.</ModlangLogTooBig>
   <ModlangLogPreviewTitle>Log preview before sending</ModlangLogPreviewTitle>
   <ModlangLogSize>Log size: {0} KB</ModlangLogSize>
   <ModlangLogMasked>Masked items: {0}</ModlangLogMasked>
@@ -81,6 +81,13 @@
   <ModlangLogNoErrors>No errors.</ModlangLogNoErrors>
   <ModlangLogTimes>({0} times)</ModlangLogTimes>
   <ModlangLogSeeInDict>See in dictionary</ModlangLogSeeInDict>
+  <ModlangLogSteps>What to do</ModlangLogSteps>
+  <ModlangLogSecFatal>Fatal</ModlangLogSecFatal>
+  <ModlangLogSecCheck>Needs a look</ModlangLogSecCheck>
+  <ModlangLogSecIgnore>Safe to ignore</ModlangLogSecIgnore>
+  <ModlangLogShowIgnored>Show {0} ignorable error types</ModlangLogShowIgnored>
+  <ModlangLogHideIgnored>Hide {0} ignorable error types</ModlangLogHideIgnored>
+  <ModlangLogFramework>Library mod</ModlangLogFramework>
 
   <!-- Authors -->
   <ModlangAuthorInfo>If you are a mod author, you can use Steam login to allow, deny, or request takedown of translations yourself.</ModlangAuthorInfo>

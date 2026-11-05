@@ -4,11 +4,20 @@ using Verse;
 
 namespace ModlangCompanion
 {
-    /// 로그 분석 결과 — 로드 상태/요약과 메시지 그룹, 의심 모드 목록을 보여준다.
+    /// 로그 분석 결과 — 판정/요약, 해야 할 일, 메시지 그룹(심각도별), 의심 모드 목록을 보여준다.
     public class Dialog_ModlangLogResult : Window
     {
         readonly Dictionary<string, object> data;
         Vector2 scroll;
+        bool showIgnored;
+
+        static readonly Color VerdictFailColor = new Color(0.85f, 0.25f, 0.25f);
+        static readonly Color VerdictWarnColor = new Color(0.9f, 0.75f, 0.2f);
+        static readonly Color VerdictOkColor = new Color(0.35f, 0.75f, 0.35f);
+        static readonly Color MutedColor = new Color(0.7f, 0.7f, 0.7f);
+
+        static readonly string[] SectionSeverities = { "fatal", "check", "ignore" };
+        static readonly string[] SectionHeadings = { "ModlangLogSecFatal", "ModlangLogSecCheck", "ModlangLogSecIgnore" };
 
         public Dialog_ModlangLogResult(Dictionary<string, object> data)
         {
@@ -24,38 +33,87 @@ namespace ModlangCompanion
         {
             const float btnH = 40f;
 
-            float width = inRect.width;
-            float y = 0f;
+            GameFont savedFont = Text.Font;
+            Text.Font = GameFont.Small;
 
-            Widgets.Label(new Rect(0f, y, width, 30f), "ModlangLogResultTitle".Translate());
-            y += 34f;
-
-            string summary = GetString(data, "summary") ?? "";
-            float summaryH = Text.CalcHeight(summary, width);
-            Widgets.Label(new Rect(0f, y, width, summaryH), summary);
-            y += summaryH + 6f;
-
-            string status = BuildStatus();
-            float statusH = Text.CalcHeight(status, width);
-            Widgets.Label(new Rect(0f, y, width, statusH), status);
-            y += statusH + 10f;
-
-            var outRect = new Rect(0f, y, width, Mathf.Max(inRect.height - y - btnH - 10f, 60f));
-            var viewRect = new Rect(0f, 0f, width - 20f, 0f);
-
-            float contentH = LayoutGroups(viewRect, viewRect.width, false);
-            if (contentH < outRect.height) contentH = outRect.height;
-            viewRect.height = contentH;
-
-            Widgets.BeginScrollView(outRect, ref scroll, viewRect);
-            LayoutGroups(viewRect, viewRect.width, true);
-            Widgets.EndScrollView();
-
-            float btnW = 220f;
-            var webRect = new Rect(width / 2f - btnW / 2f, inRect.height - btnH, btnW, btnH);
-            if (Widgets.ButtonText(webRect, "ModlangLogOpenWeb".Translate()))
+            try
             {
-                ModlangLinks.Open("/rimworld/log");
+                float width = inRect.width;
+                float y = 0f;
+
+                Widgets.Label(new Rect(0f, y, width, 30f), "ModlangLogResultTitle".Translate());
+                y += 34f;
+
+                string verdict = GetString(data, "verdict");
+                if (verdict != null) verdict = verdict.Trim().ToLower();
+                bool hasVerdict = !string.IsNullOrEmpty(verdict);
+
+                string summary = GetString(data, "summary");
+                string evidence = GetString(data, "evidence");
+
+                // 판정 줄 — verdict가 없으면 예전처럼 로드 상태 줄로 대체한다.
+                string mainLine = hasVerdict ? (summary ?? "") : BuildStatus();
+                Color? mainColor = null;
+                if (hasVerdict)
+                {
+                    if (verdict == "fail") mainColor = VerdictFailColor;
+                    else if (verdict == "warn") mainColor = VerdictWarnColor;
+                    else if (verdict == "ok") mainColor = VerdictOkColor;
+                }
+
+                if (!string.IsNullOrEmpty(mainLine))
+                {
+                    float mainH = Text.CalcHeight(mainLine, width);
+                    if (mainColor.HasValue)
+                    {
+                        Color oldColor = GUI.color;
+                        GUI.color = mainColor.Value;
+                        Widgets.Label(new Rect(0f, y, width, mainH), mainLine);
+                        GUI.color = oldColor;
+                    }
+                    else
+                    {
+                        Widgets.Label(new Rect(0f, y, width, mainH), mainLine);
+                    }
+                    y += mainH + 4f;
+                }
+
+                // 근거 줄 — 없으면 예전 로드 상태 줄(단, 위에 이미 상태 줄을 띄운 경우엔 생략).
+                string subLine = hasVerdict
+                    ? (!string.IsNullOrEmpty(evidence) ? evidence : BuildStatus())
+                    : evidence;
+
+                if (!string.IsNullOrEmpty(subLine))
+                {
+                    float subH = Text.CalcHeight(subLine, width);
+                    Color oldColor = GUI.color;
+                    GUI.color = MutedColor;
+                    Widgets.Label(new Rect(0f, y, width, subH), subLine);
+                    GUI.color = oldColor;
+                    y += subH + 6f;
+                }
+
+                var outRect = new Rect(0f, y, width, Mathf.Max(inRect.height - y - btnH - 10f, 60f));
+                var viewRect = new Rect(0f, 0f, width - 20f, 0f);
+
+                float contentH = LayoutBody(viewRect.width, false);
+                if (contentH < outRect.height) contentH = outRect.height;
+                viewRect.height = contentH;
+
+                Widgets.BeginScrollView(outRect, ref scroll, viewRect);
+                LayoutBody(viewRect.width, true);
+                Widgets.EndScrollView();
+
+                float btnW = 220f;
+                var webRect = new Rect(width / 2f - btnW / 2f, inRect.height - btnH, btnW, btnH);
+                if (Widgets.ButtonText(webRect, "ModlangLogOpenWeb".Translate()))
+                {
+                    ModlangLinks.Open("/rimworld/log");
+                }
+            }
+            finally
+            {
+                Text.Font = savedFont;
             }
         }
 
@@ -72,83 +130,253 @@ namespace ModlangCompanion
             return s;
         }
 
-        /// 그룹 목록을 배치한다. draw=false면 높이만 계산하고, true면 실제로 그린다.
-        float LayoutGroups(Rect viewRect, float width, bool draw)
+        /// 스크롤 본문을 배치한다. draw=false면 높이만 계산하고, true면 실제로 그린다.
+        float LayoutBody(float width, bool draw)
         {
+            GameFont savedFont = Text.Font;
             float y = 0f;
 
-            var groups = GetList(data, "groups");
-            if (groups == null || groups.Count == 0)
+            try
             {
-                const float rowH = 24f;
-                if (draw) Widgets.Label(new Rect(0f, y, width, rowH), "ModlangLogNoErrors".Translate());
-                return y + rowH;
-            }
+                Text.Font = GameFont.Small;
 
-            for (int gi = 0; gi < groups.Count; gi++)
-            {
-                var g = AsDict(groups[gi]);
-                if (g == null) continue;
-
-                string message = GetString(g, "message") ?? "";
-                int count = GetInt(g, "count");
-
-                bool truncated = message.Length > 300;
-                string display = truncated ? message.Substring(0, 300) + "…" : message;
-                string header = display + "  " + "ModlangLogTimes".Translate(count);
-
-                float headerH = Text.CalcHeight(header, width);
-                var headerRect = new Rect(0f, y, width, headerH);
-
-                if (draw)
+                // ── 해야 할 일 ───────────────────────────────────────────
+                var steps = GetList(data, "steps");
+                int validSteps = 0;
+                if (steps != null)
                 {
-                    Widgets.Label(headerRect, header);
-                    if (truncated) TooltipHandler.TipRegion(headerRect, message);
-                }
-                y += headerH + 2f;
-
-                var suspects = GetList(g, "suspects");
-                if (suspects != null)
-                {
-                    const float btnW = 140f;
-                    const float btnH = 24f;
-
-                    for (int si = 0; si < suspects.Count; si++)
+                    for (int i = 0; i < steps.Count; i++)
                     {
-                        var s = AsDict(suspects[si]);
-                        if (s == null) continue;
-
-                        string name = GetString(s, "name") ?? "";
-                        string pid = GetString(s, "package_id") ?? "";
-                        string advice = GetString(s, "advice") ?? "";
-                        string slug = GetString(s, "slug");
-
-                        string line = name;
-                        if (!string.IsNullOrEmpty(pid)) line += " (" + pid + ")";
-                        if (!string.IsNullOrEmpty(advice)) line += " — " + advice;
-
-                        bool hasSlug = !string.IsNullOrEmpty(slug);
-                        float textW = hasSlug ? width - btnW - 8f : width;
-                        float textH = Text.CalcHeight(line, textW);
-                        float rowH = Mathf.Max(textH, hasSlug ? btnH : 0f);
-
-                        if (draw)
-                        {
-                            Widgets.Label(new Rect(0f, y, textW, textH), line);
-                            if (hasSlug)
-                            {
-                                if (Widgets.ButtonText(new Rect(width - btnW, y, btnW, btnH), "ModlangLogSeeInDict".Translate()))
-                                    ModlangLinks.Open(ModlangLinks.SlugPath(slug));
-                            }
-                        }
-                        y += rowH + 2f;
+                        string st = steps[i] as string;
+                        if (!string.IsNullOrEmpty(st)) validSteps++;
                     }
                 }
 
-                y += 8f;
+                if (validSteps > 0)
+                {
+                    y = DrawHeading(y, width, "ModlangLogSteps".Translate(), draw);
+
+                    int n = 0;
+                    for (int i = 0; i < steps.Count; i++)
+                    {
+                        string st = steps[i] as string;
+                        if (string.IsNullOrEmpty(st)) continue;
+                        n++;
+
+                        string line = n + ". " + st;
+                        Text.Font = GameFont.Small;
+                        float h = Text.CalcHeight(line, width);
+                        if (draw) Widgets.Label(new Rect(0f, y, width, h), line);
+                        y += h + 2f;
+                    }
+                    y += 8f;
+                }
+
+                // ── 그룹 ────────────────────────────────────────────────
+                var groups = GetList(data, "groups");
+                int totalGroups = 0;
+                if (groups != null)
+                {
+                    for (int i = 0; i < groups.Count; i++)
+                        if (AsDict(groups[i]) != null) totalGroups++;
+                }
+
+                if (totalGroups == 0)
+                {
+                    if (validSteps == 0)
+                    {
+                        const float rowH = 24f;
+                        Text.Font = GameFont.Small;
+                        if (draw) Widgets.Label(new Rect(0f, y, width, rowH), "ModlangLogNoErrors".Translate());
+                        y += rowH;
+                    }
+                    return y;
+                }
+
+                bool toggleIgnored = false;
+
+                for (int si = 0; si < SectionSeverities.Length; si++)
+                {
+                    string sev = SectionSeverities[si];
+
+                    int sectionCount = 0;
+                    for (int i = 0; i < groups.Count; i++)
+                    {
+                        var g = AsDict(groups[i]);
+                        if (g == null) continue;
+                        if (SeverityOf(g) == sev) sectionCount++;
+                    }
+                    if (sectionCount == 0) continue;
+
+                    string head = SectionHeadings[si].Translate();
+                    head += " (" + sectionCount + ")";
+                    y = DrawHeading(y, width, head, draw);
+
+                    bool isIgnore = sev == "ignore";
+                    if (isIgnore)
+                    {
+                        const float toggleW = 320f;
+                        const float toggleH = 24f;
+
+                        string label = showIgnored
+                            ? "ModlangLogHideIgnored".Translate(sectionCount)
+                            : "ModlangLogShowIgnored".Translate(sectionCount);
+
+                        Text.Font = GameFont.Small;
+                        if (draw)
+                        {
+                            if (Widgets.ButtonText(new Rect(0f, y, toggleW, toggleH), label))
+                                toggleIgnored = true;
+                        }
+                        y += toggleH + 6f;
+
+                        if (!showIgnored) continue;
+                    }
+
+                    for (int i = 0; i < groups.Count; i++)
+                    {
+                        var g = AsDict(groups[i]);
+                        if (g == null) continue;
+                        if (SeverityOf(g) != sev) continue;
+                        y = DrawGroup(y, width, g, draw);
+                    }
+                    y += 8f;
+                }
+
+                if (toggleIgnored) showIgnored = !showIgnored;
+
+                return y;
+            }
+            finally
+            {
+                Text.Font = savedFont;
+            }
+        }
+
+        float DrawHeading(float y, float width, string text, bool draw)
+        {
+            Text.Font = GameFont.Small;
+            float h = Mathf.Max(Text.CalcHeight(text, width), 22f);
+            if (draw) Widgets.Label(new Rect(0f, y, width, h), text);
+            return y + h + 4f;
+        }
+
+        float DrawGroup(float y, float width, Dictionary<string, object> g, bool draw)
+        {
+            string message = GetString(g, "message") ?? "";
+            string explain = GetString(g, "explain_ko");
+            int count = GetInt(g, "count");
+
+            bool hasExplain = !string.IsNullOrEmpty(explain);
+
+            string main = hasExplain ? explain : message;
+            main = main + "  " + "ModlangLogTimes".Translate(count);
+
+            Text.Font = GameFont.Small;
+            float mainH = Text.CalcHeight(main, width);
+            if (draw) Widgets.Label(new Rect(0f, y, width, mainH), main);
+            y += mainH + 2f;
+
+            if (hasExplain && !string.IsNullOrEmpty(message))
+            {
+                bool truncated = message.Length > 160;
+                string display = truncated ? message.Substring(0, 160) + "…" : message;
+
+                Text.Font = GameFont.Tiny;
+                float msgH = Text.CalcHeight(display, width);
+                if (draw)
+                {
+                    var msgRect = new Rect(0f, y, width, msgH);
+                    Color oldColor = GUI.color;
+                    GUI.color = MutedColor;
+                    Widgets.Label(msgRect, display);
+                    GUI.color = oldColor;
+                    TooltipHandler.TipRegion(msgRect, message);
+                }
+                Text.Font = GameFont.Small;
+                y += msgH + 2f;
             }
 
+            var suspects = GetList(g, "suspects");
+            if (suspects != null && suspects.Count > 0)
+            {
+                const float btnW = 140f;
+                const float btnH = 24f;
+
+                for (int si = 0; si < suspects.Count; si++)
+                {
+                    var s = AsDict(suspects[si]);
+                    if (s == null) continue;
+
+                    string name = GetString(s, "name") ?? "";
+                    string pid = GetString(s, "package_id") ?? "";
+                    string slug = GetString(s, "slug");
+                    string reason = GetString(s, "reason") ?? "";
+                    string advice = GetAdvice(s);
+                    bool framework = GetBool(s, "framework");
+
+                    string line = framework
+                        ? "ModlangLogFramework".Translate().ToString() + " " + name
+                        : name;
+                    if (!string.IsNullOrEmpty(pid)) line += " (" + pid + ")";
+                    if (!string.IsNullOrEmpty(reason)) line += " — " + reason;
+                    if (!string.IsNullOrEmpty(advice)) line += " — " + advice;
+
+                    bool hasSlug = !string.IsNullOrEmpty(slug);
+                    float textW = hasSlug ? width - btnW - 8f : width;
+
+                    Text.Font = GameFont.Small;
+                    float textH = Text.CalcHeight(line, textW);
+                    float rowH = Mathf.Max(textH, hasSlug ? btnH : 0f);
+
+                    if (draw)
+                    {
+                        Widgets.Label(new Rect(0f, y, textW, textH), line);
+                        if (hasSlug)
+                        {
+                            if (Widgets.ButtonText(new Rect(width - btnW, y, btnW, btnH), "ModlangLogSeeInDict".Translate()))
+                                ModlangLinks.Open(ModlangLinks.SlugPath(slug));
+                        }
+                    }
+                    y += rowH + 2f;
+                }
+            }
+
+            y += 8f;
             return y;
+        }
+
+        static string SeverityOf(Dictionary<string, object> g)
+        {
+            string s = GetString(g, "severity");
+            if (string.IsNullOrEmpty(s)) return "check";
+            s = s.Trim().ToLower();
+            if (s == "fatal" || s == "ignore") return s;
+            return "check";
+        }
+
+        static string GetAdvice(Dictionary<string, object> s)
+        {
+            if (s == null) return "";
+            object v;
+            if (!s.TryGetValue("advice", out v) || v == null) return "";
+
+            string str = v as string;
+            if (str != null) return str;
+
+            var list = v as List<object>;
+            if (list != null)
+            {
+                var parts = new List<string>();
+                for (int i = 0; i < list.Count; i++)
+                {
+                    string p = list[i] as string;
+                    if (!string.IsNullOrEmpty(p)) parts.Add(p);
+                }
+                return string.Join(" / ", parts.ToArray());
+            }
+
+            return v.ToString();
         }
 
         static Dictionary<string, object> AsDict(object o)
