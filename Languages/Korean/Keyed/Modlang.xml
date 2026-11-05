@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModlangConsentState>정보 전송 동의: {0}</ModlangConsentState>
+  <ModlangYes>동의함</ModlangYes>
+  <ModlangNo>동의 안 함</ModlangNo>
+  <ModlangApiBase>서버</ModlangApiBase>
+</LanguageData>
