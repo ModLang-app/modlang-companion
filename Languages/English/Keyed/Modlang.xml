@@ -69,6 +69,17 @@
   <ModlangLogCancel>Cancel</ModlangLogCancel>
   <ModlangLogResultTitle>Log analysis result</ModlangLogResultTitle>
   <ModlangLogOpenWeb>Open web analysis page</ModlangLogOpenWeb>
+  <ModlangLogReportButton>Report to modLang</ModlangLogReportButton>
+  <ModlangReportTitle>Send an error report (optional, separate consent)</ModlangReportTitle>
+  <ModlangReportWhat>What is sent: the packageId list of enabled mods, the game version, the verdict, and for each error cluster (max 20) a generalized message (numbers, paths and hex masked), candidate cause packageIds, and up to three method names from the call path. The preview below is exactly what will be sent.</ModlangReportWhat>
+  <ModlangReportNot>Not sent: the raw log, file paths, user names, IP address, Steam ID, or anything you typed. Error messages may still contain in-game names, so please check the preview.</ModlangReportNot>
+  <ModlangReportKeep>Reports are stored anonymously, so once sent they cannot be traced back to you and individual deletion requests cannot be honored. They are deleted automatically after 180 days and used only to reflect real users' problems in the compatibility ledger. This consent is separate from the general consent above and is not stored.</ModlangReportKeep>
+  <ModlangReportPreview>Content to send (JSON)</ModlangReportPreview>
+  <ModlangReportConsentCheck>I agree to send the content above</ModlangReportConsentCheck>
+  <ModlangReportSend>Send report</ModlangReportSend>
+  <ModlangReportThanks>Thank you for the report.</ModlangReportThanks>
+  <ModlangReportFailed>Could not send the report. Please try again later.</ModlangReportFailed>
+  <ModlangReportLimit>You have exceeded today's report limit.</ModlangReportLimit>
   <ModlangLogLoadComplete>Load complete</ModlangLogLoadComplete>
   <ModlangLogLoadIncomplete>Load incomplete</ModlangLogLoadIncomplete>
   <ModlangLogLoadSeconds>Load time: {0} s</ModlangLogLoadSeconds>

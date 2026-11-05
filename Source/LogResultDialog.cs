@@ -105,10 +105,27 @@ namespace ModlangCompanion
                 Widgets.EndScrollView();
 
                 float btnW = 220f;
-                var webRect = new Rect(width / 2f - btnW / 2f, inRect.height - btnH, btnW, btnH);
-                if (Widgets.ButtonText(webRect, "ModlangLogOpenWeb".Translate()))
+                if (UserReport.HasReportable(data))
                 {
-                    ModlangLinks.Open("/rimworld/log");
+                    var reportRect = new Rect(width / 2f - btnW - 10f, inRect.height - btnH, btnW, btnH);
+                    if (Widgets.ButtonText(reportRect, "ModlangLogReportButton".Translate()))
+                    {
+                        Find.WindowStack.Add(new Dialog_ModlangReport(data));
+                    }
+
+                    var webRect = new Rect(width / 2f + 10f, inRect.height - btnH, btnW, btnH);
+                    if (Widgets.ButtonText(webRect, "ModlangLogOpenWeb".Translate()))
+                    {
+                        ModlangLinks.Open("/rimworld/log");
+                    }
+                }
+                else
+                {
+                    var webRect = new Rect(width / 2f - btnW / 2f, inRect.height - btnH, btnW, btnH);
+                    if (Widgets.ButtonText(webRect, "ModlangLogOpenWeb".Translate()))
+                    {
+                        ModlangLinks.Open("/rimworld/log");
+                    }
                 }
             }
             finally

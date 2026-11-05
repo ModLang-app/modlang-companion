@@ -441,4 +441,363 @@ namespace ModlangCompanion
             return "••••" + key.Substring(key.Length - 4);
         }
     }
+
+    /// 옵트인 익명 사용자 오류 리포트를 만든다(서버 스키마와 정확히 일치해야 함).
+    public static class UserReport
+    {
+        public const string ConsentVersion = "2026-11-06";
+        public const int MaxGroups = 20;
+        public const int MaxMods = 1000;
+        public const int BudgetBytes = 48000;
+        public const int MaxBytes = 65536;
+
+        static readonly Regex EmailRx = new Regex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
+        static readonly Regex Ipv4Rx = new Regex(@"\b\d{1,3}(?:\.\d{1,3}){3}\b", RegexOptions.Compiled);
+        static readonly Regex WinPathRx = new Regex(@"[A-Za-z]:[\\/]\S*", RegexOptions.Compiled);
+        static readonly Regex UnixPathRx = new Regex(@"(?<![\w<])/(?:[\w.\-<>]+/)+[\w.\-<>]*", RegexOptions.Compiled);
+        static readonly Regex HashRx = new Regex(@"<[0-9a-f]{16,}>", RegexOptions.Compiled);
+        static readonly Regex HexRx = new Regex(@"0x[0-9A-Fa-f]+", RegexOptions.Compiled);
+        static readonly Regex DigitRx = new Regex(@"\d+", RegexOptions.Compiled);
+        static readonly Regex WsRx = new Regex(@"\s+", RegexOptions.Compiled);
+        static readonly Regex PidRx = new Regex(@"^[a-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
+        static readonly Regex GameVerRx = new Regex(@"^[0-9A-Za-z][0-9A-Za-z._ -]{0,39}$", RegexOptions.Compiled);
+        static readonly Regex FrameRx = new Regex(@"^[A-Za-z0-9_.<>+`]{1,120}$", RegexOptions.Compiled);
+
+        /// 서명 정규화(멱등). 개인정보/숫자 마스킹 후 160자로 자른다.
+        public static string NormalizeSignature(string message)
+        {
+            string s = message ?? "";
+            s = EmailRx.Replace(s, "<email>");
+            s = Ipv4Rx.Replace(s, "<ip>");
+            s = WinPathRx.Replace(s, "<path>");
+            s = UnixPathRx.Replace(s, "<path>");
+            s = HashRx.Replace(s, "<hash>");
+            s = HexRx.Replace(s, "<hex>");
+            s = DigitRx.Replace(s, "#");
+            s = WsRx.Replace(s, " ").Trim();
+            if (s.Length > 160) s = s.Substring(0, 160);
+            if (s.Length == 0) return "?";
+            return s;
+        }
+
+        /// "at " 프레임에서 메서드명만 허용 문자로 추출(<=120, 없으면 null).
+        public static string FrameMethod(string frame)
+        {
+            if (frame == null) return null;
+            if (!frame.StartsWith("at ", StringComparison.Ordinal)) return null;
+            string rest = frame.Substring(3);
+            int i = 0;
+            while (i < rest.Length && !char.IsWhiteSpace(rest[i])) i++;
+            string tok = rest.Substring(0, i);
+            StringBuilder sb = new StringBuilder();
+            for (int k = 0; k < tok.Length; k++)
+            {
+                char c = tok[k];
+                if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                    || c == '_' || c == '.' || c == '<' || c == '>' || c == '+' || c == '`')
+                    sb.Append(c);
+            }
+            string res = sb.ToString();
+            if (res.Length > 120) res = res.Substring(0, 120);
+            return res.Length == 0 ? null : res;
+        }
+
+        /// 분석 응답 + mods + game_version으로 제출용 JSON 문자열을 만든다.
+        public static string BuildSubmission(Dictionary<string, object> analysis, List<string> mods, string gameVersion)
+        {
+            string verdict = "warn";
+            List<object> rawGroups = null;
+            if (analysis != null)
+            {
+                object v; if (analysis.TryGetValue("verdict", out v)) { string vs = v as string; if (vs == "fail" || vs == "warn" || vs == "ok") verdict = vs; }
+                object g; if (analysis.TryGetValue("groups", out g)) rawGroups = g as List<object>;
+            }
+
+            string gv = null;
+            if (gameVersion != null && GameVerRx.IsMatch(gameVersion)) gv = gameVersion;
+
+            List<string> cleanMods = new List<string>();
+            if (mods != null)
+            {
+                HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < mods.Count && cleanMods.Count < MaxMods; i++)
+                {
+                    string m = mods[i];
+                    if (m == null) continue;
+                    string lm = m.ToLowerInvariant();
+                    if (!PidRx.IsMatch(lm)) continue;
+                    if (seen.Add(lm)) cleanMods.Add(lm);
+                }
+            }
+
+            List<Dictionary<string, object>> cleanGroups = new List<Dictionary<string, object>>();
+            if (rawGroups != null)
+            {
+                for (int i = 0; i < rawGroups.Count && cleanGroups.Count < MaxGroups; i++)
+                {
+                    var gd = rawGroups[i] as Dictionary<string, object>;
+                    if (gd != null) cleanGroups.Add(gd);
+                }
+            }
+
+            // 예산 초과 시 마지막 mod부터 버린다.
+            while (true)
+            {
+                string json = RenderSubmission(gv, verdict, cleanMods, cleanGroups);
+                if (Encoding.UTF8.GetByteCount(json) <= BudgetBytes) return json;
+                if (cleanMods.Count == 0) return json;
+                cleanMods.RemoveAt(cleanMods.Count - 1);
+            }
+        }
+
+        /// 리포트할 그룹이 있는지.
+        public static bool HasReportable(Dictionary<string, object> analysis)
+        {
+            if (analysis == null) return false;
+            object g; if (!analysis.TryGetValue("groups", out g)) return false;
+            var list = g as List<object>;
+            return list != null && list.Count > 0;
+        }
+
+        /// 제출 직전 안전 검증. OK면 null, 아니면 짧은 영문 오류.
+        public static string Validate(string json)
+        {
+            if (json == null) return "invalid json";
+            if (Encoding.UTF8.GetByteCount(json) > MaxBytes) return "too large";
+            var d = MiniJson.Parse(json) as Dictionary<string, object>;
+            if (d == null) return "invalid json";
+
+            string[] top = { "v", "game_version", "verdict", "mods", "groups", "consent", "consent_version" };
+            foreach (string k in d.Keys) if (Array.IndexOf(top, k) < 0) return "unknown key: " + k;
+            if (d.Count != 7) return "missing keys";
+
+            object ov; if (!d.TryGetValue("v", out ov) || !(ov is double) || (double)ov != 1.0) return "bad v";
+
+            object ogv; if (!d.TryGetValue("game_version", out ogv)) return "missing game_version";
+            if (ogv != null) { string gvs = ogv as string; if (gvs == null || !GameVerRx.IsMatch(gvs)) return "bad game_version"; }
+
+            object ovd; if (!d.TryGetValue("verdict", out ovd)) return "missing verdict";
+            string verd = ovd as string;
+            if (verd != "fail" && verd != "warn" && verd != "ok") return "bad verdict";
+
+            object om; if (!d.TryGetValue("mods", out om)) return "missing mods";
+            var mods = om as List<object>;
+            if (mods == null) return "bad mods";
+            if (mods.Count > MaxMods) return "too many mods";
+            foreach (object m in mods) { string ms = m as string; if (ms == null || !PidRx.IsMatch(ms)) return "bad mod"; }
+
+            object og; if (!d.TryGetValue("groups", out og)) return "missing groups";
+            var groups = og as List<object>;
+            if (groups == null) return "bad groups";
+            if (groups.Count > MaxGroups) return "too many groups";
+            foreach (object go in groups)
+            {
+                var gd = go as Dictionary<string, object>;
+                if (gd == null) return "bad group";
+                string err = ValidateGroup(gd);
+                if (err != null) return err;
+            }
+
+            object oc; if (!d.TryGetValue("consent", out oc) || !(oc is bool) || !(bool)oc) return "consent not true";
+
+            object ocv; if (!d.TryGetValue("consent_version", out ocv)) return "missing consent_version";
+            string cv = ocv as string;
+            if (cv != ConsentVersion) return "consent_version mismatch";
+
+            return null;
+        }
+
+        static string ValidateGroup(Dictionary<string, object> gd)
+        {
+            string[] allowed = { "severity", "signature", "count", "suspects", "frames" };
+            foreach (string k in gd.Keys) if (Array.IndexOf(allowed, k) < 0) return "unknown group key: " + k;
+            if (gd.Count != 5) return "missing group keys";
+
+            object os; if (!gd.TryGetValue("severity", out os)) return "missing severity";
+            string sev = os as string;
+            if (sev != "fatal" && sev != "check" && sev != "ignore") return "bad severity";
+
+            object osig; if (!gd.TryGetValue("signature", out osig)) return "missing signature";
+            string sig = osig as string;
+            if (sig == null || sig.Length < 1 || sig.Length > 160) return "bad signature";
+
+            object ocnt; if (!gd.TryGetValue("count", out ocnt)) return "missing count";
+            if (!(ocnt is double)) return "bad count";
+            double cd = (double)ocnt;
+            if (cd < 1 || cd != Math.Floor(cd) || cd > int.MaxValue) return "bad count";
+
+            object osu; if (!gd.TryGetValue("suspects", out osu)) return "missing suspects";
+            var suspects = osu as List<object>;
+            if (suspects == null) return "bad suspects";
+            if (suspects.Count > 8) return "too many suspects";
+            foreach (object so in suspects)
+            {
+                var sd = so as Dictionary<string, object>;
+                if (sd == null) return "bad suspect";
+                string err = ValidateSuspect(sd);
+                if (err != null) return err;
+            }
+
+            object ofr; if (!gd.TryGetValue("frames", out ofr)) return "missing frames";
+            var frames = ofr as List<object>;
+            if (frames == null) return "bad frames";
+            if (frames.Count > 3) return "too many frames";
+            foreach (object fo2 in frames) { string fr = fo2 as string; if (fr == null || !FrameRx.IsMatch(fr)) return "bad frame"; }
+
+            return null;
+        }
+
+        static string ValidateSuspect(Dictionary<string, object> sd)
+        {
+            string[] allowed = { "package_id", "reason" };
+            foreach (string k in sd.Keys) if (Array.IndexOf(allowed, k) < 0) return "unknown suspect key: " + k;
+            if (sd.Count != 2) return "missing suspect keys";
+
+            object op; if (!sd.TryGetValue("package_id", out op)) return "missing package_id";
+            string pid = op as string;
+            if (pid == null || !PidRx.IsMatch(pid)) return "bad package_id";
+
+            object or; if (!sd.TryGetValue("reason", out or)) return "missing reason";
+            string reason = or as string;
+            if (reason != "frame" && reason != "message" && reason != "patch" && reason != "name") return "bad reason";
+
+            return null;
+        }
+
+        static string RenderSubmission(string gameVersion, string verdict, List<string> mods, List<Dictionary<string, object>> groups)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{\n");
+            sb.Append("  \"v\": 1,\n");
+            sb.Append("  \"game_version\": ");
+            if (gameVersion == null) sb.Append("null");
+            else sb.Append('"').Append(MiniJson.Escape(gameVersion)).Append('"');
+            sb.Append(",\n");
+            sb.Append("  \"verdict\": \"").Append(MiniJson.Escape(verdict)).Append("\",\n");
+
+            sb.Append("  \"mods\": ");
+            if (mods.Count == 0) sb.Append("[]");
+            else
+            {
+                sb.Append("[\n");
+                for (int i = 0; i < mods.Count; i++)
+                {
+                    sb.Append("    \"").Append(MiniJson.Escape(mods[i])).Append('"');
+                    if (i < mods.Count - 1) sb.Append(',');
+                    sb.Append('\n');
+                }
+                sb.Append("  ]");
+            }
+            sb.Append(",\n");
+
+            sb.Append("  \"groups\": ");
+            if (groups.Count == 0) sb.Append("[]");
+            else
+            {
+                sb.Append("[\n");
+                for (int i = 0; i < groups.Count; i++)
+                {
+                    RenderGroup(sb, groups[i]);
+                    if (i < groups.Count - 1) sb.Append(',');
+                    sb.Append('\n');
+                }
+                sb.Append("  ]");
+            }
+            sb.Append(",\n");
+
+            sb.Append("  \"consent\": true,\n");
+            sb.Append("  \"consent_version\": \"").Append(ConsentVersion).Append("\"\n");
+            sb.Append("}");
+            return sb.ToString();
+        }
+
+        static void RenderGroup(StringBuilder sb, Dictionary<string, object> gd)
+        {
+            string sev = "check";
+            object so; if (gd.TryGetValue("severity", out so)) { string ss = so as string; if (ss == "fatal" || ss == "check" || ss == "ignore") sev = ss; }
+
+            string sig = "?";
+            object mo; if (gd.TryGetValue("message", out mo)) sig = NormalizeSignature(mo as string);
+            if (sig.Length == 0) sig = "?";
+
+            int count = 1;
+            object co; if (gd.TryGetValue("count", out co) && co is double) { int cc = (int)(double)co; if (cc > 1) count = cc; }
+
+            List<KeyValuePair<string, string>> suspects = new List<KeyValuePair<string, string>>();
+            object su; if (gd.TryGetValue("suspects", out su))
+            {
+                var list = su as List<object>;
+                if (list != null)
+                {
+                    HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+                    for (int i = 0; i < list.Count && suspects.Count < 8; i++)
+                    {
+                        var sd = list[i] as Dictionary<string, object>;
+                        if (sd == null) continue;
+                        object po; string pid = sd.TryGetValue("package_id", out po) ? po as string : null;
+                        if (pid == null) continue;
+                        pid = pid.ToLowerInvariant();
+                        if (!PidRx.IsMatch(pid)) continue;
+                        if (!seen.Add(pid)) continue;
+                        string reason = "frame";
+                        object eo; if (sd.TryGetValue("evidence", out eo)) { string ev = eo as string; if (ev == "frame" || ev == "message" || ev == "patch" || ev == "name") reason = ev; }
+                        suspects.Add(new KeyValuePair<string, string>(pid, reason));
+                    }
+                }
+            }
+
+            List<string> frames = new List<string>();
+            object fo; if (gd.TryGetValue("frames", out fo))
+            {
+                var list = fo as List<object>;
+                if (list != null)
+                {
+                    for (int i = 0; i < list.Count && frames.Count < 3; i++)
+                    {
+                        string fv = FrameMethod(list[i] as string);
+                        if (fv != null) frames.Add(fv);
+                    }
+                }
+            }
+
+            sb.Append("    {\n");
+            sb.Append("      \"severity\": \"").Append(sev).Append("\",\n");
+            sb.Append("      \"signature\": \"").Append(MiniJson.Escape(sig)).Append("\",\n");
+            sb.Append("      \"count\": ").Append(count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(",\n");
+
+            sb.Append("      \"suspects\": ");
+            if (suspects.Count == 0) sb.Append("[]");
+            else
+            {
+                sb.Append("[\n");
+                for (int i = 0; i < suspects.Count; i++)
+                {
+                    sb.Append("        {\n");
+                    sb.Append("          \"package_id\": \"").Append(MiniJson.Escape(suspects[i].Key)).Append("\",\n");
+                    sb.Append("          \"reason\": \"").Append(suspects[i].Value).Append("\"\n");
+                    sb.Append("        }");
+                    if (i < suspects.Count - 1) sb.Append(',');
+                    sb.Append('\n');
+                }
+                sb.Append("      ]");
+            }
+            sb.Append(",\n");
+
+            sb.Append("      \"frames\": ");
+            if (frames.Count == 0) sb.Append("[]");
+            else
+            {
+                sb.Append("[\n");
+                for (int i = 0; i < frames.Count; i++)
+                {
+                    sb.Append("        \"").Append(MiniJson.Escape(frames[i])).Append('"');
+                    if (i < frames.Count - 1) sb.Append(',');
+                    sb.Append('\n');
+                }
+                sb.Append("      ]");
+            }
+            sb.Append('\n');
+            sb.Append("    }");
+        }
+    }
 }

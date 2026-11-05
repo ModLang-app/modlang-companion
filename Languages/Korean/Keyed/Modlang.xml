@@ -69,6 +69,17 @@
   <ModlangLogCancel>취소</ModlangLogCancel>
   <ModlangLogResultTitle>로그 분석 결과</ModlangLogResultTitle>
   <ModlangLogOpenWeb>웹 분석 페이지 열기</ModlangLogOpenWeb>
+  <ModlangLogReportButton>modLang 에 제보하기</ModlangLogReportButton>
+  <ModlangReportTitle>오류 제보 (선택, 별도 동의)</ModlangReportTitle>
+  <ModlangReportWhat>보내는 것: 켜 둔 모드의 packageId 목록, 게임 버전, 판정, 오류 묶음(최대 20개)별 일반화한 메시지(숫자·경로·16진수 가림)·원인 후보 packageId·호출 경로의 메서드 이름 3개. 아래 미리보기가 실제로 보낼 내용 전부입니다.</ModlangReportWhat>
+  <ModlangReportNot>보내지 않는 것: 로그 원문, 파일 경로, 사용자 이름, IP 주소, Steam ID, 직접 쓴 글. 다만 오류 메시지에 게임 속 이름이 섞여 있을 수 있으니 미리보기를 확인해 주십시오.</ModlangReportNot>
+  <ModlangReportKeep>제보는 익명으로 저장되어 보낸 뒤에는 누구의 제보인지 찾을 수 없으므로 개별 삭제 요청은 받을 수 없습니다. 180일 뒤 자동으로 지워지며, 호환성 장부에 실제 사용자의 문제를 반영하는 데만 씁니다. 이 동의는 위의 일반 동의와 별개이며 저장되지 않습니다.</ModlangReportKeep>
+  <ModlangReportPreview>보낼 내용(JSON)</ModlangReportPreview>
+  <ModlangReportConsentCheck>위 내용을 보내는 데 동의합니다</ModlangReportConsentCheck>
+  <ModlangReportSend>제보 보내기</ModlangReportSend>
+  <ModlangReportThanks>제보해 주셔서 감사합니다.</ModlangReportThanks>
+  <ModlangReportFailed>제보를 보내지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangReportFailed>
+  <ModlangReportLimit>오늘 보낼 수 있는 제보 수를 넘었습니다.</ModlangReportLimit>
   <ModlangLogLoadComplete>로드 완료</ModlangLogLoadComplete>
   <ModlangLogLoadIncomplete>로드 미완료</ModlangLogLoadIncomplete>
   <ModlangLogLoadSeconds>로드 시간: {0}초</ModlangLogLoadSeconds>
