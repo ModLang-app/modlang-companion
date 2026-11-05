@@ -1,0 +1,54 @@
+[h1]modLang Companion — RimWorld Korean localisation and compatibility helper[/h1]
+
+Checks your mod list against modLang (https://modlang.app), shows the Korean localisation status of each mod, and helps with translation packs, load-order suggestions and error-log analysis from inside the game. (The modLang website is currently Korean-only; an English version is planned.)
+
+[h2]What it does[/h2]
+[list]
+[*][b]Mod list check[/b] — shows, per active mod, whether modLang has a Korean translation.
+[*][b]Translation packs[/b] — downloads and installs only packs that are permitted to be published, as a local mod folder, and activates them.
+[*][b]Load-order suggestion[/b] — previews reordered mods, incompatible pairs, missing dependencies and mods that do not support 1.6. The order changes only when you press Apply.
+[*][b]Player.log analysis[/b] — summary, error groups and suspected mods.
+[*][b]Author portal links[/b] — opens links to modLang's pages for mod authors.
+[*][b]Personal translation[/b] — makes a Korean translation on your own PC with your own AI service key. The default is a free provider (Google Gemini); 24 presets including Groq, OpenRouter, GitHub Models, DeepSeek, OpenAI, Anthropic and Ollama (local) are available. If a daily quota runs out, progress is saved and you can resume later.
+[/list]
+
+[h2]Privacy — nothing is sent before you consent[/h2]
+[list]
+[*]A consent window appears on first use. [b]Until you agree, the mod makes no network requests to modLang.[/b] You can withdraw consent in the settings at any time.
+[*][b]Mod list check, packs, load order[/b]: only the list of active packageIds and, when requesting packs, the slugs you asked for. No Steam ID, no personal paths, no logs.
+[*][b]Log analysis[/b]: Player.log is read only when you press the button. User folder paths (C:\Users\name, /home/name), Steam IDs, IP addresses and e-mail addresses are masked on your PC. You see the size, the number of masked items and a preview, and the log is sent only after you press Send.
+[*][b]Personal translation[/b]: the English text of mods goes only to the AI service you chose, never to modLang. The glossary is downloaded from modLang only if you have consented. Your API key is stored in plain text in the mod settings file, so do not use this on a shared PC (a warning is shown).
+[*]What the server keeps is described at: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
+[*]No ads and no donation requests inside the mod.
+[/list]
+
+[h2]Personal translation is for personal use only[/h2]
+Results are written only to a local mod folder on your PC (modLang_Personal_...). [b]Please do not upload or redistribute generated translations.[/b] The original mods belong to their authors, and machine translation can contain mistakes.
+
+[h2]Compatibility and load order[/h2]
+[list]
+[*]Supported version: RimWorld [b]1.6[/b]
+[*]Dependencies: [b]none[/b] (works without Harmony or any other mod)
+[*]Load order: anywhere.
+[*]The mod does not change game data, so adding or removing it should not affect saves. After activating a pack or a personal translation, restart the game.
+[/list]
+
+[h2]Known limits[/h2]
+[list]
+[*]Not every mod is supported. Only mods registered on modLang get a result; others show as unknown.
+[*]Packs are available only where publication is permitted; otherwise you see "no translation to download".
+[*]The modLang website is Korean-only for now.
+[*]Personal translation skips list-type entries (risk of mismatched order or count) and discards translations whose placeholders ({..}, [..]) differ from the source.
+[*]Not every AI provider integration has been verified with a real key. Model names can go stale; pick one with "load model list". Free-tier quota figures are approximations from the time of research and may change. Vertex and Bedrock are not supported directly.
+[*]The load-order suggestion is advisory. Always check the preview before applying.
+[/list]
+
+[h2]Links and contact[/h2]
+[list]
+[*]Website: [url=https://modlang.app]https://modlang.app[/url]
+[*]Privacy: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
+[*]Author takedown / correction requests: [url=https://modlang.app/takedown]https://modlang.app/takedown[/url]
+[*]Contact: contact@modlang.app
+[/list]
+
+[i]This is an unofficial fan-made tool and is not affiliated with Ludeon Studios.[/i]

@@ -3,6 +3,16 @@
   <name>modLang Companion</name>
   <author>modLang</author>
   <packageId>modlang.companion</packageId>
-  <supportedVersions><li>1.6</li></supportedVersions>
-  <description>Mod list check and Korean localisation status from modLang. Nothing is sent before you agree.</description>
+  <modVersion>2.1.0</modVersion>
+  <url>https://modlang.app</url>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <description>modLang Companion checks your mod list against modLang (https://modlang.app) and shows the Korean localisation status of each mod. It can also install permitted Korean packs, suggest a load order, analyse Player.log errors, open author-portal links, and make a personal translation with your own AI service key.
+
+Nothing is sent to modLang until you agree in the consent window. Log text is masked on your PC and shown to you before you press Send. No dependencies, no ads, no donation requests. Personal translations are for your own use only; please do not upload or redistribute them.
+
+modLang Companion은 내 모드 목록을 modLang(https://modlang.app)과 대조해 모드별 한국어 번역 상태를 보여 줍니다. 허락된 번역팩 설치, 로드 순서 제안, Player.log 오류 분석, 원작자 포털 링크, 내 AI 서비스 키로 만드는 개인 번역도 지원합니다.
+
+동의 창에서 동의하기 전에는 modLang 서버로 아무것도 보내지 않습니다. 로그는 내 PC에서 개인정보를 가린 뒤 미리보기를 확인하고 [보내기]를 눌렀을 때만 전송됩니다. 의존 모드·광고·후원 요청이 없습니다. 개인 번역은 본인 사용 전용이며 업로드·재배포하지 마세요.</description>
 </ModMetaData>
