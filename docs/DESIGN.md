@@ -1,6 +1,6 @@
 # modLang 동반 모드 — 설계 v0 (2026-11-05)
 
-처음부터 새로 작성한다(원작자 번역 코어의 코드는 쓰지 않는다 — 오너 2026-11-05). 정책: `~/volume/rimworld-translator/docs/POSITIONING.md`.
+처음부터 새로 작성한다(원작자 번역 코어의 코드는 쓰지 않는다 — 오너 2026-11-05). 정책: `~/volume/modlang/pipeline/docs/POSITIONING.md`.
 
 ## 원칙
 - 모드 안에 광고·후원 요청·외부 홍보 문구를 넣지 않는다(EULA).

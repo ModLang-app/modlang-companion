@@ -16,5 +16,5 @@
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(RimWorldManaged)/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>$(RimWorldManaged)/UnityEngine.UnityWebRequestModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
-  <PropertyGroup><RimWorldManaged Condition="'$(RimWorldManaged)'==''">/home/ashofrondol/volume/rimworld-server/game/RimWorldLinux_Data/Managed</RimWorldManaged></PropertyGroup>
+  <PropertyGroup><RimWorldManaged Condition="'$(RimWorldManaged)'==''">/home/ashofrondol/volume/modlang/rimworld-server/game/RimWorldLinux_Data/Managed</RimWorldManaged></PropertyGroup>
 </Project>
