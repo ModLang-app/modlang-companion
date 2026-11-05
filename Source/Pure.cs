@@ -30,7 +30,14 @@ namespace ModlangCompanion
         static readonly Regex SteamIdRe = new Regex(
             @"(?<!\d)7656119\d{10}(?!\d)", RegexOptions.Compiled);
 
-        /// 사용자 경로/SteamID 를 플레이스홀더로 치환하고 치환 횟수를 돌려준다.
+        static readonly Regex EmailRe = new Regex(
+            @"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", RegexOptions.Compiled);
+
+        // 옥텟은 evaluator 에서 0-255 를 검증하며, 127.0.0.1 은 건드리지 않는다.
+        static readonly Regex Ipv4Re = new Regex(
+            @"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", RegexOptions.Compiled);
+
+        /// 사용자 경로/SteamID/이메일/IPv4 를 플레이스홀더로 치환하고 치환 횟수를 돌려준다. (127.0.0.1 은 유지)
         public static string Mask(string text, out int count)
         {
             count = 0;
@@ -49,6 +56,19 @@ namespace ModlangCompanion
             s = HomeUserRe.Replace(s, m => { n++; return "/home/" + UserPlaceholder + "/"; });
             s = MacUserRe.Replace(s, m => { n++; return "/Users/" + UserPlaceholder + "/"; });
             s = SteamIdRe.Replace(s, m => { n++; return "<steamid>"; });
+            s = EmailRe.Replace(s, m => { n++; return "<email>"; });
+            s = Ipv4Re.Replace(s, m =>
+            {
+                string v = m.Value;
+                if (v == "127.0.0.1") return v; // 루프백은 그대로 둔다
+                foreach (string o in v.Split('.'))
+                {
+                    int x;
+                    if (!int.TryParse(o, out x) || x < 0 || x > 255) return v; // 유효하지 않은 옥텟은 그대로
+                }
+                n++;
+                return "<ip>";
+            });
 
             count = n;
             return s;
@@ -297,20 +317,18 @@ namespace ModlangCompanion
         public static bool IsSafeEndpoint(string url)
         {
             if (string.IsNullOrEmpty(url)) return false;
-            string t = url.Trim();
-
-            bool looksOk = t.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                        || t.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase)
-                        || t.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase);
-            if (!looksOk) return false;
 
             Uri u;
-            if (!Uri.TryCreate(t, UriKind.Absolute, out u)) return false;
+            if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out u)) return false;
+            if (string.IsNullOrEmpty(u.Host)) return false;
 
             if (string.Equals(u.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return true;
             if (!string.Equals(u.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)) return false;
 
-            return u.Host == "127.0.0.1" || string.Equals(u.Host, "localhost", StringComparison.OrdinalIgnoreCase);
+            // http 는 정확히 localhost / 127.0.0.1 이면서 루프백일 때만 허용 (userinfo/서브도메인 트릭 차단).
+            bool loopbackHost = string.Equals(u.Host, "localhost", StringComparison.OrdinalIgnoreCase)
+                                || u.Host == "127.0.0.1";
+            return loopbackHost && u.IsLoopback;
         }
 
         public static string EndpointHost(string url)

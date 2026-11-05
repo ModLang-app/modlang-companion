@@ -238,7 +238,7 @@ namespace ModlangCompanion
             if (list.ButtonText("ModlangSaveServer".Translate()))
             {
                 string v = apiBaseTemp ?? "";
-                if (v.StartsWith("https://") || v.StartsWith("http://127.0.0.1") || v.StartsWith("http://localhost"))
+                if (TransUtil.IsSafeEndpoint(v))
                 {
                     Settings.apiBase = v;
                     WriteSettings();

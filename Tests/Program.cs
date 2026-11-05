@@ -102,6 +102,18 @@ namespace ModlangCompanion.Tests
             Eq("mask.plain", "no paths here", LogMask.Mask("no paths here", out c));
             EqI("mask.plain.count", 0, c);
 
+            Eq("mask.ip", "conn <ip> ok", LogMask.Mask("conn 192.168.1.20 ok", out c));
+            EqI("mask.ip.count", 1, c);
+
+            Eq("mask.ip.loopbackKept", "127.0.0.1", LogMask.Mask("127.0.0.1", out c));
+            EqI("mask.ip.loopbackKept.count", 0, c);
+
+            Eq("mask.ip.octetOver", "999.1.1.1", LogMask.Mask("999.1.1.1", out c));
+            EqI("mask.ip.octetOver.count", 0, c);
+
+            Eq("mask.email", "mail <email> x", LogMask.Mask("mail bob@example.com x", out c));
+            EqI("mask.email.count", 1, c);
+
             Eq("mask.null", "", LogMask.Mask(null, out c));
             EqI("mask.null.count", 0, c);
 
@@ -199,6 +211,10 @@ namespace ModlangCompanion.Tests
             True("endpoint.badScheme", !TransUtil.IsSafeEndpoint("ftp://example.com"));
             True("endpoint.empty", !TransUtil.IsSafeEndpoint(""));
             True("endpoint.junk", !TransUtil.IsSafeEndpoint("not a url"));
+            True("endpoint.localhostEvil", !TransUtil.IsSafeEndpoint("http://localhost.evil.com"));
+            True("endpoint.userinfoTrick", !TransUtil.IsSafeEndpoint("http://127.0.0.1@evil.com"));
+            True("endpoint.localhostPort", TransUtil.IsSafeEndpoint("http://localhost:8080/v1"));
+            True("endpoint.httpRemote", !TransUtil.IsSafeEndpoint("http://example.com"));
             Eq("endpoint.host", "api.openai.com", TransUtil.EndpointHost("https://api.openai.com/v1"));
             Eq("endpoint.host.bad", "?", TransUtil.EndpointHost("nope"));
         }
