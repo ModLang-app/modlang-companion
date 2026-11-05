@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <!-- 동의 및 서버 -->
   <ModlangConsentState>정보 전송 동의: {0}</ModlangConsentState>
   <ModlangYes>동의함</ModlangYes>
   <ModlangNo>동의 안 함</ModlangNo>
@@ -9,25 +10,29 @@
   <ModlangWithdraw>동의 철회</ModlangWithdraw>
   <ModlangSaveServer>서버 저장</ModlangSaveServer>
   <ModlangBadServer>서버 주소는 https:// 또는 http://127.0.0.1, http://localhost로 시작해야 합니다.</ModlangBadServer>
-  <ModlangCheckList>목록 확인</ModlangCheckList>
-  <ModlangCheckFailed>확인 요청에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangCheckFailed>
 
+  <!-- 동의 창 -->
   <ModlangConsentTitle>Modlang 데이터 전송 동의</ModlangConsentTitle>
-  <ModlangConsentWhat>현재 활성화된 모드의 패키지 ID만 전송됩니다. 개인정보나 게임 데이터는 전송되지 않습니다.</ModlangConsentWhat>
+  <ModlangConsentWhat>1) 모드 목록 확인·번역팩·정렬: 현재 활성화된 모드의 패키지 ID만 서버로 전송됩니다. 개인정보나 게임 데이터는 전송되지 않습니다.</ModlangConsentWhat>
+  <ModlangConsentLog>2) 오류 로그 분석: 직접 [오류 로그 분석] 버튼을 눌렀을 때만 동작합니다. 로그는 내 PC에서 먼저 사용자 경로와 Steam ID를 가린 뒤 보내기 전에 화면에 보여 드리며, 확인 후 [보내기]를 눌러야 전송됩니다. 서버는 로그를 분석한 뒤 저장하지 않습니다.</ModlangConsentLog>
+  <ModlangConsentPersonal>3) 개인 번역: 모드의 영어 문장은 내가 설정한 AI 서비스로, 내 API 키를 사용해 전송됩니다. modLang 서버로는 가지 않습니다. 키는 이 PC의 모드 설정 파일에 암호화 없이 그대로 저장됩니다.</ModlangConsentPersonal>
+  <!-- 더 이상 표시되지 않지만 키는 유지합니다. -->
   <ModlangConsentWhy>모드의 한국어 번역 상태와 호환성을 확인하기 위해 사용됩니다.</ModlangConsentWhy>
-  <ModlangConsentKeep>요청 데이터는 최대 30일 동안 보관됩니다.</ModlangConsentKeep>
+  <ModlangConsentKeep>서버는 보낸 목록과 로그를 저장하지 않습니다. 요청 폭주 방지를 위해 IP 해시만 1시간 보관합니다.</ModlangConsentKeep>
   <ModlangConsentWithdraw>모드 설정에서 언제든지 동의를 철회하실 수 있습니다.</ModlangConsentWithdraw>
   <ModlangAgree>동의</ModlangAgree>
   <ModlangDecline>거부</ModlangDecline>
 
-  <ModlangCheckResultTitle>번역 상태 확인 결과</ModlangCheckResultTitle>
-  <ModlangKorean_builtin>게임 내 기본 포함</ModlangKorean_builtin>
-  <ModlangKorean_published>정식 배포됨</ModlangKorean_published>
-  <ModlangKorean_notice>번역 안내 있음</ModlangKorean_notice>
-  <ModlangKorean_personal>개인 번역 있음</ModlangKorean_personal>
-  <ModlangKorean_none>번역 없음</ModlangKorean_none>
-  <ModlangKorean_unknown>알 수 없음</ModlangKorean_unknown>
+  <!-- 섹션 제목 -->
+  <ModlangSecServer>서버</ModlangSecServer>
+  <ModlangSecMods>모드 목록</ModlangSecMods>
+  <ModlangSecLog>오류 로그</ModlangSecLog>
+  <ModlangSecAuthor>원작자</ModlangSecAuthor>
+  <ModlangSecPersonal>개인 번역</ModlangSecPersonal>
 
+  <!-- 모드 목록, 번역팩, 정렬 -->
+  <ModlangCheckList>목록 확인</ModlangCheckList>
+  <ModlangCheckFailed>확인 요청에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangCheckFailed>
   <ModlangGetPacks>번역 받기</ModlangGetPacks>
   <ModlangSortSuggest>정렬 제안</ModlangSortSuggest>
   <ModlangPackInstalled>설치한 번역팩: {0}개 모드</ModlangPackInstalled>
@@ -47,4 +52,76 @@
   <ModlangClose>닫기</ModlangClose>
   <ModlangRestart>재시작</ModlangRestart>
   <ModlangLater>나중에</ModlangLater>
+
+  <!-- 번역 상태 확인 결과 -->
+  <ModlangCheckResultTitle>번역 상태 확인 결과</ModlangCheckResultTitle>
+  <ModlangKorean_builtin>게임 내 기본 포함</ModlangKorean_builtin>
+  <ModlangKorean_published>정식 배포됨</ModlangKorean_published>
+  <ModlangKorean_notice>번역 안내 있음</ModlangKorean_notice>
+  <ModlangKorean_personal>개인 번역 있음</ModlangKorean_personal>
+  <ModlangKorean_none>번역 없음</ModlangKorean_none>
+  <ModlangKorean_unknown>알 수 없음</ModlangKorean_unknown>
+  <ModlangDetails>자세히</ModlangDetails>
+
+  <!-- 오류 로그 -->
+  <ModlangLogAnalyze>오류 로그 분석</ModlangLogAnalyze>
+  <ModlangLogNoFile>로그 파일을 찾지 못했습니다.</ModlangLogNoFile>
+  <ModlangLogFailed>로그 전송에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangLogFailed>
+  <ModlangLogTooBig>로그가 너무 큽니다.</ModlangLogTooBig>
+  <ModlangLogPreviewTitle>보낼 로그 미리보기</ModlangLogPreviewTitle>
+  <ModlangLogSize>로그 크기: {0}KB</ModlangLogSize>
+  <ModlangLogMasked>가린 항목: {0}개</ModlangLogMasked>
+  <ModlangLogSend>보내기</ModlangLogSend>
+  <ModlangLogCancel>취소</ModlangLogCancel>
+  <ModlangLogResultTitle>로그 분석 결과</ModlangLogResultTitle>
+  <ModlangLogOpenWeb>웹 분석 페이지 열기</ModlangLogOpenWeb>
+  <ModlangLogLoadComplete>로드 완료</ModlangLogLoadComplete>
+  <ModlangLogLoadIncomplete>로드 미완료</ModlangLogLoadIncomplete>
+  <ModlangLogLoadSeconds>로드 시간: {0}초</ModlangLogLoadSeconds>
+  <ModlangLogNoErrors>오류가 없습니다.</ModlangLogNoErrors>
+  <ModlangLogTimes>({0}회)</ModlangLogTimes>
+  <ModlangLogSeeInDict>사전에서 보기</ModlangLogSeeInDict>
+
+  <!-- 원작자 -->
+  <ModlangAuthorInfo>모드 제작자라면 Steam 로그인으로 번역 허락·금지·내림을 직접 정할 수 있습니다.</ModlangAuthorInfo>
+  <ModlangAuthorPortal>원작자 포털 열기</ModlangAuthorPortal>
+  <ModlangTakedownInfo>번역 내림 요청 안내</ModlangTakedownInfo>
+
+  <!-- 개인 번역 -->
+  <ModlangPersonalInfo>모드의 영어 문장을 내가 설정한 AI 서비스로 번역해 개인용 번역 모드를 만듭니다. modLang 서버로는 전송되지 않습니다.</ModlangPersonalInfo>
+  <ModlangLlmEndpoint>AI 서비스 주소</ModlangLlmEndpoint>
+  <ModlangLlmModel>AI 모델</ModlangLlmModel>
+  <ModlangPersonalSave>AI 설정 저장</ModlangPersonalSave>
+  <ModlangBadEndpoint>AI 서비스 주소는 https:// 또는 http://127.0.0.1, http://localhost로 시작해야 합니다.</ModlangBadEndpoint>
+  <ModlangKeyNone>설정 안 됨</ModlangKeyNone>
+  <ModlangKeyState>API 키: {0}</ModlangKeyState>
+  <ModlangKeySet>키 입력/변경</ModlangKeySet>
+  <ModlangKeyClear>키 지우기</ModlangKeyClear>
+  <ModlangKeyWarning>키는 이 PC의 모드 설정 파일에 그대로 저장됩니다.</ModlangKeyWarning>
+  <ModlangKeySave>저장</ModlangKeySave>
+  <ModlangCancel>취소</ModlangCancel>
+  <ModlangPersonalMake>개인 번역 만들기</ModlangPersonalMake>
+
+  <!-- 개인 번역 진행 -->
+  <ModlangPersonalTitle>개인 번역</ModlangPersonalTitle>
+  <ModlangPersonalProgress>진행: {0}/{1}</ModlangPersonalProgress>
+  <ModlangPersonalStats>실패 {0}개 · 제외 {1}개</ModlangPersonalStats>
+  <ModlangPersonalResult>완료: {0}개 처리 · 실패/제외 {1}개</ModlangPersonalResult>
+  <ModlangStop>중지</ModlangStop>
+
+  <!-- 개인 번역 확인 -->
+  <ModlangPersonalCount>번역할 문장: {0}개</ModlangPersonalCount>
+  <ModlangPersonalHost>AI 서비스: {0}</ModlangPersonalHost>
+  <ModlangPersonalModel>AI 모델: {0}</ModlangPersonalModel>
+  <ModlangPersonalRequests>예상 요청 수: {0}회</ModlangPersonalRequests>
+  <ModlangPersonalNotice>이 모드의 영어 문장이 위 AI 서비스로 전송됩니다(modLang 서버로는 가지 않습니다). 만든 번역은 개인용이며 배포하면 안 됩니다.</ModlangPersonalNotice>
+  <ModlangStart>시작</ModlangStart>
+
+  <!-- 개인 번역 메시지 -->
+  <ModlangPersonalNoKey>먼저 API 키를 입력해 주십시오.</ModlangPersonalNoKey>
+  <ModlangPersonalNoMods>번역할 모드가 없습니다.</ModlangPersonalNoMods>
+  <ModlangPersonalHasKorean>한국어 있음</ModlangPersonalHasKorean>
+  <ModlangPersonalFailed>개인 번역에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangPersonalFailed>
+  <ModlangPersonalNothing>번역할 문장이 없습니다.</ModlangPersonalNothing>
+  <ModlangPersonalDone>개인 번역을 만들었습니다. 번역 {0}개, 실패/제외 {1}개.</ModlangPersonalDone>
 </LanguageData>

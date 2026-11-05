@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <!-- Consent and server -->
   <ModlangConsentState>Data sharing consent: {0}</ModlangConsentState>
   <ModlangYes>agreed</ModlangYes>
   <ModlangNo>not agreed</ModlangNo>
@@ -9,25 +10,29 @@
   <ModlangWithdraw>Withdraw consent</ModlangWithdraw>
   <ModlangSaveServer>Save server</ModlangSaveServer>
   <ModlangBadServer>Server address must start with https://, http://127.0.0.1, or http://localhost.</ModlangBadServer>
-  <ModlangCheckList>Check list</ModlangCheckList>
-  <ModlangCheckFailed>Check request failed. Please try again later.</ModlangCheckFailed>
 
+  <!-- Consent dialog -->
   <ModlangConsentTitle>Modlang data sharing consent</ModlangConsentTitle>
-  <ModlangConsentWhat>Only the package IDs of currently active mods are sent. No personal data or game data is sent.</ModlangConsentWhat>
+  <ModlangConsentWhat>1) Mod list check, translation packs, load order: only the package IDs of currently active mods are sent to the server. No personal data or game data is sent.</ModlangConsentWhat>
+  <ModlangConsentLog>2) Error log analysis: runs only when you press the [Analyze error log] button yourself. The log is first masked on your PC to hide user paths and Steam IDs, then shown to you before sending; it is sent only after you review it and press [Send]. The server analyzes the log and does not store it.</ModlangConsentLog>
+  <ModlangConsentPersonal>3) Personal translation: the mod's English strings are sent to the AI service you configured, using your API key. They do not go to the modLang server. The key is stored as plain text in this PC's mod settings file.</ModlangConsentPersonal>
+  <!-- Kept but no longer shown. -->
   <ModlangConsentWhy>Used to check the Korean localisation status and compatibility of your mods.</ModlangConsentWhy>
-  <ModlangConsentKeep>Request data is kept for at most 30 days.</ModlangConsentKeep>
+  <ModlangConsentKeep>The server does not store the lists or logs you send. To prevent request floods it keeps only a hash of your IP address for 1 hour.</ModlangConsentKeep>
   <ModlangConsentWithdraw>You can withdraw consent at any time in the mod settings.</ModlangConsentWithdraw>
   <ModlangAgree>Agree</ModlangAgree>
   <ModlangDecline>Decline</ModlangDecline>
 
-  <ModlangCheckResultTitle>Translation status check</ModlangCheckResultTitle>
-  <ModlangKorean_builtin>Built-in</ModlangKorean_builtin>
-  <ModlangKorean_published>Published</ModlangKorean_published>
-  <ModlangKorean_notice>Notice available</ModlangKorean_notice>
-  <ModlangKorean_personal>Personal translation</ModlangKorean_personal>
-  <ModlangKorean_none>None</ModlangKorean_none>
-  <ModlangKorean_unknown>Unknown</ModlangKorean_unknown>
+  <!-- Section labels -->
+  <ModlangSecServer>Server</ModlangSecServer>
+  <ModlangSecMods>Mod list</ModlangSecMods>
+  <ModlangSecLog>Error log</ModlangSecLog>
+  <ModlangSecAuthor>Authors</ModlangSecAuthor>
+  <ModlangSecPersonal>Personal translation</ModlangSecPersonal>
 
+  <!-- Mod list, packs, load order -->
+  <ModlangCheckList>Check list</ModlangCheckList>
+  <ModlangCheckFailed>Check request failed. Please try again later.</ModlangCheckFailed>
   <ModlangGetPacks>Get translations</ModlangGetPacks>
   <ModlangSortSuggest>Suggest load order</ModlangSortSuggest>
   <ModlangPackInstalled>Translation pack installed: {0} mods</ModlangPackInstalled>
@@ -47,4 +52,76 @@
   <ModlangClose>Close</ModlangClose>
   <ModlangRestart>Restart</ModlangRestart>
   <ModlangLater>Later</ModlangLater>
+
+  <!-- Translation status -->
+  <ModlangCheckResultTitle>Translation status check</ModlangCheckResultTitle>
+  <ModlangKorean_builtin>Built-in</ModlangKorean_builtin>
+  <ModlangKorean_published>Published</ModlangKorean_published>
+  <ModlangKorean_notice>Notice available</ModlangKorean_notice>
+  <ModlangKorean_personal>Personal translation</ModlangKorean_personal>
+  <ModlangKorean_none>None</ModlangKorean_none>
+  <ModlangKorean_unknown>Unknown</ModlangKorean_unknown>
+  <ModlangDetails>Details</ModlangDetails>
+
+  <!-- Error log -->
+  <ModlangLogAnalyze>Analyze error log</ModlangLogAnalyze>
+  <ModlangLogNoFile>Could not find the log file.</ModlangLogNoFile>
+  <ModlangLogFailed>Failed to send the log. Please try again later.</ModlangLogFailed>
+  <ModlangLogTooBig>The log is too large.</ModlangLogTooBig>
+  <ModlangLogPreviewTitle>Log preview before sending</ModlangLogPreviewTitle>
+  <ModlangLogSize>Log size: {0} KB</ModlangLogSize>
+  <ModlangLogMasked>Masked items: {0}</ModlangLogMasked>
+  <ModlangLogSend>Send</ModlangLogSend>
+  <ModlangLogCancel>Cancel</ModlangLogCancel>
+  <ModlangLogResultTitle>Log analysis result</ModlangLogResultTitle>
+  <ModlangLogOpenWeb>Open web analysis page</ModlangLogOpenWeb>
+  <ModlangLogLoadComplete>Load complete</ModlangLogLoadComplete>
+  <ModlangLogLoadIncomplete>Load incomplete</ModlangLogLoadIncomplete>
+  <ModlangLogLoadSeconds>Load time: {0} s</ModlangLogLoadSeconds>
+  <ModlangLogNoErrors>No errors.</ModlangLogNoErrors>
+  <ModlangLogTimes>({0} times)</ModlangLogTimes>
+  <ModlangLogSeeInDict>See in dictionary</ModlangLogSeeInDict>
+
+  <!-- Authors -->
+  <ModlangAuthorInfo>If you are a mod author, you can use Steam login to allow, deny, or request takedown of translations yourself.</ModlangAuthorInfo>
+  <ModlangAuthorPortal>Open author portal</ModlangAuthorPortal>
+  <ModlangTakedownInfo>Takedown request info</ModlangTakedownInfo>
+
+  <!-- Personal translation -->
+  <ModlangPersonalInfo>Translate a mod's English strings with your configured AI service to create a personal translation mod. Nothing is sent to the modLang server.</ModlangPersonalInfo>
+  <ModlangLlmEndpoint>AI service endpoint</ModlangLlmEndpoint>
+  <ModlangLlmModel>AI model</ModlangLlmModel>
+  <ModlangPersonalSave>Save AI settings</ModlangPersonalSave>
+  <ModlangBadEndpoint>AI service endpoint must start with https://, http://127.0.0.1, or http://localhost.</ModlangBadEndpoint>
+  <ModlangKeyNone>not set</ModlangKeyNone>
+  <ModlangKeyState>API key: {0}</ModlangKeyState>
+  <ModlangKeySet>Set/change key</ModlangKeySet>
+  <ModlangKeyClear>Clear key</ModlangKeyClear>
+  <ModlangKeyWarning>The key is stored as plain text in this PC's mod settings file.</ModlangKeyWarning>
+  <ModlangKeySave>Save</ModlangKeySave>
+  <ModlangCancel>Cancel</ModlangCancel>
+  <ModlangPersonalMake>Create personal translation</ModlangPersonalMake>
+
+  <!-- Personal translation progress -->
+  <ModlangPersonalTitle>Personal translation</ModlangPersonalTitle>
+  <ModlangPersonalProgress>Progress: {0}/{1}</ModlangPersonalProgress>
+  <ModlangPersonalStats>Failed: {0}, skipped: {1}</ModlangPersonalStats>
+  <ModlangPersonalResult>Done: {0} processed, {1} failed/skipped</ModlangPersonalResult>
+  <ModlangStop>Stop</ModlangStop>
+
+  <!-- Personal translation confirmation -->
+  <ModlangPersonalCount>Strings to translate: {0}</ModlangPersonalCount>
+  <ModlangPersonalHost>AI service: {0}</ModlangPersonalHost>
+  <ModlangPersonalModel>AI model: {0}</ModlangPersonalModel>
+  <ModlangPersonalRequests>Estimated requests: {0}</ModlangPersonalRequests>
+  <ModlangPersonalNotice>The English strings of this mod will be sent to the AI service above (they do not go to the modLang server). The translations created are for personal use and must not be distributed.</ModlangPersonalNotice>
+  <ModlangStart>Start</ModlangStart>
+
+  <!-- Personal translation messages -->
+  <ModlangPersonalNoKey>Please enter an API key first.</ModlangPersonalNoKey>
+  <ModlangPersonalNoMods>No mods to translate.</ModlangPersonalNoMods>
+  <ModlangPersonalHasKorean>has Korean</ModlangPersonalHasKorean>
+  <ModlangPersonalFailed>Personal translation failed. Please try again later.</ModlangPersonalFailed>
+  <ModlangPersonalNothing>No strings to translate.</ModlangPersonalNothing>
+  <ModlangPersonalDone>Personal translation created: {0} translated, {1} failed/skipped.</ModlangPersonalDone>
 </LanguageData>

@@ -61,13 +61,38 @@ namespace ModlangCompanion
             return sb.ToString();
         }
 
-        public static void Post(string path, string json, Action<UnityWebRequest> callback)
+        public static void Post(string path, string json, Action<UnityWebRequest> callback, int timeoutSeconds = 20)
         {
             var req = new UnityWebRequest(BaseUrl + path, "POST");
             req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json ?? "{}"));
             req.downloadHandler = new DownloadHandlerBuffer();
             req.SetRequestHeader("Content-Type", "application/json");
-            req.timeout = 20;
+            req.timeout = timeoutSeconds;
+
+            var op = req.SendWebRequest();
+            ModlangPoller.Enqueue(req, op, callback);
+        }
+
+        /// 완성된 절대 URL로 GET. 호출자가 URL을 구성한다.
+        public static void Get(string url, Action<UnityWebRequest> callback, int timeoutSeconds = 20)
+        {
+            var req = UnityWebRequest.Get(url);
+            req.timeout = timeoutSeconds;
+
+            var op = req.SendWebRequest();
+            ModlangPoller.Enqueue(req, op, callback);
+        }
+
+        /// 절대 URL로 JSON POST. bearerKey가 비어 있지 않으면 Authorization 헤더를 붙인다.
+        public static void PostJsonTo(string url, string json, string bearerKey, Action<UnityWebRequest> callback, int timeoutSeconds = 120)
+        {
+            var req = new UnityWebRequest(url, "POST");
+            req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json ?? "{}"));
+            req.downloadHandler = new DownloadHandlerBuffer();
+            req.SetRequestHeader("Content-Type", "application/json");
+            if (!string.IsNullOrEmpty(bearerKey))
+                req.SetRequestHeader("Authorization", "Bearer " + bearerKey);
+            req.timeout = timeoutSeconds;
 
             var op = req.SendWebRequest();
             ModlangPoller.Enqueue(req, op, callback);

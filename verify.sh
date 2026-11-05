@@ -3,6 +3,7 @@
 set -euo pipefail
 export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1
 cd "$(dirname "$0")"
+dotnet run --project Tests -nologo -v q 2>&1 | tail -3 | grep -q "^PASS" || { echo "FAIL: Tests"; dotnet run --project Tests -nologo 2>&1 | tail -20; exit 1; }
 dotnet build Source -c Release -nologo -v q 2>&1 | tail -3
 G=$HOME/volume/modlang/rimworld-server/game
 R=$(mktemp -d /tmp/claude-1000/modlang-verify.XXXX)

@@ -42,6 +42,7 @@ namespace ModlangCompanion
             Widgets.Label(new Rect(0f, 36f, inRect.width, 28f), header);
 
             const float rowH = 28f;
+            const float detailsW = 80f;
             float top = 70f;
             var outRect = new Rect(0f, top, inRect.width, inRect.height - top - 5f);
             float contentH = rowH * items.Count + 4f;
@@ -59,7 +60,22 @@ namespace ModlangCompanion
                     if (!it.TryGetValue("package_id", out name) || name == null) name = "?";
                 }
                 string status = TranslateStatus(GetStatus(it));
-                Widgets.Label(new Rect(0f, y, viewRect.width, rowH), name + " — " + status);
+
+                string slug;
+                bool hasSlug = it.TryGetValue("slug", out slug) && !string.IsNullOrEmpty(slug);
+                float labelW = hasSlug ? viewRect.width - detailsW - 6f : viewRect.width;
+
+                Widgets.Label(new Rect(0f, y, labelW, rowH), name + " — " + status);
+
+                if (hasSlug)
+                {
+                    var btnRect = new Rect(viewRect.width - detailsW, y, detailsW, rowH - 4f);
+                    if (Widgets.ButtonText(btnRect, "ModlangDetails".Translate()))
+                    {
+                        ModlangLinks.Open(ModlangLinks.SlugPath(slug));
+                    }
+                }
+
                 y += rowH;
             }
             Widgets.EndScrollView();

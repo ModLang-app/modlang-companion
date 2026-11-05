@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace ModlangCompanion
@@ -35,6 +36,22 @@ namespace ModlangCompanion
             }
             return sb.ToString();
         }
+
+        /// 범용 파서: Dictionary<string,object> / List<object> / string / double / bool / null.
+        /// 형식이 잘못되면 예외 없이 null을 반환한다.
+        public static object Parse(string json)
+        {
+            if (json == null) return null;
+            try
+            {
+                return new StrictParser(json).ParseDocument();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
 
         /// "items" 배열을 관용적으로 찾고, 각 객체의 문자열 필드(또는 null 리터럴)를 담아 반환한다.
         public static List<Dictionary<string, string>> ParseItems(string json)
@@ -346,5 +363,181 @@ namespace ModlangCompanion
             if (c >= 'A' && c <= 'F') return c - 'A' + 10;
             return 0;
         }
+
+        /// 엄격한 재귀 하강 파서. 형식 오류 시 JsonParseException을 던진다(Parse가 catch).
+        private sealed class StrictParser
+        {
+            readonly string json;
+            int i;
+
+            public StrictParser(string json)
+            {
+                this.json = json;
+                this.i = 0;
+            }
+
+            public object ParseDocument()
+            {
+                SkipWhitespace();
+                object value = ParseValue(0);
+                SkipWhitespace();
+                if (i < json.Length) throw new JsonParseException();
+                return value;
+            }
+
+            object ParseValue(int depth)
+            {
+                if (depth > 64) throw new JsonParseException();
+                SkipWhitespace();
+                if (i >= json.Length) throw new JsonParseException();
+
+                char c = json[i];
+                if (c == '{') return ParseObject(depth);
+                if (c == '[') return ParseArray(depth);
+                if (c == '"') return ReadString();
+                if (c == 't') { Expect("true"); return true; }
+                if (c == 'f') { Expect("false"); return false; }
+                if (c == 'n') { Expect("null"); return null; }
+                return ReadNumber();
+            }
+
+            Dictionary<string, object> ParseObject(int depth)
+            {
+                var dict = new Dictionary<string, object>();
+                i++; // '{'
+                SkipWhitespace();
+                if (i < json.Length && json[i] == '}') { i++; return dict; }
+
+                while (true)
+                {
+                    SkipWhitespace();
+                    if (i >= json.Length || json[i] != '"') throw new JsonParseException();
+                    string key = ReadString();
+                    SkipWhitespace();
+                    if (i >= json.Length || json[i] != ':') throw new JsonParseException();
+                    i++;
+                    dict[key] = ParseValue(depth + 1);
+                    SkipWhitespace();
+                    if (i >= json.Length) throw new JsonParseException();
+                    if (json[i] == ',') { i++; continue; }
+                    if (json[i] == '}') { i++; return dict; }
+                    throw new JsonParseException();
+                }
+            }
+
+            List<object> ParseArray(int depth)
+            {
+                var list = new List<object>();
+                i++; // '['
+                SkipWhitespace();
+                if (i < json.Length && json[i] == ']') { i++; return list; }
+
+                while (true)
+                {
+                    list.Add(ParseValue(depth + 1));
+                    SkipWhitespace();
+                    if (i >= json.Length) throw new JsonParseException();
+                    if (json[i] == ',') { i++; continue; }
+                    if (json[i] == ']') { i++; return list; }
+                    throw new JsonParseException();
+                }
+            }
+
+            string ReadString()
+            {
+                // json[i] == '"'
+                i++;
+                var sb = new StringBuilder();
+                while (i < json.Length)
+                {
+                    char c = json[i];
+                    if (c == '"') { i++; return sb.ToString(); }
+                    if (c == '\\')
+                    {
+                        i++;
+                        if (i >= json.Length) throw new JsonParseException();
+                        char e = json[i];
+                        switch (e)
+                        {
+                            case '"': sb.Append('"'); break;
+                            case '\\': sb.Append('\\'); break;
+                            case '/': sb.Append('/'); break;
+                            case 'n': sb.Append('\n'); break;
+                            case 'r': sb.Append('\r'); break;
+                            case 't': sb.Append('\t'); break;
+                            case 'b': sb.Append('\b'); break;
+                            case 'f': sb.Append('\f'); break;
+                            case 'u':
+                            {
+                                if (i + 4 >= json.Length) throw new JsonParseException();
+                                int code = 0;
+                                for (int k = 1; k <= 4; k++)
+                                {
+                                    int h = HexValue(json[i + k]);
+                                    if (h < 0) throw new JsonParseException();
+                                    code = code * 16 + h;
+                                }
+                                // 서러게이트 쌍은 자연히 두 개의 char로 붙는다.
+                                sb.Append((char)code);
+                                i += 4;
+                                break;
+                            }
+                            default: throw new JsonParseException();
+                        }
+                        i++;
+                    }
+                    else if (c < 0x20)
+                    {
+                        throw new JsonParseException();
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                        i++;
+                    }
+                }
+                throw new JsonParseException();
+            }
+
+            object ReadNumber()
+            {
+                int start = i;
+                while (i < json.Length)
+                {
+                    char d = json[i];
+                    if ((d >= '0' && d <= '9') || d == '-' || d == '+' || d == '.' || d == 'e' || d == 'E') i++;
+                    else break;
+                }
+                if (i == start) throw new JsonParseException();
+
+                string s = json.Substring(start, i - start);
+                double num;
+                if (!double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out num))
+                    throw new JsonParseException();
+                return num;
+            }
+
+            void Expect(string literal)
+            {
+                if (i + literal.Length > json.Length) throw new JsonParseException();
+                if (string.CompareOrdinal(json, i, literal, 0, literal.Length) != 0) throw new JsonParseException();
+                i += literal.Length;
+            }
+
+            void SkipWhitespace()
+            {
+                while (i < json.Length && char.IsWhiteSpace(json[i])) i++;
+            }
+
+            static int HexValue(char c)
+            {
+                if (c >= '0' && c <= '9') return c - '0';
+                if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+                if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+                return -1;
+            }
+        }
+
+        private sealed class JsonParseException : Exception { }
     }
 }

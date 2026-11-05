@@ -6,7 +6,7 @@ namespace ModlangCompanion
     /// 데이터 전송 동의 창. 동의 전에는 네트워크 호출이 일어나지 않는다.
     public class Dialog_ModlangConsent : Window
     {
-        public override Vector2 InitialSize => new Vector2(620f, 480f);
+        public override Vector2 InitialSize => new Vector2(760f, 620f);
 
         public Dialog_ModlangConsent()
         {
@@ -17,19 +17,19 @@ namespace ModlangCompanion
 
         public override void DoWindowContents(Rect inRect)
         {
-            float y = 0f;
+            Text.Font = GameFont.Small;
+
             float w = inRect.width;
+            float y = 0f;
 
             Widgets.Label(new Rect(0f, y, w, 32f), "ModlangConsentTitle".Translate());
-            y += 36f;
+            y += 40f;
 
-            const float paraH = 60f;
-            const float step = 62f;
-
-            Widgets.Label(new Rect(0f, y, w, paraH), "ModlangConsentWhat".Translate()); y += step;
-            Widgets.Label(new Rect(0f, y, w, paraH), "ModlangConsentWhy".Translate()); y += step;
-            Widgets.Label(new Rect(0f, y, w, paraH), "ModlangConsentKeep".Translate()); y += step;
-            Widgets.Label(new Rect(0f, y, w, paraH), "ModlangConsentWithdraw".Translate());
+            Paragraph("ModlangConsentWhat", w, ref y);
+            Paragraph("ModlangConsentLog", w, ref y);
+            Paragraph("ModlangConsentPersonal", w, ref y);
+            Paragraph("ModlangConsentKeep", w, ref y);
+            Paragraph("ModlangConsentWithdraw", w, ref y);
 
             float btnW = 180f;
             float btnH = 40f;
@@ -59,6 +59,15 @@ namespace ModlangCompanion
                 if (CompanionMod.Instance != null) CompanionMod.Instance.WriteSettings();
                 Close();
             }
+        }
+
+        /// 문단 높이를 글자 양에 맞춰 계산해서 쌓는다(고정 높이 금지).
+        static void Paragraph(string key, float w, ref float y)
+        {
+            string text = key.Translate();
+            float h = Text.CalcHeight(text, w);
+            Widgets.Label(new Rect(0f, y, w, h), text);
+            y += h + 12f;
         }
     }
 }
