@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace ModlangCompanion
+{
+    /// 정렬 제안 결과 창 — 바뀌는 모드 수와 문제 목록을 보여주고 적용/닫기를 제공한다.
+    public class Dialog_ModlangSortPreview : Window
+    {
+        readonly SortResult result;
+        readonly List<string> lines;
+        Vector2 scroll;
+
+        public Dialog_ModlangSortPreview(SortResult result)
+        {
+            this.result = result ?? new SortResult();
+            doCloseX = true;
+            absorbInputAroundWindow = true;
+            forcePause = true;
+            lines = BuildLines();
+        }
+
+        public override Vector2 InitialSize => new Vector2(720f, 620f);
+
+        public override void DoWindowContents(Rect inRect)
+        {
+            const float rowH = 26f;
+            const float btnH = 40f;
+            const float top = 38f;
+
+            Widgets.Label(new Rect(0f, 0f, inRect.width, 32f), "ModlangSortTitle".Translate());
+
+            var outRect = new Rect(0f, top, inRect.width, inRect.height - top - btnH - 10f);
+            float contentH = rowH * lines.Count + 4f;
+            if (contentH < outRect.height) contentH = outRect.height;
+            var viewRect = new Rect(0f, 0f, inRect.width - 20f, contentH);
+
+            Widgets.BeginScrollView(outRect, ref scroll, viewRect);
+            float y = 0f;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                Widgets.Label(new Rect(0f, y, viewRect.width, rowH), lines[i]);
+                y += rowH;
+            }
+            Widgets.EndScrollView();
+
+            float btnW = 180f;
+            float baseY = inRect.height - btnH;
+            var applyRect = new Rect(inRect.width / 2f - btnW - 10f, baseY, btnW, btnH);
+            var closeRect = new Rect(inRect.width / 2f + 10f, baseY, btnW, btnH);
+
+            if (Widgets.ButtonText(applyRect, "ModlangApply".Translate()))
+            {
+                Close();
+                SortClient.Apply(result);
+            }
+
+            if (Widgets.ButtonText(closeRect, "ModlangClose".Translate()))
+            {
+                Close();
+            }
+        }
+
+        List<string> BuildLines()
+        {
+            var list = new List<string>();
+
+            list.Add("ModlangSortChanged".Translate(ChangedCount()));
+            list.Add("");
+
+            list.Add("ModlangIncompatible".Translate() + " (" + result.incompatible.Count + ")");
+            foreach (var pair in result.incompatible)
+            {
+                string a = pair.Count > 0 ? pair[0] : "?";
+                string b = pair.Count > 1 ? pair[1] : "?";
+                list.Add("  " + a + " + " + b);
+            }
+            list.Add("");
+
+            list.Add("ModlangMissingDeps".Translate() + " (" + result.missingDeps.Count + ")");
+            foreach (var kv in result.missingDeps)
+            {
+                string deps = kv.Value != null ? string.Join(", ", kv.Value.ToArray()) : "";
+                list.Add("  " + kv.Key + " <- " + deps);
+            }
+            list.Add("");
+
+            list.Add("ModlangUnsupported".Translate() + " (" + result.unsupported.Count + ")");
+            foreach (var id in result.unsupported) list.Add("  " + id);
+            list.Add("");
+
+            list.Add("ModlangUnknown".Translate() + " (" + result.unknown.Count + ")");
+            foreach (var id in result.unknown) list.Add("  " + id);
+
+            if (result.cycles.Count > 0)
+            {
+                list.Add("");
+                list.Add("ModlangCycles".Translate() + " (" + result.cycles.Count + ")");
+                foreach (var id in result.cycles) list.Add("  " + id);
+            }
+
+            return list;
+        }
+
+        int ChangedCount()
+        {
+            var active = ModlangRequests.ActivePackageIds();
+            var final = SortClient.PredictOrder(result);
+
+            var finalSet = new HashSet<string>(final);
+            var activeSet = new HashSet<string>(active);
+
+            var oldList = new List<string>();
+            foreach (var id in active)
+            {
+                if (finalSet.Contains(id)) oldList.Add(id);
+            }
+
+            var newList = new List<string>();
+            foreach (var id in final)
+            {
+                if (activeSet.Contains(id)) newList.Add(id);
+            }
+
+            int changed = 0;
+            int n = oldList.Count < newList.Count ? oldList.Count : newList.Count;
+            for (int i = 0; i < n; i++)
+            {
+                if (oldList[i] != newList[i]) changed++;
+            }
+            return changed;
+        }
+    }
+}

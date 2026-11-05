@@ -27,4 +27,24 @@
   <ModlangKorean_personal>개인 번역 있음</ModlangKorean_personal>
   <ModlangKorean_none>번역 없음</ModlangKorean_none>
   <ModlangKorean_unknown>알 수 없음</ModlangKorean_unknown>
+
+  <ModlangGetPacks>번역 받기</ModlangGetPacks>
+  <ModlangSortSuggest>정렬 제안</ModlangSortSuggest>
+  <ModlangPackInstalled>설치한 번역팩: {0}개 모드</ModlangPackInstalled>
+  <ModlangPackFolderBusy>같은 이름의 다른 폴더가 있어 설치하지 않았습니다.</ModlangPackFolderBusy>
+  <ModlangNoPacks>받을 번역이 없습니다.</ModlangNoPacks>
+  <ModlangPackFailed>번역팩을 받지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangPackFailed>
+  <ModlangSortFailed>정렬 제안을 받지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangSortFailed>
+  <ModlangSortTitle>정렬 제안</ModlangSortTitle>
+  <ModlangSortChanged>순서가 바뀌는 모드: {0}개</ModlangSortChanged>
+  <ModlangSortApplied>정렬을 적용했습니다.</ModlangSortApplied>
+  <ModlangIncompatible>비호환</ModlangIncompatible>
+  <ModlangMissingDeps>빠진 의존 모드</ModlangMissingDeps>
+  <ModlangUnsupported>1.6 미지원</ModlangUnsupported>
+  <ModlangUnknown>등록 안 된 모드</ModlangUnknown>
+  <ModlangCycles>순환 의존</ModlangCycles>
+  <ModlangApply>적용</ModlangApply>
+  <ModlangClose>닫기</ModlangClose>
+  <ModlangRestart>재시작</ModlangRestart>
+  <ModlangLater>나중에</ModlangLater>
 </LanguageData>

@@ -78,14 +78,17 @@ namespace ModlangCompanion
 
             if (list.ButtonText("ModlangCheckList".Translate()))
             {
-                if (!Settings.consented || Settings.consentVersion != CONSENT_VERSION)
-                {
-                    Find.WindowStack.Add(new Dialog_ModlangConsent());
-                }
-                else
-                {
-                    CheckClient.Start();
-                }
+                CheckClient.Start();
+            }
+
+            if (list.ButtonText("ModlangGetPacks".Translate()))
+            {
+                PackInstaller.Start();
+            }
+
+            if (list.ButtonText("ModlangSortSuggest".Translate()))
+            {
+                SortClient.Start();
             }
 
             list.End();

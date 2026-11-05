@@ -27,4 +27,24 @@
   <ModlangKorean_personal>Personal translation</ModlangKorean_personal>
   <ModlangKorean_none>None</ModlangKorean_none>
   <ModlangKorean_unknown>Unknown</ModlangKorean_unknown>
+
+  <ModlangGetPacks>Get translations</ModlangGetPacks>
+  <ModlangSortSuggest>Suggest load order</ModlangSortSuggest>
+  <ModlangPackInstalled>Translation pack installed: {0} mods</ModlangPackInstalled>
+  <ModlangPackFolderBusy>Not installed: another folder with the same name already exists.</ModlangPackFolderBusy>
+  <ModlangNoPacks>No translations available to download.</ModlangNoPacks>
+  <ModlangPackFailed>Downloads failed. Please try again later.</ModlangPackFailed>
+  <ModlangSortFailed>Load order suggestion failed. Please try again later.</ModlangSortFailed>
+  <ModlangSortTitle>Suggested load order</ModlangSortTitle>
+  <ModlangSortChanged>Mods that change position: {0}</ModlangSortChanged>
+  <ModlangSortApplied>Load order applied.</ModlangSortApplied>
+  <ModlangIncompatible>Incompatible</ModlangIncompatible>
+  <ModlangMissingDeps>Missing dependencies</ModlangMissingDeps>
+  <ModlangUnsupported>Not supported on 1.6</ModlangUnsupported>
+  <ModlangUnknown>Not registered</ModlangUnknown>
+  <ModlangCycles>Dependency cycles</ModlangCycles>
+  <ModlangApply>Apply</ModlangApply>
+  <ModlangClose>Close</ModlangClose>
+  <ModlangRestart>Restart</ModlangRestart>
+  <ModlangLater>Later</ModlangLater>
 </LanguageData>

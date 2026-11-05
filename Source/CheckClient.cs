@@ -1,6 +1,4 @@
 using RimWorld;
-using System.Text;
-using UnityEngine;
 using UnityEngine.Networking;
 using Verse;
 
@@ -11,94 +9,20 @@ namespace ModlangCompanion
     {
         public static void Start()
         {
-            if (CompanionMod.Settings == null || !CompanionMod.Settings.consented) return;
-
-            var sb = new StringBuilder();
-            sb.Append("{\"package_ids\":[");
-            bool first = true;
-            var mods = ModsConfig.ActiveModsInLoadOrder;
-            if (mods != null)
-            {
-                foreach (var m in mods)
-                {
-                    if (m == null) continue;
-                    string id = m.PackageId;
-                    if (string.IsNullOrEmpty(id)) continue;
-                    id = id.ToLowerInvariant();
-                    if (!first) sb.Append(',');
-                    first = false;
-                    sb.Append('"').Append(MiniJson.Escape(id)).Append('"');
-                }
-            }
-            sb.Append("]}");
-
-            byte[] body = Encoding.UTF8.GetBytes(sb.ToString());
-            string url = (CompanionMod.Settings.apiBase ?? "").TrimEnd('/') + "/v1/check";
-
-            var req = new UnityWebRequest(url, "POST");
-            req.uploadHandler = new UploadHandlerRaw(body);
-            req.downloadHandler = new DownloadHandlerBuffer();
-            req.SetRequestHeader("Content-Type", "application/json");
-            req.timeout = 20;
-
-            var op = req.SendWebRequest();
-
-            var poller = ModlangPoller.GetOrCreate();
-            poller.Replace(req, op);
-        }
-    }
-
-    /// UnityWebRequest 완료 여부를 매 프레임 확인하고 결과를 처리하는 폴러.
-    public class ModlangPoller : MonoBehaviour
-    {
-        public UnityWebRequest Pending;
-        public UnityWebRequestAsyncOperation Operation;
-
-        static ModlangPoller instance;
-
-        public static ModlangPoller GetOrCreate()
-        {
-            if (instance != null) return instance;
-
-            var go = new GameObject("ModlangPoller");
-            UnityEngine.Object.DontDestroyOnLoad(go);
-            instance = go.AddComponent<ModlangPoller>();
-            return instance;
+            if (!ModlangConsent.Ensure()) return;
+            ModlangRequests.Post("/v1/check", ModlangRequests.PackageIdsJson(), OnResponse);
         }
 
-        public void Replace(UnityWebRequest req, UnityWebRequestAsyncOperation op)
+        static void OnResponse(UnityWebRequest req)
         {
-            if (Pending != null)
+            if (req.result == UnityWebRequest.Result.Success)
             {
-                try { Pending.Dispose(); } catch { }
+                var items = MiniJson.ParseItems(req.downloadHandler != null ? req.downloadHandler.text : null);
+                Find.WindowStack.Add(new Dialog_ModlangCheckResult(items));
             }
-            Pending = req;
-            Operation = op;
-        }
-
-        void Update()
-        {
-            if (Pending == null) return;
-            if (Operation != null && !Operation.isDone) return;
-
-            var req = Pending;
-            Pending = null;
-            Operation = null;
-            try
+            else
             {
-                if (req.result == UnityWebRequest.Result.Success)
-                {
-                    var items = MiniJson.ParseItems(req.downloadHandler != null ? req.downloadHandler.text : null);
-                    Find.WindowStack.Add(new Dialog_ModlangCheckResult(items));
-                }
-                else
-                {
-                    Messages.Message("ModlangCheckFailed".Translate(), MessageTypeDefOf.RejectInput, false);
-                }
-            }
-            finally
-            {
-                try { req.Dispose(); } catch { }
+                Messages.Message("ModlangCheckFailed".Translate(), MessageTypeDefOf.RejectInput, false);
             }
         }
     }
