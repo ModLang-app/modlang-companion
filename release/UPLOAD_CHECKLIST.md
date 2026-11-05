@@ -35,11 +35,11 @@ rsync -a --exclude='.git*' --exclude='Source' --exclude='Tests' --exclude='docs'
 1. 폴더를 RimWorld `Mods` 폴더에 복사합니다 (Steam 라이브러리 → RimWorld → 로컬 파일 보기 → `Mods`).
 2. 게임 실행 → 모드 메뉴에서 modLang Companion 선택 → 아래 [Steam 창작마당에 업로드] 버튼(RimWorld 내장 업로더).
 3. 처음 올리는 계정이면 Steam 창작마당 법적 동의(Workshop Legal Agreement) 창이 뜹니다. 동의해야 올라갑니다.
-4. 공개 범위는 먼저 [b]숨김(Hidden)[/b] 으로 올립니다.
+4. 공개 범위는 먼저 **숨김(Hidden)** 으로 올립니다.
 5. 창작마당 페이지에서 [편집]: 설명에 `workshop_description_ko.txt` 내용을 붙여 넣습니다(영어는 번역 탭 또는 설명 아래에 `workshop_description_en.txt`). 미리보기 이미지는 `release/preview.png`(640x360)를 쓰고, 정사각형이 필요하면 `release/preview_square_512.png`.
 6. 태그: Mod, 1.6.
 7. 깨끗한 프로필 시험: 다른 Steam 계정이나 모드 없는 새 RimWorld 설치에서 구독 → 모드 목록에 보이는지, 의존 모드 없이 켜지는지, 동의 전에 네트워크 요청이 없는지, 점검 버튼 동작을 확인합니다.
-8. 이상이 없으면 공개 범위를 [b]공개(Public)[/b] 로 바꿉니다.
+8. 이상이 없으면 공개 범위를 **공개(Public)** 로 바꿉니다.
 
 ## 4. 이후 업데이트
 1. 코드 수정 → `./verify.sh` 통과 → `About/About.xml` 의 `modVersion` 올림 → `CHANGELOG.md` 갱신.

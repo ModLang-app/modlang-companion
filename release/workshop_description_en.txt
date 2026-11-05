@@ -30,7 +30,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 [*]Supported version: RimWorld [b]1.6[/b]
 [*]Dependencies: [b]none[/b] (works without Harmony or any other mod)
 [*]Load order: anywhere.
-[*]The mod does not change game data, so adding or removing it should not affect saves. After activating a pack or a personal translation, restart the game.
+[*]The mod does not add or change game data (Defs), so saves should not be affected, but this has not been tested on real saves. After activating a pack or a personal translation, restart the game.
 [/list]
 
 [h2]Known limits[/h2]
