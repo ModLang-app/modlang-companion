@@ -55,12 +55,6 @@
 
   <!-- Translation status -->
   <ModlangCheckResultTitle>Translation status check</ModlangCheckResultTitle>
-  <ModlangKorean_builtin>Built-in</ModlangKorean_builtin>
-  <ModlangKorean_published>Published</ModlangKorean_published>
-  <ModlangKorean_notice>Notice available</ModlangKorean_notice>
-  <ModlangKorean_personal>Personal translation</ModlangKorean_personal>
-  <ModlangKorean_none>None</ModlangKorean_none>
-  <ModlangKorean_unknown>Unknown</ModlangKorean_unknown>
   <ModlangDetails>Details</ModlangDetails>
 
   <!-- Error log -->
@@ -131,4 +125,14 @@
   <ModlangPersonalFailed>Personal translation failed. Please try again later.</ModlangPersonalFailed>
   <ModlangPersonalNothing>No strings to translate.</ModlangPersonalNothing>
   <ModlangPersonalDone>Personal translation created: {0} translated, {1} failed/skipped.</ModlangPersonalDone>
+
+  <ModlangKorean_builtin>Korean included in the mod</ModlangKorean_builtin>
+  <ModlangKorean_published>Pack available</ModlangKorean_published>
+  <ModlangKorean_notice>Waiting after notifying the author</ModlangKorean_notice>
+  <ModlangKorean_personal>Not distributed (personal translation only)</ModlangKorean_personal>
+  <ModlangKorean_none>Not checked yet</ModlangKorean_none>
+  <ModlangKorean_unknown>Not in the dictionary</ModlangKorean_unknown>
+  <ModlangKorean_notext>No text to translate</ModlangKorean_notext>
+  <ModlangKorean_pending>Not translated yet</ModlangKorean_pending>
+  <ModlangKorean_unchecked>Not checked yet</ModlangKorean_unchecked>
 </LanguageData>

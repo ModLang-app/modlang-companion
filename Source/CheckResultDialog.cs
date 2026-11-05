@@ -99,6 +99,9 @@ namespace ModlangCompanion
                 case "notice": return "ModlangKorean_notice".Translate();
                 case "personal": return "ModlangKorean_personal".Translate();
                 case "none": return "ModlangKorean_none".Translate();
+                case "notext": return "ModlangKorean_notext".Translate();
+                case "pending": return "ModlangKorean_pending".Translate();
+                case "unchecked": return "ModlangKorean_unchecked".Translate();
                 default: return "ModlangKorean_unknown".Translate();
             }
         }

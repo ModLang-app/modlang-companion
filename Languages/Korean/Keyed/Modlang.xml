@@ -55,12 +55,6 @@
 
   <!-- 번역 상태 확인 결과 -->
   <ModlangCheckResultTitle>번역 상태 확인 결과</ModlangCheckResultTitle>
-  <ModlangKorean_builtin>게임 내 기본 포함</ModlangKorean_builtin>
-  <ModlangKorean_published>정식 배포됨</ModlangKorean_published>
-  <ModlangKorean_notice>번역 안내 있음</ModlangKorean_notice>
-  <ModlangKorean_personal>개인 번역 있음</ModlangKorean_personal>
-  <ModlangKorean_none>번역 없음</ModlangKorean_none>
-  <ModlangKorean_unknown>알 수 없음</ModlangKorean_unknown>
   <ModlangDetails>자세히</ModlangDetails>
 
   <!-- 오류 로그 -->
@@ -131,4 +125,14 @@
   <ModlangPersonalFailed>개인 번역에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangPersonalFailed>
   <ModlangPersonalNothing>번역할 문장이 없습니다.</ModlangPersonalNothing>
   <ModlangPersonalDone>개인 번역을 만들었습니다. 번역 {0}개, 실패/제외 {1}개.</ModlangPersonalDone>
+
+  <ModlangKorean_builtin>모드에 한국어 포함</ModlangKorean_builtin>
+  <ModlangKorean_published>번역팩 배포 중</ModlangKorean_published>
+  <ModlangKorean_notice>원작자 알림 후 대기</ModlangKorean_notice>
+  <ModlangKorean_personal>배포 안 함(개인 번역만)</ModlangKorean_personal>
+  <ModlangKorean_none>아직 확인 전</ModlangKorean_none>
+  <ModlangKorean_unknown>사전에 없음</ModlangKorean_unknown>
+  <ModlangKorean_notext>번역할 글 없음</ModlangKorean_notext>
+  <ModlangKorean_pending>아직 번역 전</ModlangKorean_pending>
+  <ModlangKorean_unchecked>아직 확인 전</ModlangKorean_unchecked>
 </LanguageData>
