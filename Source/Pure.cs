@@ -270,9 +270,9 @@ namespace ModlangCompanion
             return sb.ToString();
         }
 
-        public static string AboutXml(string modName, string originalPackageId, string personalPackageId)
+        public static string AboutXml(string modName, string originalPackageId, string personalPackageId, bool partial = false)
         {
-            string name = "[개인용] " + (modName ?? "") + " 한국어 (modLang 개인 번역)";
+            string name = "[개인용] " + (modName ?? "") + " 한국어 (modLang 개인 번역)" + (partial ? " (일부)" : "");
             string desc =
                 "Personal machine translation of \"" + (modName ?? "") + "\", produced locally with the user's own AI API key. "
                 + "For personal use only. It must not be uploaded, redistributed or shared anywhere.\n"
@@ -399,7 +399,7 @@ namespace ModlangCompanion
             return sb.ToString();
         }
 
-        static string BuildUserObject(List<KeyValuePair<string, string>> pairs)
+        public static string BuildUserObject(List<KeyValuePair<string, string>> pairs)
         {
             var sb = new StringBuilder();
             sb.Append('{');

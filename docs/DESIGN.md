@@ -56,7 +56,7 @@
 | ③ 개인 번역 | 사용자 자신의 AI 서비스로만 전송(modLang 으로는 가지 않음) | 사용자 키 설정 시 |
 
 - ② 오류 로그 분석: 사용자가 버튼을 눌렀을 때만 `Player.log` 를 읽는다(`FileShare.ReadWrite|Delete`). 290만 자를 초과하면 앞 2만 자 + 뒤 290만 자만 취한다. 내 PC에서 `C:\Users\<user>\`, `/home/<user>/`, `/Users/<user>/`, SteamID64→`<steamid>` 로 가린 뒤 미리보기(크기·가린 건수·앞 40줄)를 확인하고 [보내기]로만 `POST /v1/logs/analyze`(제한시간 60초)를 호출한다. 서버는 로그를 저장하지 않고 IP 해시만 1시간 보관한다. 결과 창에는 요약·오류 묶음·의심 모드·사전 링크·웹 분석 페이지를 표시한다.
-- ③ 개인 번역: 사용자 자신의 OpenAI 호환 키·엔드포인트(`https` 또는 로컬호스트)를 쓴다. 모드의 영어 문장은 그 AI 서비스로만 가고 modLang 으로는 가지 않는다. 키는 모드 설정 파일에 평문으로 저장하며 경고를 표시한다. 용어집 `GET /v1/glossary` 는 동의했을 때만 호출하고, 실패해도 계속 진행한다.
+- ③ 개인 번역: 사용자가 고른 제공자의 키(OpenAI 호환 외 Anthropic·Gemini·Azure 포함, `https` 또는 로컬호스트)를 쓴다. 모드의 영어 문장은 그 AI 서비스로만 가고 modLang 으로는 가지 않는다. 키는 모드 설정 파일에 평문으로 저장하며 경고를 표시한다. 용어집 `GET /v1/glossary` 는 동의했을 때만 호출하고, 실패해도 계속 진행한다.
 
 ### 개인 번역 동작
 - 추출: Keyed 전체와 DefInjected 는 단일 문자열 필드만 대상으로 한다. 목록 필드(`fullListTranslation` 포함)는 순서·개수 불일치 위험이 있어 v2 에서는 건너뛴다. 이미 한국어가 있는 키는 제외한다.
@@ -67,3 +67,51 @@
 ### 시험
 - 순수 로직(`Source/Pure.cs`, Unity 의존 없음)을 `Tests/`(net8 콘솔, `dotnet run`)로 검증한다.
 - `verify.sh` 가 게임 로딩 전에 실행한다.
+
+## v2.1 개인 번역 제공자 (2026-11-05 조사 기준, 바뀔 수 있음)
+
+v2.1은 개인 번역에 쓸 제공자를 프리셋으로 고르게 한다. 아래 표는 `Source/LlmProviders.cs`의 전체 프리셋이고, 어댑터는 openai / anthropic / gemini / azure 4종이다. Ollama·LM Studio·직접 입력은 openai 어댑터를 사용하며, 기본값은 무료 제공자 `gemini`다.
+
+| id | 이름 | 어댑터 | 기본 주소 | 기본 모델 | 무료 | 하루 한도(대략) | 배치 | 최소 간격 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gemini | Google Gemini (무료, 하루 약 수백~1,500회) | gemini | https://generativelanguage.googleapis.com | gemini-2.5-flash | 예 | 약 1,000회/일(프로젝트별 다름) | 80 | - |
+| groq | Groq (무료, 하루 약 1,000회·토큰 20만) | openai | https://api.groq.com/openai/v1 | openai/gpt-oss-120b | 예 | 약 1,000회/일, 20만 토큰/일 | 40 | 2.5초 |
+| openrouter | OpenRouter 무료 모델 (무료, 하루 50회 · $10 충전 이력 있으면 1,000회) | openai | https://openrouter.ai/api/v1 | deepseek/deepseek-chat-v3-0324:free | 예 | 50회/일($10 충전 이력 시 1,000회) | 40 | 3.2초 |
+| github | GitHub Models (무료, 계정별 한도) | openai | https://models.github.ai/inference | openai/gpt-4.1-mini | 예 | 미확인 | 40 | - |
+| mistral | Mistral (무료 체험 요금제, 한도 미확인) | openai | https://api.mistral.ai/v1 | mistral-small-latest | 예 | 미확인 | 40 | - |
+| cerebras | Cerebras (체험 크레딧 — 상시 무료 아님) | openai | https://api.cerebras.ai/v1 | gpt-oss-120b | 아니오 | - | 40 | - |
+| deepseek | DeepSeek (유료) | openai | https://api.deepseek.com/v1 | deepseek-chat | 아니오 | - | 40 | - |
+| openai | OpenAI (유료) | openai | https://api.openai.com/v1 | gpt-4.1-mini | 아니오 | - | 40 | - |
+| anthropic | Anthropic Claude (유료) | anthropic | https://api.anthropic.com | claude-haiku-5-5 | 아니오 | - | 40 | - |
+| xai | xAI Grok (유료) | openai | https://api.x.ai/v1 | grok-3-mini | 아니오 | - | 40 | - |
+| together | Together AI (유료) | openai | https://api.together.xyz/v1 | meta-llama/Llama-3.3-70B-Instruct-Turbo | 아니오 | - | 40 | - |
+| fireworks | Fireworks AI (유료) | openai | https://api.fireworks.ai/inference/v1 | accounts/fireworks/models/llama-v3p3-70b-instruct | 아니오 | - | 40 | - |
+| perplexity | Perplexity (유료) | openai | https://api.perplexity.ai | sonar | 아니오 | - | 40 | - |
+| moonshot | Moonshot Kimi (유료) | openai | https://api.moonshot.ai/v1 | kimi-k2-0905-preview | 아니오 | - | 40 | - |
+| zhipu | Zhipu GLM (유료) | openai | https://open.bigmodel.cn/api/paas/v4 | glm-4.5-flash | 아니오 | - | 40 | - |
+| qwen | Alibaba Qwen / DashScope (유료) | openai | https://dashscope-intl.aliyuncs.com/compatible-mode/v1 | qwen-plus | 아니오 | - | 40 | - |
+| upstage | Upstage Solar (유료, 한국) | openai | https://api.upstage.ai/v1 | solar-pro2 | 아니오 | - | 40 | - |
+| cohere | Cohere (유료) | openai | https://api.cohere.ai/compatibility/v1 | command-a-03-2025 | 아니오 | - | 40 | - |
+| huggingface | Hugging Face Inference (유료/크레딧) | openai | https://router.huggingface.co/v1 | meta-llama/Llama-3.3-70B-Instruct | 아니오 | - | 40 | - |
+| nvidia | NVIDIA NIM (체험 크레딧) | openai | https://integrate.api.nvidia.com/v1 | meta/llama-3.3-70b-instruct | 아니오 | - | 40 | - |
+| azure | Azure OpenAI (유료) | azure | - | - | 아니오 | - | 40 | - |
+| ollama | Ollama (내 PC, 무료·무제한) | openai | http://localhost:11434/v1 | qwen2.5:7b | 예(로컬) | 무제한(내 PC) | 20 | - |
+| lmstudio | LM Studio (내 PC, 무료·무제한) | openai | http://localhost:1234/v1 | - | 예(로컬) | 무제한(내 PC) | 20 | - |
+| custom | 직접 입력 (OpenAI 호환 주소) | openai | - | - | 아니오 | - | 40 | - |
+
+- openai: `POST {base}/chat/completions`; 키가 있으면 `Authorization: Bearer {key}`; 본문은 `TransUtil.BuildRequestJson(model, system, pairs)`(OpenAI Chat Completions 형식); 응답은 `choices[0].message.content`; 모델 목록은 `GET {base}/models`.
+- anthropic: `POST {base}/v1/messages`; `x-api-key: {key}`, `anthropic-version: 2023-06-01`; 본문은 `BuildAnthropicBody(model, system, user)`(`model`, `system`, `messages`, `max_tokens: 8192`); 응답은 `content[0].text`; 모델 목록은 `GET {base}/v1/models`(같은 헤더).
+- gemini: `POST {base}/v1beta/models/{model}:generateContent`(모델명의 `models/` 접두사 제거); `x-goog-api-key: {key}`; 본문은 `BuildGeminiBody(system, user)`(`systemInstruction`, `contents`); 응답은 `candidates[0].content.parts[0].text`; 모델 목록은 `GET {base}/v1beta/models`(같은 키 헤더).
+- azure: `POST {base}/openai/deployments/{model}/chat/completions?api-version={version}`(모델=배포 이름, 기본 api-version `2024-10-21`); `api-key: {key}`; 본문은 OpenAI 형식; 응답은 `choices[0].message.content`; 모델 목록은 `GET {base}/openai/models?api-version={version}`.
+
+- 설정 저장: 제공자별 키·주소·모델을 사전으로 저장한다. v2 필드 이전은 기존 주소에 `api.deepseek.com` 이 있으면 `deepseek`, 아니면 `custom`으로 매핑한다.
+- 하루 사용량: 제공자별 로컬 날짜 기준 요청 수·토큰을 기록한다. 응답에 사용량 필드가 없으면 글자수/3으로 추정한다.
+- 확인 창 예상: 요청 수 = ceil(문장 수 / 배치). 오늘 남은 양을 함께 보여 주고, 남은 양으로 끝나면 '오늘 안에 끝남', 아니면 '오늘 한도로는 약 n%만'을 표시한다.
+- 429 처리: 최대 3회 지수 백오프하고 Retry-After를 존중한다. 하루 한도 또는 402는 즉시 멈춘다. 관측한 한도를 기록하고, 진행분을 저장한 뒤 일부 모드만 작성한다.
+- 이어서/처음부터: 캐시는 `GenFilePaths.ConfigFolderPath/modLang/personal/<packageId>.json`. 항목 키는 `Kind|File|Key` + 원문 해시(FNV-1a)이며, 원문이 바뀐 항목은 다시 번역한다.
+- 페이싱: groq 2.5초, openrouter 무료 3.2초 간격을 둔다.
+
+### 한계
+- Vertex·Bedrock 은 서명이 필요해 직접 지원하지 않는다(OpenRouter·LiteLLM 중계).
+- 모든 제공자 호출은 실제 키로 검증하지 못했고 모델 이름은 낡을 수 있으며, '모델 목록 불러오기'로 고른다.
+- 무료 한도 수치는 조사 기준 근사치다.

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -10,8 +12,18 @@ namespace ModlangCompanion
         public bool consented;
         public string consentVersion = "";
         public string apiBase = CompanionMod.DefaultApiBase;
-        public string llmEndpoint = CompanionMod.DefaultLlmEndpoint;
-        public string llmModel = CompanionMod.DefaultLlmModel;
+
+        public string llmProvider = LlmProviders.DefaultId;
+        public Dictionary<string, string> llmKeys = new Dictionary<string, string>();
+        public Dictionary<string, string> llmBases = new Dictionary<string, string>();
+        public Dictionary<string, string> llmModels = new Dictionary<string, string>();
+        public Dictionary<string, string> llmUsage = new Dictionary<string, string>();
+        public Dictionary<string, string> llmObserved = new Dictionary<string, string>();
+        public string azureApiVersion = LlmAdapters.DefaultAzureApiVersion;
+
+        // v2 설정 로딩 전용. Normalize 에서 마이그레이션 후 비운다.
+        public string llmEndpoint = "";
+        public string llmModel = "";
         public string llmKey = "";
 
         public override void ExposeData()
@@ -19,8 +31,17 @@ namespace ModlangCompanion
             Scribe_Values.Look(ref consented, "consented", false);
             Scribe_Values.Look(ref consentVersion, "consentVersion", "");
             Scribe_Values.Look(ref apiBase, "apiBase", CompanionMod.DefaultApiBase);
-            Scribe_Values.Look(ref llmEndpoint, "llmEndpoint", CompanionMod.DefaultLlmEndpoint);
-            Scribe_Values.Look(ref llmModel, "llmModel", CompanionMod.DefaultLlmModel);
+
+            Scribe_Values.Look(ref llmProvider, "llmProvider", LlmProviders.DefaultId);
+            Scribe_Collections.Look(ref llmKeys, "llmKeys", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref llmBases, "llmBases", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref llmModels, "llmModels", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref llmUsage, "llmUsage", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref llmObserved, "llmObserved", LookMode.Value, LookMode.Value);
+            Scribe_Values.Look(ref azureApiVersion, "azureApiVersion", LlmAdapters.DefaultAzureApiVersion);
+
+            Scribe_Values.Look(ref llmEndpoint, "llmEndpoint", "");
+            Scribe_Values.Look(ref llmModel, "llmModel", "");
             Scribe_Values.Look(ref llmKey, "llmKey", "");
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit || Scribe.mode == LoadSaveMode.ResolvingCrossRefs)
@@ -29,13 +50,135 @@ namespace ModlangCompanion
             }
         }
 
-        /// 예전 빌드의 잘못된 기본 서버 주소를 지금 기본값으로 바꾼다.
+        /// 예전 빌드의 잘못된 기본 서버 주소를 지금 기본값으로 바꾸고, 사전/레거시 설정을 정리한다.
         public void Normalize()
         {
             if (string.IsNullOrEmpty(apiBase) || apiBase == "https://api.modlang.invalid")
             {
                 apiBase = CompanionMod.DefaultApiBase;
             }
+
+            if (llmKeys == null) llmKeys = new Dictionary<string, string>();
+            if (llmBases == null) llmBases = new Dictionary<string, string>();
+            if (llmModels == null) llmModels = new Dictionary<string, string>();
+            if (llmUsage == null) llmUsage = new Dictionary<string, string>();
+            if (llmObserved == null) llmObserved = new Dictionary<string, string>();
+            if (string.IsNullOrEmpty(llmProvider)) llmProvider = LlmProviders.DefaultId;
+            if (string.IsNullOrEmpty(azureApiVersion)) azureApiVersion = LlmAdapters.DefaultAzureApiVersion;
+
+            string providerId;
+            string baseOverride;
+            string modelOverride;
+            string keyOverride;
+            if (LlmMigration.Migrate(llmEndpoint, llmModel, llmKey, out providerId, out baseOverride, out modelOverride, out keyOverride)
+                && !string.IsNullOrEmpty(providerId)
+                && !llmKeys.ContainsKey(providerId))
+            {
+                llmProvider = providerId;
+                if (!string.IsNullOrEmpty(keyOverride)) llmKeys[providerId] = keyOverride.Trim();
+                if (!string.IsNullOrEmpty(baseOverride)) llmBases[providerId] = baseOverride.Trim();
+                if (!string.IsNullOrEmpty(modelOverride)) llmModels[providerId] = modelOverride.Trim();
+
+                llmEndpoint = "";
+                llmModel = "";
+                llmKey = "";
+            }
+        }
+
+        public LlmPreset Preset
+        {
+            get { return LlmProviders.Resolve(llmProvider); }
+        }
+
+        // ---- 프로바이더별 키/주소/모델 ----
+
+        public string GetKey(string id)
+        {
+            string v;
+            if (string.IsNullOrEmpty(id) || !llmKeys.TryGetValue(id, out v)) return "";
+            return (v ?? "").Trim();
+        }
+
+        public void SetKey(string id, string v)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            string t = (v ?? "").Trim();
+            if (string.IsNullOrEmpty(t)) llmKeys.Remove(id);
+            else llmKeys[id] = t;
+        }
+
+        public string GetBase(string id)
+        {
+            var p = LlmProviders.Resolve(id);
+            string v;
+            if (!string.IsNullOrEmpty(id) && llmBases.TryGetValue(id, out v) && !string.IsNullOrEmpty(v)) return v;
+            return p != null ? (p.BaseUrl ?? "") : "";
+        }
+
+        public void SetBase(string id, string v)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            var p = LlmProviders.Resolve(id);
+            string def = p != null ? (p.BaseUrl ?? "") : "";
+            string t = (v ?? "").Trim();
+            if (string.IsNullOrEmpty(t) || t == def) llmBases.Remove(id);
+            else llmBases[id] = t;
+        }
+
+        public string GetModel(string id)
+        {
+            var p = LlmProviders.Resolve(id);
+            string v;
+            if (!string.IsNullOrEmpty(id) && llmModels.TryGetValue(id, out v) && !string.IsNullOrEmpty(v)) return v;
+            return p != null ? (p.DefaultModel ?? "") : "";
+        }
+
+        public void SetModel(string id, string v)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            var p = LlmProviders.Resolve(id);
+            string def = p != null ? (p.DefaultModel ?? "") : "";
+            string t = (v ?? "").Trim();
+            if (string.IsNullOrEmpty(t) || t == def) llmModels.Remove(id);
+            else llmModels[id] = t;
+        }
+
+        public string CurKey { get { return GetKey(llmProvider); } }
+        public string CurBase { get { return (GetBase(llmProvider) ?? "").Trim(); } }
+        public string CurModel { get { return (GetModel(llmProvider) ?? "").Trim(); } }
+
+        /// 문제 없으면 null, 아니면 번역 키.
+        public string ConfigError()
+        {
+            var p = Preset;
+            if (p != null && p.NeedsKey && string.IsNullOrEmpty(CurKey)) return "ModlangPersonalNoKey";
+            if (!LlmAdapters.IsSafeUrl(CurBase)) return "ModlangBadEndpoint";
+            if (string.IsNullOrEmpty(CurModel)) return "ModlangPersonalNoModel";
+            return null;
+        }
+
+        // ---- 사용량 ----
+
+        public void AddUsage(string id, int requests, long tokens)
+        {
+            UsageStore.Add(llmUsage, id, DateTime.Now, requests, tokens);
+        }
+
+        public void GetUsage(string id, out int requests, out long tokens)
+        {
+            requests = 0;
+            tokens = 0L;
+            UsageStore.Get(llmUsage, id, DateTime.Now, out requests, out tokens);
+        }
+
+        public void NoteObserved(string id, int count)
+        {
+            UsageStore.RecordObserved(llmObserved, id, count);
+        }
+
+        public int GetObserved(string id)
+        {
+            return UsageStore.GetObserved(llmObserved, id);
         }
     }
 
@@ -43,16 +186,12 @@ namespace ModlangCompanion
     {
         public const string CONSENT_VERSION = "2026-11-05b";
         public const string DefaultApiBase = "https://modlang.app";
-        public const string DefaultLlmEndpoint = "https://api.deepseek.com/v1";
-        public const string DefaultLlmModel = "deepseek-chat";
 
         public static CompanionSettings Settings;
         public static CompanionMod Instance;
 
         // 설정 창에서 편집 중인 임시 버퍼. 저장 버튼을 눌러야 반영된다.
         string apiBaseTemp;
-        string llmEndpointTemp;
-        string llmModelTemp;
 
         // 스크롤 상태. contentHeight 는 지난 프레임에 그린 내용 높이.
         Vector2 scroll;
@@ -70,8 +209,6 @@ namespace ModlangCompanion
         public override void DoSettingsWindowContents(Rect inRect)
         {
             if (apiBaseTemp == null) apiBaseTemp = Settings.apiBase ?? "";
-            if (llmEndpointTemp == null) llmEndpointTemp = Settings.llmEndpoint ?? "";
-            if (llmModelTemp == null) llmModelTemp = Settings.llmModel ?? "";
 
             var viewRect = new Rect(0f, 0f, inRect.width - 20f, contentHeight);
             Widgets.BeginScrollView(inRect, ref scroll, viewRect);
@@ -156,57 +293,9 @@ namespace ModlangCompanion
             // --- 개인 번역 ---
             Section(list, "ModlangSecPersonal");
 
-            list.Label("ModlangPersonalInfo".Translate());
+            PersonalSettingsUi.Draw(list, Settings);
 
-            list.Label("ModlangLlmEndpoint".Translate());
-            llmEndpointTemp = Widgets.TextField(list.GetRect(30f), llmEndpointTemp ?? "");
-
-            list.Label("ModlangLlmModel".Translate());
-            llmModelTemp = Widgets.TextField(list.GetRect(30f), llmModelTemp ?? "");
-
-            if (list.ButtonText("ModlangPersonalSave".Translate()))
-            {
-                string v = (llmEndpointTemp ?? "").Trim();
-                if (!TransUtil.IsSafeEndpoint(v))
-                {
-                    Messages.Message("ModlangBadEndpoint".Translate(), MessageTypeDefOf.RejectInput, false);
-                }
-                else
-                {
-                    Settings.llmEndpoint = v;
-                    string m = (llmModelTemp ?? "").Trim();
-                    Settings.llmModel = string.IsNullOrEmpty(m) ? DefaultLlmModel : m;
-                    WriteSettings();
-                }
-            }
-
-            string keyShown = string.IsNullOrEmpty(Settings.llmKey)
-                ? "ModlangKeyNone".Translate()
-                : TransUtil.MaskKey(Settings.llmKey);
-            list.Label("ModlangKeyState".Translate(keyShown));
-
-            if (list.ButtonText("ModlangKeySet".Translate()))
-            {
-                Find.WindowStack.Add(new Dialog_ModlangKey());
-            }
-
-            if (list.ButtonText("ModlangKeyClear".Translate()))
-            {
-                Settings.llmKey = "";
-                WriteSettings();
-            }
-
-            var prevColor = GUI.color;
-            GUI.color = new Color(1f, 0.6f, 0.6f);
-            list.Label("ModlangKeyWarning".Translate());
-            GUI.color = prevColor;
-
-            if (list.ButtonText("ModlangPersonalMake".Translate()))
-            {
-                PersonalFlow.Start();
-            }
-
-            contentHeight = Mathf.Max(list.CurHeight, contentHeight > 0f ? 40f : 40f);
+            contentHeight = Mathf.Max(list.CurHeight, 40f);
             list.End();
 
             Widgets.EndScrollView();

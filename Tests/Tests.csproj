@@ -15,6 +15,10 @@
   <ItemGroup>
     <Compile Include="../Source/Pure.cs" />
     <Compile Include="../Source/MiniJson.cs" />
+    <Compile Include="../Source/LlmProviders.cs" />
+    <Compile Include="../Source/LlmAdapters.cs" />
+    <Compile Include="../Source/PersonalLogic.cs" />
+    <Compile Include="ProviderTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 

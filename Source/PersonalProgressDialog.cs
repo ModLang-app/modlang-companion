@@ -38,7 +38,15 @@ namespace ModlangCompanion
             Widgets.Label(new Rect(0f, y, inRect.width, 24f), "ModlangPersonalProgress".Translate(done, total));
             y += 24f;
             Widgets.Label(new Rect(0f, y, inRect.width, 24f), "ModlangPersonalStats".Translate(job.failed, job.dropped));
-            y += 34f;
+            y += 24f;
+
+            if (!string.IsNullOrEmpty(job.status))
+            {
+                Widgets.Label(new Rect(0f, y, inRect.width, 24f), job.status);
+                y += 24f;
+            }
+
+            y += 10f;
 
             if (job.finished)
             {

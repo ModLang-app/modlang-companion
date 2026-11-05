@@ -135,4 +135,39 @@
   <ModlangKorean_notext>No text to translate</ModlangKorean_notext>
   <ModlangKorean_pending>Not translated yet</ModlangKorean_pending>
   <ModlangKorean_unchecked>Not checked yet</ModlangKorean_unchecked>
+  <!-- v2.1 providers -->
+  <ModlangLlmProviderLabel>AI service: {0}</ModlangLlmProviderLabel>
+  <ModlangLlmProviderPick>Pick AI service</ModlangLlmProviderPick>
+  <ModlangLlmGroupFree>Free</ModlangLlmGroupFree>
+  <ModlangLlmGroupPaid>Paid</ModlangLlmGroupPaid>
+  <ModlangLlmGroupLocal>On my PC</ModlangLlmGroupLocal>
+  <ModlangLlmGroupCustom>Custom</ModlangLlmGroupCustom>
+  <ModlangLlmVertexHelp>Vertex and Bedrock need signing; use them through a relay such as OpenRouter or LiteLLM with 'Custom'.</ModlangLlmVertexHelp>
+  <ModlangLlmBaseUrl>Service address</ModlangLlmBaseUrl>
+  <ModlangLlmModelLabel>AI model</ModlangLlmModelLabel>
+  <ModlangLlmDeployment>Deployment name (Azure)</ModlangLlmDeployment>
+  <ModlangLlmApiVersion>API version (Azure)</ModlangLlmApiVersion>
+  <ModlangLlmModelList>Load model list</ModlangLlmModelList>
+  <ModlangLlmModelListLoading>Loading the model list...</ModlangLlmModelListLoading>
+  <ModlangLlmModelListFail>Could not load the model list. Check the address and key.</ModlangLlmModelListFail>
+  <ModlangLlmModelListEmpty>The model list is empty.</ModlangLlmModelListEmpty>
+  <ModlangLlmGetKey>Get a key</ModlangLlmGetKey>
+  <ModlangLlmUsageToday>Used today: {0} requests / about {1}</ModlangLlmUsageToday>
+  <ModlangLlmUsageTodayUnknown>Used today: {0} requests</ModlangLlmUsageTodayUnknown>
+  <ModlangLlmObserved>Observed daily limit ~ {0} requests</ModlangLlmObserved>
+  <ModlangLlmKeyNotNeeded>This service needs no key.</ModlangLlmKeyNotNeeded>
+  <ModlangPersonalNoModel>Enter an AI model name first.</ModlangPersonalNoModel>
+  <ModlangPersonalProvider>AI provider: {0}</ModlangPersonalProvider>
+  <ModlangPersonalResume>Resume</ModlangPersonalResume>
+  <ModlangPersonalFromStart>Start over</ModlangPersonalFromStart>
+  <ModlangPersonalCached>Done earlier: {0} strings</ModlangPersonalCached>
+  <ModlangPersonalRemainingToday>Requests left today: about {0}</ModlangPersonalRemainingToday>
+  <ModlangPersonalFitsToday>Estimate: will finish today</ModlangPersonalFitsToday>
+  <ModlangPersonalPartialToday>Estimate: today's limit covers only about {0}% - the rest can continue tomorrow</ModlangPersonalPartialToday>
+  <ModlangPersonalLimitUnknown>The daily limit is unknown, so no estimate is possible.</ModlangPersonalLimitUnknown>
+  <ModlangPersonalQuotaStop>The daily free limit seems to be reached. You can continue tomorrow with [Personal translation &gt; Resume].</ModlangPersonalQuotaStop>
+  <ModlangPersonalAuthStop>The AI service rejected the key (authentication error). Check the key and service address.</ModlangPersonalAuthStop>
+  <ModlangPersonalPartialDone>Partly translated: {0} strings done, {1} left. A partial translation mod was created; resuming will fill in the rest.</ModlangPersonalPartialDone>
+  <ModlangPersonalRetrying>Rate limited; retrying in {0}s ({1}/3)</ModlangPersonalRetrying>
+  <ModlangPersonalWaiting>Pausing briefly to respect the rate limit...</ModlangPersonalWaiting>
 </LanguageData>

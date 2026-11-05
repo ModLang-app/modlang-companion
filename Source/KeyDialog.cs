@@ -3,7 +3,7 @@ using Verse;
 
 namespace ModlangCompanion
 {
-    /// 개인 번역용 API 키 입력 창. 키는 설정에만 저장되고 화면에는 마스킹해서 보여준다.
+    /// 개인 번역용 API 키 입력 창. 현재 프로바이더의 키를 읽고 쓰며, 화면에는 마스킹해서 보여준다.
     public class Dialog_ModlangKey : Window
     {
         string keyTemp;
@@ -15,7 +15,8 @@ namespace ModlangCompanion
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = true;
-            keyTemp = CompanionMod.Settings != null ? (CompanionMod.Settings.llmKey ?? "") : "";
+            var s = CompanionMod.Settings;
+            keyTemp = s != null ? (s.GetKey(s.llmProvider) ?? "") : "";
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -42,9 +43,10 @@ namespace ModlangCompanion
 
             if (Widgets.ButtonText(saveRect, "ModlangKeySave".Translate()))
             {
-                if (CompanionMod.Settings != null)
+                var s = CompanionMod.Settings;
+                if (s != null)
                 {
-                    CompanionMod.Settings.llmKey = (keyTemp ?? "").Trim();
+                    s.SetKey(s.llmProvider, (keyTemp ?? "").Trim());
                     if (CompanionMod.Instance != null) CompanionMod.Instance.WriteSettings();
                 }
                 Close();

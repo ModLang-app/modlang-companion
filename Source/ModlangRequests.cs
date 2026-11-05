@@ -97,5 +97,32 @@ namespace ModlangCompanion
             var op = req.SendWebRequest();
             ModlangPoller.Enqueue(req, op, callback);
         }
+
+        /// LlmHttpRequest 를 그대로 보낸다. GET 은 본문 없이, POST 는 UTF-8 본문으로.
+        public static void Send(LlmHttpRequest r, Action<UnityWebRequest> callback, int timeoutSeconds = 120)
+        {
+            if (r == null) return;
+
+            bool isGet = string.Equals(r.Method, "GET", StringComparison.OrdinalIgnoreCase);
+            var req = isGet ? UnityWebRequest.Get(r.Url) : new UnityWebRequest(r.Url, "POST");
+            if (!isGet)
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(r.Body ?? "{}"));
+                req.downloadHandler = new DownloadHandlerBuffer();
+            }
+
+            if (r.Headers != null)
+            {
+                foreach (var h in r.Headers)
+                {
+                    if (string.IsNullOrEmpty(h.Key)) continue;
+                    req.SetRequestHeader(h.Key, h.Value ?? "");
+                }
+            }
+            req.timeout = timeoutSeconds;
+
+            var op = req.SendWebRequest();
+            ModlangPoller.Enqueue(req, op, callback);
+        }
     }
 }

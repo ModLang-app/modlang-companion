@@ -19,6 +19,7 @@ namespace ModlangCompanion.Tests
                 RunTransUtil();
                 RunPrompts();
                 RunJson();
+                ProviderTests.Run();
             }
             catch (Exception e)
             {
@@ -45,20 +46,20 @@ namespace ModlangCompanion.Tests
             return s.Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
         }
 
-        static void True(string name, bool cond)
+        internal static void True(string name, bool cond)
         {
             if (cond) { _pass++; return; }
             _fail++;
             _failed.Add(name);
         }
 
-        static void Eq(string name, string expected, string actual)
+        internal static void Eq(string name, string expected, string actual)
         {
             True(name + " (expected <" + Show(expected) + "> got <" + Show(actual) + ">)",
                  string.Equals(expected, actual, StringComparison.Ordinal));
         }
 
-        static void EqI(string name, int expected, int actual)
+        internal static void EqI(string name, int expected, int actual)
         {
             True(name + " (expected " + expected + " got " + actual + ")", expected == actual);
         }

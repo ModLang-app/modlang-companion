@@ -13,15 +13,10 @@ namespace ModlangCompanion
             if (PersonalTranslator.Busy) return;
 
             var s = CompanionMod.Settings;
-            if (s == null || string.IsNullOrEmpty(s.llmKey))
+            string err = s == null ? "ModlangPersonalNoKey" : s.ConfigError();
+            if (err != null)
             {
-                Messages.Message("ModlangPersonalNoKey".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
-            }
-
-            if (!TransUtil.IsSafeEndpoint(s.llmEndpoint))
-            {
-                Messages.Message("ModlangBadEndpoint".Translate(), MessageTypeDefOf.RejectInput, false);
+                Messages.Message(err.Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
 

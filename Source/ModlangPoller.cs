@@ -17,8 +17,15 @@ namespace ModlangCompanion
             public Action<UnityWebRequest> Callback;
         }
 
+        class DelayedAction
+        {
+            public float DueAt;
+            public Action Run;
+        }
+
         readonly Queue<Job> queue = new Queue<Job>();
         Job current;
+        readonly List<DelayedAction> delayed = new List<DelayedAction>();
 
         static ModlangPoller instance;
 
@@ -39,8 +46,42 @@ namespace ModlangCompanion
             poller.queue.Enqueue(new Job { Request = req, Operation = op, Callback = callback });
         }
 
+        /// 실시간 seconds 초 뒤에 action 실행. 요청 큐와는 무관하게 동작한다.
+        public static void After(float seconds, Action action)
+        {
+            if (action == null) return;
+
+            var poller = GetOrCreate();
+            poller.delayed.Add(new DelayedAction
+            {
+                DueAt = Time.realtimeSinceStartup + Mathf.Max(0f, seconds),
+                Run = action
+            });
+        }
+
+        void RunDelayed(float now)
+        {
+            for (int i = delayed.Count - 1; i >= 0; i--)
+            {
+                if (delayed[i].DueAt > now) continue;
+
+                var d = delayed[i];
+                delayed.RemoveAt(i);
+                try
+                {
+                    d.Run();
+                }
+                catch (Exception e)
+                {
+                    Log.Error("[modLang] delayed action failed: " + e);
+                }
+            }
+        }
+
         void Update()
         {
+            RunDelayed(Time.realtimeSinceStartup);
+
             if (current != null)
             {
                 if (current.Operation != null && !current.Operation.isDone) return;

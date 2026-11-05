@@ -3,56 +3,115 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using RimWorld;
+using UnityEngine;
 using UnityEngine.Networking;
 using Verse;
 
 namespace ModlangCompanion
 {
-    /// 개인 번역 요청 한 묶음(최대 40개). 실패 시 attempt=1 로 쪼개 재시도한다.
+    /// 개인 번역 요청 한 묶음(최대 preset.Batch 개). 실패 시 attempt=1 로 쪼개 재시도한다.
     public class PersonalBatch
     {
         public List<PersonalItem> items;
         public int attempt;
+        public int retries;   // 429 재시도 횟수
     }
 
     /// 진행 상황 창과 콜백이 함께 보는 작업 상태.
     public class PersonalJob
     {
         public ModContentPack mod;
-        public List<PersonalItem> items;
-        public List<PersonalBatch> queue = new List<PersonalBatch>();
+        public List<PersonalItem> items;                 // 전체 항목(캐시 포함)
+        public List<PersonalBatch> queue = new List<PersonalBatch>(); // 남은 배치만
 
         public int done;      // 처리 완료(성공+실패+버림) 항목 수
         public int failed;    // 번역을 못 받은 항목 수
         public int dropped;   // 플레이스홀더 불일치로 버린 항목 수
 
-        public Dictionary<string, string> results = new Dictionary<string, string>(); // id -> 한국어
+        public Dictionary<string, string> results = new Dictionary<string, string>(); // id -> 한국어 (캐시 선반영)
         public bool cancelled;
         public bool finished;
         public List<KeyValuePair<string, string>> glossary; // 없으면 null
+
+        public LlmPreset preset;
+        public string baseUrl, model, key, apiVersion;
+
+        public Dictionary<string, CacheEntry> cache = new Dictionary<string, CacheEntry>();
+        public string cachePath;
+        public string status = "";        // 진행 창 하단 상태 문구(이미 번역됨)
+        public bool quotaStopped, authStopped;
+        public float lastSend;
     }
 
     /// 사용자 본인 API 키로 모드 문자열을 한국어로 번역해 개인용 번역 모드를 만든다.
     public static class PersonalTranslator
     {
-        const int BatchSize = 40;
         const int RetryBatchSize = 10;
+        const int MaxRateLimitRetries = 3;
 
         public static bool Busy { get; private set; }
 
-        public static void Start(ModContentPack mod, List<PersonalItem> items)
+        static string StableKey(string kind, string file, string key)
+        {
+            return (kind ?? "") + "|" + (file ?? "") + "|" + (key ?? "");
+        }
+
+        public static string CachePath(ModContentPack mod)
+        {
+            if (mod == null) return null;
+            return Path.Combine(GenFilePaths.ConfigFolderPath, "modLang", "personal",
+                PersonalCacheIo.SafeFileName(mod.PackageId));
+        }
+
+        static Dictionary<string, CacheEntry> LoadCache(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    return PersonalCacheIo.Parse(File.ReadAllText(path, System.Text.Encoding.UTF8));
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not read the personal cache: " + e.Message);
+            }
+            return new Dictionary<string, CacheEntry>();
+        }
+
+        public static int CountCached(ModContentPack mod, List<PersonalItem> items)
+        {
+            if (mod == null || items == null || items.Count == 0) return 0;
+            Dictionary<string, CacheEntry> cache;
+            try
+            {
+                cache = LoadCache(CachePath(mod));
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not read the personal cache: " + e.Message);
+                return 0;
+            }
+            if (cache == null) return 0;
+
+            int n = 0;
+            foreach (var it in items)
+            {
+                string ko;
+                if (PersonalCacheIo.TryGetValid(cache, StableKey(it.Kind, it.File, it.Key),
+                        PersonalCacheIo.Hash(it.English), out ko) && !string.IsNullOrEmpty(ko))
+                    n++;
+            }
+            return n;
+        }
+
+        public static void Start(ModContentPack mod, List<PersonalItem> items, bool resume)
         {
             if (Busy) return;
 
             var s = CompanionMod.Settings;
-            if (s == null || string.IsNullOrEmpty(s.llmKey))
+            string cfgError = s != null ? s.ConfigError() : "ModlangPersonalNoKey";
+            if (cfgError != null)
             {
-                Messages.Message("ModlangPersonalNoKey".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
-            }
-            if (!TransUtil.IsSafeEndpoint(s.llmEndpoint))
-            {
-                Messages.Message("ModlangBadEndpoint".Translate(), MessageTypeDefOf.RejectInput, false);
+                Messages.Message(cfgError.Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
             if (mod == null || items == null || items.Count == 0)
@@ -65,15 +124,60 @@ namespace ModlangCompanion
             {
                 Busy = true;
 
-                var job = new PersonalJob { mod = mod, items = items };
-                for (int i = 0; i < items.Count; i += BatchSize)
-                    job.queue.Add(new PersonalBatch { items = items.GetRange(i, Math.Min(BatchSize, items.Count - i)) });
+                var job = new PersonalJob
+                {
+                    mod = mod,
+                    items = items,
+                    preset = s.Preset,
+                    baseUrl = s.CurBase,
+                    model = s.CurModel,
+                    key = s.CurKey,
+                    apiVersion = s.azureApiVersion,
+                    cachePath = CachePath(mod)
+                };
+
+                if (!resume)
+                {
+                    try { if (File.Exists(job.cachePath)) File.Delete(job.cachePath); }
+                    catch (Exception e) { Log.Warning("[modLang] could not clear the personal cache: " + e.Message); }
+                }
+
+                try { job.cache = LoadCache(job.cachePath) ?? new Dictionary<string, CacheEntry>(); }
+                catch (Exception e)
+                {
+                    Log.Warning("[modLang] could not read the personal cache: " + e.Message);
+                    job.cache = new Dictionary<string, CacheEntry>();
+                }
+
+                // 캐시에서 유효한 항목은 결과에 미리 채우고, 나머지만 배치로 나눈다.
+                var pending = new List<PersonalItem>();
+                foreach (var it in items)
+                {
+                    string ko;
+                    if (PersonalCacheIo.TryGetValid(job.cache, StableKey(it.Kind, it.File, it.Key),
+                            PersonalCacheIo.Hash(it.English), out ko) && !string.IsNullOrEmpty(ko))
+                        job.results[it.Id] = ko;
+                    else
+                        pending.Add(it);
+                }
+
+                int bs = Math.Max(1, job.preset != null ? job.preset.Batch : 1);
+                for (int i = 0; i < pending.Count; i += bs)
+                    job.queue.Add(new PersonalBatch { items = pending.GetRange(i, Math.Min(bs, pending.Count - i)) });
+
+                job.done = job.results.Count + job.failed + job.dropped;
 
                 Find.WindowStack.Add(new Dialog_ModlangPersonalProgress(job));
 
+                if (job.queue.Count == 0)
+                {
+                    // 남은 게 없다 — 캐시만으로 바로 결과물을 쓴다.
+                    Finish(job);
+                    return;
+                }
+
                 if (!ModlangConsent.Granted || string.IsNullOrEmpty(ModlangRequests.BaseUrl))
                 {
-                    // 동의 없음(또는 서버 주소 없음) — 용어집 없이 바로 시작.
                     job.glossary = null;
                     Run(job);
                     return;
@@ -152,10 +256,29 @@ namespace ModlangCompanion
 
         static void SendBatch(PersonalJob job, PersonalBatch batch)
         {
-            var s = CompanionMod.Settings;
+            if (job.finished) return;
+            if (job.cancelled) { Finish(job); return; }
+
+            // 최소 간격 페이싱.
+            var preset = job.preset;
+            if (preset != null && preset.MinIntervalSec > 0f)
+            {
+                float elapsed = (float)(Time.realtimeSinceStartup - job.lastSend);
+                if (elapsed < preset.MinIntervalSec)
+                {
+                    float remaining = (float)(preset.MinIntervalSec - elapsed);
+                    job.status = "ModlangPersonalWaiting".Translate();
+                    ModlangPoller.After(remaining, delegate
+                    {
+                        if (job.finished || job.cancelled) return;
+                        SendBatch(job, batch);
+                    });
+                    return;
+                }
+            }
+
             var english = new List<string>();
             var pairs = new List<KeyValuePair<string, string>>();
-
             foreach (var it in batch.items)
             {
                 english.Add(it.English);
@@ -163,15 +286,19 @@ namespace ModlangCompanion
             }
 
             var terms = TransUtil.MatchGlossary(english, job.glossary, 40);
-            string body = TransUtil.BuildRequestJson(s.llmModel, TransUtil.SystemPrompt(terms), pairs);
-            string url = (s.llmEndpoint ?? "").TrimEnd('/') + "/chat/completions";
+            LlmHttpRequest request = LlmAdapters.BuildChat(
+                job.preset, job.baseUrl, job.model, job.key, job.apiVersion,
+                TransUtil.SystemPrompt(terms), pairs);
 
             // 응답 본문이나 키는 로그에 남기지 않는다.
-            ModlangRequests.PostJsonTo(url, body, s.llmKey, delegate (UnityWebRequest req)
+            job.lastSend = Time.realtimeSinceStartup;
+            job.status = "";
+
+            ModlangRequests.Send(request, delegate (UnityWebRequest w)
             {
                 try
                 {
-                    OnBatchResponse(job, batch, req);
+                    OnBatchResponse(job, batch, request, w);
                 }
                 catch (Exception e)
                 {
@@ -182,29 +309,79 @@ namespace ModlangCompanion
             }, 120);
         }
 
-        static void OnBatchResponse(PersonalJob job, PersonalBatch batch, UnityWebRequest req)
+        static void OnBatchResponse(PersonalJob job, PersonalBatch batch, LlmHttpRequest request, UnityWebRequest response)
         {
             if (job.finished) return;
-            if (job.cancelled)
+            if (job.cancelled) { Finish(job); return; }
+
+            int code = (int)response.responseCode;
+            bool ok = response.result == UnityWebRequest.Result.Success && code >= 200 && code <= 299;
+            string text = response.downloadHandler != null ? response.downloadHandler.text : null;
+
+            if (!ok)
             {
-                Finish(job);
-                return;
+                LlmErrorKind kind = code == 0
+                    ? LlmErrorKind.Other
+                    : LlmAdapters.ClassifyError(code, string.IsNullOrEmpty(text) ? null : text);
+
+                Log.Warning("[modLang] personal translation request failed (code " + code + ", kind " + kind + ")");
+
+                if (kind == LlmErrorKind.RateLimit)
+                {
+                    if (batch.retries < MaxRateLimitRetries)
+                    {
+                        double retryAfter = LlmAdapters.RetryAfterSeconds(response.GetResponseHeader("Retry-After"));
+                        double delay = LlmAdapters.BackoffSeconds(batch.retries, retryAfter);
+                        batch.retries++;
+                        job.status = "ModlangPersonalRetrying".Translate((int)Math.Ceiling(delay), batch.retries);
+                        ModlangPoller.After((float)delay, delegate { Run(job); });
+                        return; // 배치는 큐 머리에 그대로 둔다
+                    }
+                    // 재시도를 다 썼으면 일일 한도로 취급.
+                    kind = LlmErrorKind.DailyQuota;
+                }
+
+                if (kind == LlmErrorKind.DailyQuota)
+                {
+                    job.quotaStopped = true;
+                    var s = CompanionMod.Settings;
+                    int requestsToday;
+                    long tokensToday;
+                    s.GetUsage(job.preset.Id, out requestsToday, out tokensToday);
+                    s.NoteObserved(job.preset.Id, requestsToday);
+                    CompanionMod.Instance.WriteSettings();
+                    Finish(job);
+                    return;
+                }
+
+                if (kind == LlmErrorKind.Auth)
+                {
+                    job.authStopped = true;
+                    Finish(job);
+                    return;
+                }
+                // Other → 아래의 누락 처리 경로로.
             }
 
             Dictionary<string, string> map = null;
-            if (req.result == UnityWebRequest.Result.Success)
+            if (ok)
             {
-                string text = req.downloadHandler != null ? req.downloadHandler.text : null;
-                string content = TransUtil.ExtractContent(text);
+                string content = LlmAdapters.ParseContent(job.preset.Adapter, text);
                 if (!string.IsNullOrEmpty(content))
                 {
                     map = TransUtil.ParseIdMap(content);
-                    if (map.Count == 0) map = null;
+                    if (map != null && map.Count == 0) map = null;
                 }
-            }
-            else
-            {
-                Log.Warning("[modLang] personal translation request failed (code " + (int)req.responseCode + ")");
+
+                long tokens = LlmAdapters.ParseTotalTokens(job.preset.Adapter, text);
+                if (tokens < 0)
+                {
+                    int chars = 0;
+                    foreach (var it in batch.items) chars += (it.English ?? "").Length;
+                    if (!string.IsNullOrEmpty(text)) chars += text.Length;
+                    tokens = PersonalQuota.ApproxTokens(chars);
+                }
+                CompanionMod.Settings.AddUsage(job.preset.Id, 1, tokens);
             }
 
             var missing = new List<PersonalItem>();
@@ -213,7 +390,12 @@ namespace ModlangCompanion
                 string ko;
                 if (map != null && map.TryGetValue(it.Id, out ko) && !string.IsNullOrEmpty(ko))
                 {
-                    if (TransUtil.PlaceholdersMatch(it.English, ko)) job.results[it.Id] = ko;
+                    if (TransUtil.PlaceholdersMatch(it.English, ko))
+                    {
+                        job.results[it.Id] = ko;
+                        job.cache[StableKey(it.Kind, it.File, it.Key)] =
+                            new CacheEntry { Hash = PersonalCacheIo.Hash(it.English), Text = ko };
+                    }
                     else job.dropped++;
                 }
                 else
@@ -244,7 +426,36 @@ namespace ModlangCompanion
             }
 
             job.done = job.results.Count + job.failed + job.dropped;
+
+            if (ok)
+            {
+                SaveCache(job);
+                CompanionMod.Instance.WriteSettings();
+            }
+
             Run(job);
+        }
+
+        /// 캐시를 임시 파일에 쓰고 교체한다. 실패해도 본 작업은 계속한다.
+        static void SaveCache(PersonalJob job)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(job.cachePath)) return;
+                string dir = Path.GetDirectoryName(job.cachePath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                string json = PersonalCacheIo.Serialize(job.cache);
+                string temp = job.cachePath + ".tmp";
+                var utf8 = new UTF8Encoding(false);
+                File.WriteAllText(temp, json ?? "", utf8);
+                File.Copy(temp, job.cachePath, true);
+                try { File.Delete(temp); } catch { }
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not write the personal cache: " + e.Message);
+            }
         }
 
         /// 결과가 있으면 개인용 모드를 쓰고 활성화한다. Busy 는 항상 여기서 풀린다.
@@ -255,17 +466,43 @@ namespace ModlangCompanion
 
             try
             {
+                bool partial = job.results.Count < job.items.Count;
+
                 if (job.results.Count == 0)
                 {
-                    Messages.Message("ModlangPersonalNothing".Translate(), MessageTypeDefOf.NeutralEvent, false);
+                    if (job.quotaStopped)
+                        Find.WindowStack.Add(new Dialog_MessageBox("ModlangPersonalQuotaStop".Translate()));
+                    else if (job.authStopped)
+                        Find.WindowStack.Add(new Dialog_MessageBox("ModlangPersonalAuthStop".Translate()));
+                    else
+                        Messages.Message("ModlangPersonalNothing".Translate(), MessageTypeDefOf.NeutralEvent, false);
                     return;
                 }
 
-                string id = WriteOutput(job);
+                string id = WriteOutput(job, partial);
                 if (string.IsNullOrEmpty(id)) return; // 폴더 사용 중 등 — 이미 안내함
 
+                if (!partial)
+                {
+                    try { if (File.Exists(job.cachePath)) File.Delete(job.cachePath); }
+                    catch (Exception e) { Log.Warning("[modLang] could not delete the personal cache: " + e.Message); }
+                }
+
+                int remaining = job.items.Count - job.results.Count;
+                string body;
+                if (job.quotaStopped)
+                    body = "ModlangPersonalQuotaStop".Translate() + "\n\n"
+                        + "ModlangPersonalPartialDone".Translate(job.results.Count, remaining);
+                else if (job.authStopped)
+                    body = "ModlangPersonalAuthStop".Translate() + "\n\n"
+                        + "ModlangPersonalPartialDone".Translate(job.results.Count, remaining);
+                else if (partial)
+                    body = "ModlangPersonalPartialDone".Translate(job.results.Count, remaining);
+                else
+                    body = "ModlangPersonalDone".Translate(job.results.Count, job.failed + job.dropped);
+
                 Find.WindowStack.Add(new Dialog_MessageBox(
-                    "ModlangPersonalDone".Translate(job.results.Count, job.failed + job.dropped),
+                    body,
                     "ModlangRestart".Translate(),
                     delegate { GenCommandLine.Restart(); },
                     "ModlangLater".Translate(),
@@ -283,7 +520,7 @@ namespace ModlangCompanion
         }
 
         /// 임시 폴더에 전부 쓴 뒤에만 기존 폴더를 교체한다. 실패 시 예외.
-        static string WriteOutput(PersonalJob job)
+        static string WriteOutput(PersonalJob job, bool partial)
         {
             ModContentPack mod = job.mod;
             string id = TransUtil.PersonalPackageId(mod.PackageId);
@@ -323,7 +560,8 @@ namespace ModlangCompanion
                 if (Directory.Exists(temp)) Directory.Delete(temp, true);
                 Directory.CreateDirectory(temp);
 
-                WriteAll(temp, "About/About.xml", TransUtil.AboutXml(mod.Name, mod.PackageId, id), utf8);
+                WriteAll(temp, "About/About.xml",
+                    TransUtil.AboutXml(mod.Name, mod.PackageId, id, partial), utf8);
 
                 foreach (string file in keyedOrder)
                 {
