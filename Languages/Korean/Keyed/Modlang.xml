@@ -4,4 +4,27 @@
   <ModlangYes>동의함</ModlangYes>
   <ModlangNo>동의 안 함</ModlangNo>
   <ModlangApiBase>서버</ModlangApiBase>
+
+  <ModlangReviewConsent>동의 내용 검토</ModlangReviewConsent>
+  <ModlangWithdraw>동의 철회</ModlangWithdraw>
+  <ModlangSaveServer>서버 저장</ModlangSaveServer>
+  <ModlangBadServer>서버 주소는 https:// 또는 http://127.0.0.1, http://localhost로 시작해야 합니다.</ModlangBadServer>
+  <ModlangCheckList>목록 확인</ModlangCheckList>
+  <ModlangCheckFailed>확인 요청에 실패했습니다. 잠시 후 다시 시도해 주십시오.</ModlangCheckFailed>
+
+  <ModlangConsentTitle>Modlang 데이터 전송 동의</ModlangConsentTitle>
+  <ModlangConsentWhat>현재 활성화된 모드의 패키지 ID만 전송됩니다. 개인정보나 게임 데이터는 전송되지 않습니다.</ModlangConsentWhat>
+  <ModlangConsentWhy>모드의 한국어 번역 상태와 호환성을 확인하기 위해 사용됩니다.</ModlangConsentWhy>
+  <ModlangConsentKeep>요청 데이터는 최대 30일 동안 보관됩니다.</ModlangConsentKeep>
+  <ModlangConsentWithdraw>모드 설정에서 언제든지 동의를 철회하실 수 있습니다.</ModlangConsentWithdraw>
+  <ModlangAgree>동의</ModlangAgree>
+  <ModlangDecline>거부</ModlangDecline>
+
+  <ModlangCheckResultTitle>번역 상태 확인 결과</ModlangCheckResultTitle>
+  <ModlangKorean_builtin>게임 내 기본 포함</ModlangKorean_builtin>
+  <ModlangKorean_published>정식 배포됨</ModlangKorean_published>
+  <ModlangKorean_notice>번역 안내 있음</ModlangKorean_notice>
+  <ModlangKorean_personal>개인 번역 있음</ModlangKorean_personal>
+  <ModlangKorean_none>번역 없음</ModlangKorean_none>
+  <ModlangKorean_unknown>알 수 없음</ModlangKorean_unknown>
 </LanguageData>
