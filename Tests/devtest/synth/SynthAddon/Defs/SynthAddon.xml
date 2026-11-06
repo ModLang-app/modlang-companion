@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SynthAddon.SynthAddonDef>
+    <defName>SynthAddonThing</defName>
+    <label>synthetic addon thing</label>
+    <power>5</power>
+    <extra>1</extra>
+  </SynthAddon.SynthAddonDef>
+</Defs>

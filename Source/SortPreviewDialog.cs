@@ -68,6 +68,22 @@ namespace ModlangCompanion
             list.Add("ModlangSortChanged".Translate(ChangedCount()));
             list.Add("");
 
+            // 적용 전 검사: 모드가 선언한 순서를 새로 깨는지(깨면 [적용] 은 거부된다).
+            try
+            {
+                var bad = SortClient.GuardViolations(ModlangRequests.ActivePackageIds(), SortClient.PredictOrder(result));
+                if (bad.Count > 0)
+                {
+                    list.Add(Str.T("ModlangGuardWarn", "적용 불가: 모드가 선언한 로드 순서를 {0}건 깹니다", "Cannot apply: breaks {0} declared load-order rule(s)", bad.Count));
+                    foreach (var v in bad) list.Add("  " + SortClient.Describe(v));
+                    list.Add("");
+                }
+            }
+            catch (System.Exception e)
+            {
+                Log.Warning("[modLang] could not check the proposed order: " + e.Message);
+            }
+
             list.Add("ModlangIncompatible".Translate() + " (" + result.incompatible.Count + ")");
             foreach (var pair in result.incompatible)
             {

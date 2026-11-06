@@ -21,6 +21,7 @@ namespace ModlangCompanion.Tests
                 RunJson();
                 ProviderTests.Run();
                 ReportTests.Run();
+                SafetyTests.Run();
             }
             catch (Exception e)
             {

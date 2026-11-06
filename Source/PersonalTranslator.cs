@@ -41,6 +41,12 @@ namespace ModlangCompanion
         public string status = "";        // 진행 창 하단 상태 문구(이미 번역됨)
         public bool quotaStopped, authStopped;
         public float lastSend;
+
+        // 자가 시험용: 출력 폴더(null 이면 Mods 폴더), 활성화 여부, 네트워크 대신 응답을 만드는 스텁, 끝났을 때 콜백.
+        public string outputRoot;
+        public bool activate = true;
+        public Func<List<KeyValuePair<string, string>>, string> stub;
+        public Action<PersonalJob, string> onFinished;
     }
 
     /// 사용자 본인 API 키로 모드 문자열을 한국어로 번역해 개인용 번역 모드를 만든다.
@@ -233,6 +239,32 @@ namespace ModlangCompanion
             return list;
         }
 
+        /// 자가 시험 진입점 — 설정·동의·창·네트워크 없이 같은 배치/응답/검증/쓰기 경로를 돈다.
+        public static void StartSelftest(ModContentPack mod, List<PersonalItem> items, LlmPreset preset, string outputRoot, string cachePath,
+            Func<List<KeyValuePair<string, string>>, string> stub, Action<PersonalJob, string> onFinished)
+        {
+            var job = new PersonalJob
+            {
+                mod = mod,
+                items = items,
+                preset = preset,
+                baseUrl = preset != null ? preset.BaseUrl : "",
+                model = "selftest",
+                key = "",
+                apiVersion = "",
+                cachePath = cachePath,
+                outputRoot = outputRoot,
+                activate = false,
+                stub = stub,
+                onFinished = onFinished,
+                cache = new Dictionary<string, CacheEntry>()
+            };
+            int bs = Math.Max(1, preset != null ? preset.Batch : 1);
+            for (int i = 0; i < items.Count; i += bs)
+                job.queue.Add(new PersonalBatch { items = items.GetRange(i, Math.Min(bs, items.Count - i)) });
+            Run(job);
+        }
+
         /// 큐의 머리부터 차례로 보낸다(스레드 없음 — ModlangPoller 가 콜백을 돌린다).
         static void Run(PersonalJob job)
         {
@@ -294,6 +326,22 @@ namespace ModlangCompanion
             job.lastSend = Time.realtimeSinceStartup;
             job.status = "";
 
+            if (job.stub != null)
+            {
+                // 자가 시험: 네트워크 없이 스텁이 만든 응답 본문을 같은 처리 경로로 넘긴다.
+                string body = job.stub(pairs);
+                ModlangPoller.After(0f, delegate
+                {
+                    try { HandleResponse(job, batch, body != null, body != null ? 200 : 500, body, null); }
+                    catch (Exception e)
+                    {
+                        Log.Error("[modLang] personal translation (stub) response failed: " + e);
+                        Finish(job);
+                    }
+                });
+                return;
+            }
+
             ModlangRequests.Send(request, delegate (UnityWebRequest w)
             {
                 try
@@ -311,12 +359,16 @@ namespace ModlangCompanion
 
         static void OnBatchResponse(PersonalJob job, PersonalBatch batch, LlmHttpRequest request, UnityWebRequest response)
         {
-            if (job.finished) return;
-            if (job.cancelled) { Finish(job); return; }
-
             int code = (int)response.responseCode;
             bool ok = response.result == UnityWebRequest.Result.Success && code >= 200 && code <= 299;
             string text = response.downloadHandler != null ? response.downloadHandler.text : null;
+            HandleResponse(job, batch, ok, code, text, response.GetResponseHeader("Retry-After"));
+        }
+
+        static void HandleResponse(PersonalJob job, PersonalBatch batch, bool ok, int code, string text, string retryAfterHeader)
+        {
+            if (job.finished) return;
+            if (job.cancelled) { Finish(job); return; }
 
             if (!ok)
             {
@@ -330,7 +382,7 @@ namespace ModlangCompanion
                 {
                     if (batch.retries < MaxRateLimitRetries)
                     {
-                        double retryAfter = LlmAdapters.RetryAfterSeconds(response.GetResponseHeader("Retry-After"));
+                        double retryAfter = LlmAdapters.RetryAfterSeconds(retryAfterHeader);
                         double delay = LlmAdapters.BackoffSeconds(batch.retries, retryAfter);
                         batch.retries++;
                         job.status = "ModlangPersonalRetrying".Translate((int)Math.Ceiling(delay), batch.retries);
@@ -381,7 +433,7 @@ namespace ModlangCompanion
                     if (!string.IsNullOrEmpty(text)) chars += text.Length;
                     tokens = PersonalQuota.ApproxTokens(chars);
                 }
-                CompanionMod.Settings.AddUsage(job.preset.Id, 1, tokens);
+                if (job.stub == null) CompanionMod.Settings.AddUsage(job.preset.Id, 1, tokens);
             }
 
             var missing = new List<PersonalItem>();
@@ -430,7 +482,7 @@ namespace ModlangCompanion
             if (ok)
             {
                 SaveCache(job);
-                CompanionMod.Instance.WriteSettings();
+                if (job.stub == null) CompanionMod.Instance.WriteSettings();
             }
 
             Run(job);
@@ -467,6 +519,14 @@ namespace ModlangCompanion
             try
             {
                 bool partial = job.results.Count < job.items.Count;
+
+                if (job.onFinished != null)
+                {
+                    // 자가 시험: 창 없이 결과물만 쓰고 콜백.
+                    string written = job.results.Count > 0 ? WriteOutput(job, partial) : null;
+                    job.onFinished(job, written);
+                    return;
+                }
 
                 if (job.results.Count == 0)
                 {
@@ -524,7 +584,7 @@ namespace ModlangCompanion
         {
             ModContentPack mod = job.mod;
             string id = TransUtil.PersonalPackageId(mod.PackageId);
-            string folder = Path.Combine(GenFilePaths.ModsFolderPath, TransUtil.PersonalFolderName(mod.PackageId));
+            string folder = Path.Combine(job.outputRoot ?? GenFilePaths.ModsFolderPath, TransUtil.PersonalFolderName(mod.PackageId));
             string temp = folder + ".tmp-" + DateTime.UtcNow.Ticks;
             string korean = TransUtil.KoreanFolder;
             var utf8 = new UTF8Encoding(false);
@@ -601,7 +661,7 @@ namespace ModlangCompanion
                 throw;
             }
 
-            Activate(id, mod.PackageId);
+            if (job.activate) Activate(id, mod.PackageId);
             return id;
         }
 
@@ -611,6 +671,13 @@ namespace ModlangCompanion
             try
             {
                 ModLister.RebuildModList();
+
+                // 목록을 바꾸기 전에 백업 — 못 쓰면 켜지 않는다(파일은 남는다).
+                if (!ModListBackups.BeforeChange("personal"))
+                {
+                    Log.Warning("[modLang] personal translation mod written but not activated (no backup)");
+                    return;
+                }
                 ModsConfig.SetActive(personalId, true);
 
                 string original = (originalId ?? "").ToLowerInvariant();

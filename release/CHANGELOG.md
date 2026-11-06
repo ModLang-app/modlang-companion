@@ -1,5 +1,10 @@
 # 변경 이력 / Changelog
 
+## 2026-11-07 모드 목록 안전장치 / Mod list safety
+- 정렬 적용·번역팩 켜기·개인 번역 켜기 전에 지금 모드 목록을 설정 폴더(Config/modLang/backups)에 백업(최근 5개). / The active mod list is backed up to Config/modLang/backups (last 5) before sort apply, pack activation and personal-translation activation.
+- 게임이 로딩 오류로 모드 목록을 공식 콘텐츠만 남기고 초기화하면, 같은 실행에서 알아채고 백업으로 되돌리기를 권함. 설정에 [이전 모드 목록으로 되돌리기] 추가. / If the game resets the mod list to official content after a loading error, the companion notices in the same session and offers to restore the backup; settings gain "Restore previous mod list".
+- 정렬 제안이 모드가 About.xml 에 선언한 순서(loadAfter·loadBefore·forceLoad*·modDependencies)를 새로 깨면 적용을 거부하고 이유를 보여 줌. / Sort suggestions that newly break load-order rules declared in About.xml are refused, with the reasons shown.
+
 ## 2026-11-05 보안 수정 / Security fixes
 - 서버 주소 저장 시 Uri 파싱으로 검증 (https 또는 로컬호스트만). / Server address is validated by URI parsing (https or localhost only).
 - Player.log 마스킹에 IPv4 주소와 이메일 추가. / Player.log masking now also covers IPv4 addresses and e-mail addresses.

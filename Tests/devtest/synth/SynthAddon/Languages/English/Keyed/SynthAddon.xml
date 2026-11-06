@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SynthAddon_Hello>Hello, {0}!</SynthAddon_Hello>
+  <SynthAddon_Count>{0} synthetic things are ready.</SynthAddon_Count>
+  <SynthAddon_DropMe>Drop test {0} placeholder</SynthAddon_DropMe>
+  <SynthAddon_Plain>Synthetic addon loaded.</SynthAddon_Plain>
+</LanguageData>

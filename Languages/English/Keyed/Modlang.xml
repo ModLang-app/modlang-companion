@@ -181,4 +181,14 @@
   <ModlangPersonalPartialDone>Partly translated: {0} strings done, {1} left. A partial translation mod was created; resuming will fill in the rest.</ModlangPersonalPartialDone>
   <ModlangPersonalRetrying>Rate limited; retrying in {0}s ({1}/3)</ModlangPersonalRetrying>
   <ModlangPersonalWaiting>Pausing briefly to respect the rate limit...</ModlangPersonalWaiting>
+  <ModlangRestoreButton>Restore previous mod list</ModlangRestoreButton>
+  <ModlangRestoreNone>There is no backup to restore.</ModlangRestoreNone>
+  <ModlangRestoreConfirm>Restore the mod list backed up at {0} ({1} mods)? The game must restart to apply it.</ModlangRestoreConfirm>
+  <ModlangRestoreDo>Restore</ModlangRestoreDo>
+  <ModlangRestoreFailed>Could not restore the mod list.</ModlangRestoreFailed>
+  <ModlangRestoreDone>Mod list restored ({0} mods). Restart the game to apply it.</ModlangRestoreDone>
+  <ModlangResetDetected>The game hit an error while loading and reset your mod list to official content only.\n\nmodLang Companion can restore the list it backed up at {0} ({1} mods). The game will restart afterwards.\n\nIf the same error happens again, the last change (sort, pack or personal translation) may be the cause.</ModlangResetDetected>
+  <ModlangGuardWarn>Cannot apply: breaks {0} declared load-order rule(s)</ModlangGuardWarn>
+  <ModlangGuardRefused>This order was not applied: it breaks {0} load-order rule(s) the mods declare themselves. Applying it could make the game reset your mod list.</ModlangGuardRefused>
+  <ModlangGuardLine>{0} must load after {1} ({3} in {2})</ModlangGuardLine>
 </LanguageData>

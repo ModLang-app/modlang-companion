@@ -202,6 +202,9 @@ namespace ModlangCompanion
             Instance = this;
             Settings = GetSettings<CompanionSettings>();
             if (Settings != null) Settings.Normalize();
+
+            // 로딩 중 게임이 모드 목록을 초기화해도 알아챌 수 있게, 생성자에서 감시자를 띄운다(복구 세션에선 이 모드가 꺼져 있다).
+            ModlangWatcher.Ensure();
         }
 
         public override string SettingsCategory() => "modLang";
@@ -265,6 +268,11 @@ namespace ModlangCompanion
             if (list.ButtonText("ModlangSortSuggest".Translate()))
             {
                 SortClient.Start();
+            }
+
+            if (list.ButtonText("ModlangRestoreButton".Translate()))
+            {
+                ModListBackups.RestoreInteractive();
             }
 
             // --- 로그 ---

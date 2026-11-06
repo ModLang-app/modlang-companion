@@ -181,4 +181,14 @@
   <ModlangPersonalPartialDone>일부만 번역했습니다: 번역 {0}개, 남은 문장 {1}개. 일부 번역 모드를 만들었으며, 이어서 번역하면 나머지를 채웁니다.</ModlangPersonalPartialDone>
   <ModlangPersonalRetrying>요청이 몰려 {0}초 뒤 다시 시도합니다 ({1}/3)</ModlangPersonalRetrying>
   <ModlangPersonalWaiting>한도 보호를 위해 잠시 대기 중…</ModlangPersonalWaiting>
+  <ModlangRestoreButton>이전 모드 목록으로 되돌리기</ModlangRestoreButton>
+  <ModlangRestoreNone>되돌릴 백업이 없습니다.</ModlangRestoreNone>
+  <ModlangRestoreConfirm>{0}에 백업한 모드 목록(모드 {1}개)으로 되돌리시겠습니까? 되돌린 뒤 게임을 다시 시작해야 적용됩니다.</ModlangRestoreConfirm>
+  <ModlangRestoreDo>되돌리기</ModlangRestoreDo>
+  <ModlangRestoreFailed>모드 목록을 되돌리지 못했습니다.</ModlangRestoreFailed>
+  <ModlangRestoreDone>모드 목록을 되돌렸습니다(모드 {0}개). 게임을 다시 시작하면 적용됩니다.</ModlangRestoreDone>
+  <ModlangResetDetected>게임이 시작 중 오류로 모드 목록을 공식 콘텐츠만 남기고 초기화했습니다.\n\nmodLang Companion 이 {0}에 백업해 둔 모드 목록(모드 {1}개)으로 되돌릴 수 있습니다. 되돌린 뒤 게임을 다시 시작합니다.\n\n같은 오류가 다시 나면 마지막으로 바꾼 것(정렬·번역팩·개인 번역)이 원인일 수 있습니다.</ModlangResetDetected>
+  <ModlangGuardWarn>적용 불가: 모드가 선언한 로드 순서를 {0}건 깹니다</ModlangGuardWarn>
+  <ModlangGuardRefused>이 순서는 적용하지 않았습니다. 모드가 스스로 선언한 로드 순서를 {0}건 깨기 때문입니다. 그대로 적용하면 게임이 오류로 모드 목록을 초기화할 수 있습니다.</ModlangGuardRefused>
+  <ModlangGuardLine>{0} 은(는) {1} 보다 뒤에 와야 합니다 — {2} 의 {3}</ModlangGuardLine>
 </LanguageData>

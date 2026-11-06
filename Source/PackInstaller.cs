@@ -121,34 +121,71 @@ namespace ModlangCompanion
             }
 
             string json = req.downloadHandler != null ? req.downloadHandler.text : null;
+            int includedCount;
+            string target;
+            string err = WritePack(json, GenFilePaths.ModsFolderPath, out target, out includedCount);
+            if (err != null)
+            {
+                Messages.Message((err == "busy" ? "ModlangPackFolderBusy" : "ModlangPackFailed").Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            try
+            {
+                ModLister.RebuildModList();
+                if (!ModsConfig.IsActive(PackPackageId))
+                {
+                    // 목록을 바꾸기 전에 백업 — 못 쓰면 켜지 않는다(파일은 남는다).
+                    if (!ModListBackups.BeforeChange("pack"))
+                    {
+                        Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+                        return;
+                    }
+                    ModsConfig.SetActive(PackPackageId, true);
+                    ModsConfig.Save();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("[modLang] could not activate the pack mod: " + e);
+                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "ModlangPackInstalled".Translate(includedCount),
+                "ModlangRestart".Translate(),
+                delegate { GenCommandLine.Restart(); },
+                "ModlangLater".Translate(),
+                null));
+        }
+
+        /// pack.json 응답을 검증하고 modsFolder/modLang_Korean_Pack 에 쓴다. 성공하면 null, 아니면 오류 코드("invalid"·"unsafe"·"busy"·"io").
+        /// 모드 목록은 건드리지 않는다(자가 시험은 임시 폴더를 넘긴다).
+        public static string WritePack(string json, string modsFolder, out string target, out int includedCount)
+        {
             var files = MiniJson.ParseStringMap(json, "files");
             var included = MiniJson.ParseStringArray(json, "included");
+            includedCount = included != null ? included.Count : 0;
+            target = Path.Combine(modsFolder, TargetFolderName);
 
             // 디스크를 건드리기 전에 내용과 모든 경로를 검증한다.
             if (files == null || files.Count == 0 || !HasPackIdentity(files))
             {
                 Log.Warning("[modLang] pack has no modlang About.xml, aborting");
-                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
+                return "invalid";
             }
 
             foreach (var path in files.Keys)
             {
                 if (IsSafePackPath(path)) continue;
                 Log.Warning("[modLang] pack contains an unsafe path, aborting: " + path);
-                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
+                return "unsafe";
             }
 
-            string modsFolder = GenFilePaths.ModsFolderPath;
-            string target = Path.Combine(modsFolder, TargetFolderName);
             string temp = Path.Combine(modsFolder, TargetFolderName + ".tmp-" + DateTime.UtcNow.Ticks);
 
-            if (Directory.Exists(target) && !IsOurPack(target))
-            {
-                Messages.Message("ModlangPackFolderBusy".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
-            }
+            if (Directory.Exists(target) && !IsOurPack(target)) return "busy";
 
             // 임시 폴더에 전부 쓴 뒤에만 기존 팩 폴더를 교체한다.
             try
@@ -186,31 +223,13 @@ namespace ModlangCompanion
                 {
                     Log.Warning("[modLang] could not clean up the temp pack folder: " + cleanup.Message);
                 }
-
-                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
+                return "io";
             }
-
-            try
-            {
-                ModLister.RebuildModList();
-                ModsConfig.SetActive(PackPackageId, true);
-                ModsConfig.Save();
-            }
-            catch (Exception e)
-            {
-                Log.Error("[modLang] could not activate the pack mod: " + e);
-                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
-                return;
-            }
-
-            Find.WindowStack.Add(new Dialog_MessageBox(
-                "ModlangPackInstalled".Translate(included.Count),
-                "ModlangRestart".Translate(),
-                delegate { GenCommandLine.Restart(); },
-                "ModlangLater".Translate(),
-                null));
+            return null;
         }
+
+        /// 확인 응답에서 공개된 번역의 slug 목록(자가 시험도 쓴다).
+        public static List<string> PublishedSlugsOf(string json) { return PublishedSlugs(json); }
 
         /// About/About.xml이 우리 팩의 packageId를 담고 있는지.
         static bool HasPackIdentity(Dictionary<string, string> files)

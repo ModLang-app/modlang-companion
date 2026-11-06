@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>SynthAddonDefOfs</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>$(SynthOut)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <RimWorldManaged Condition="'$(RimWorldManaged)'==''">/home/ashofrondol/volume/modlang/rimworld-server/game/RimWorldLinux_Data/Managed</RimWorldManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SynthBase"><HintPath>$(SynthBaseDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="SynthAddon"><HintPath>$(SynthAddonDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

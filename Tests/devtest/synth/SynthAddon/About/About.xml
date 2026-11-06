@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>modLang Synthetic Addon (test only)</name>
+  <author>modLang</author>
+  <packageId>modlang.synthaddon</packageId>
+  <supportedVersions><li>1.6</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>modlang.synthbase</packageId><displayName>modLang Synthetic Base</displayName></li>
+  </modDependencies>
+  <loadAfter><li>modlang.synthbase</li></loadAfter>
+  <description>Synthetic addon whose assembly references modlang.synthbase. Not for players.</description>
+</ModMetaData>

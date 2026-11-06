@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SynthBase.SynthBaseDef>
+    <defName>SynthBaseThing</defName>
+    <label>synthetic base thing</label>
+    <power>3</power>
+  </SynthBase.SynthBaseDef>
+</Defs>
