@@ -14,5 +14,7 @@ Nothing is sent to modLang until you agree in the consent window. Log text is ma
 
 modLang Companion은 내 모드 목록을 modLang(https://modlang.app)과 대조해 모드별 한국어 번역 상태를 보여 줍니다. 허락된 번역팩 설치, 로드 순서 제안, Player.log 오류 분석, 원작자 포털 링크, 내 AI 서비스 키로 만드는 개인 번역도 지원합니다.
 
-동의 창에서 동의하기 전에는 modLang 서버로 아무것도 보내지 않습니다. 로그는 내 PC에서 개인정보를 가린 뒤 미리보기를 확인하고 [보내기]를 눌렀을 때만 전송됩니다. 의존 모드·광고·후원 요청이 없습니다. 개인 번역은 본인 사용 전용이며 업로드·재배포하지 마세요.</description>
+동의 창에서 동의하기 전에는 modLang 서버로 아무것도 보내지 않습니다. 로그는 내 PC에서 개인정보를 가린 뒤 미리보기를 확인하고 [보내기]를 눌렀을 때만 전송됩니다. 의존 모드·광고·후원 요청이 없습니다. 개인 번역은 본인 사용 전용이며 업로드·재배포하지 마세요.
+
+Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</description>
 </ModMetaData>
