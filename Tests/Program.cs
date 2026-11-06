@@ -336,6 +336,16 @@ namespace ModlangCompanion.Tests
                 var nested = arr[2] as List<object>;
                 True("json.topArray.nested", nested != null && nested.Count == 1 && nested[0] is bool && (bool)nested[0]);
             }
+
+            var items = MiniJson.ParseItems("{\"items\":[{\"slug\":\"a\",\"adult\":true,\"korean\":\"published\"},{\"slug\":\"b\"}]}");
+            EqI("json.items.count", 2, items.Count);
+            if (items.Count == 2)
+            {
+                Eq("json.items.adult", "true", items[0].ContainsKey("adult") ? items[0]["adult"] : null);
+                Eq("json.items.slug", "a", items[0].ContainsKey("slug") ? items[0]["slug"] : null);
+                Eq("json.items.korean", "published", items[0].ContainsKey("korean") ? items[0]["korean"] : null);
+                True("json.items.noAdult", !items[1].ContainsKey("adult"));
+            }
         }
     }
 }

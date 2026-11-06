@@ -53,7 +53,8 @@ namespace ModlangCompanion
         }
 
 
-        /// "items" 배열을 관용적으로 찾고, 각 객체의 문자열 필드(또는 null 리터럴)를 담아 반환한다.
+        /// "items" 배열을 관용적으로 찾고, 각 객체의 문자열 필드(또는 null 리터럴, bare true/false 리터럴)를 담아 반환한다.
+        /// bare true/false 리터럴은 "true"/"false" 문자열로 저장된다.
         public static List<Dictionary<string, string>> ParseItems(string json)
         {
             var result = new List<Dictionary<string, string>>();
@@ -95,6 +96,16 @@ namespace ModlangCompanion
                     {
                         obj[key] = null;
                         i += 4;
+                    }
+                    else if (i + 4 <= json.Length && string.CompareOrdinal(json, i, "true", 0, 4) == 0)
+                    {
+                        obj[key] = "true";
+                        i += 4;
+                    }
+                    else if (i + 5 <= json.Length && string.CompareOrdinal(json, i, "false", 0, 5) == 0)
+                    {
+                        obj[key] = "false";
+                        i += 5;
                     }
                     else
                     {

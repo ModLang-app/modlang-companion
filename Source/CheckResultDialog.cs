@@ -62,7 +62,10 @@ namespace ModlangCompanion
                 string status = TranslateStatus(GetStatus(it));
 
                 string slug;
-                bool hasSlug = it.TryGetValue("slug", out slug) && !string.IsNullOrEmpty(slug);
+                // adult 모드는 웹사이트에 페이지가 없어 [자세히] 버튼을 숨긴다. slug는 PackInstaller 다운로드에 계속 쓰인다.
+                string adult;
+                bool hasSlug = it.TryGetValue("slug", out slug) && !string.IsNullOrEmpty(slug)
+                               && !(it.TryGetValue("adult", out adult) && adult == "true");
                 float labelW = hasSlug ? viewRect.width - detailsW - 6f : viewRect.width;
 
                 Widgets.Label(new Rect(0f, y, labelW, rowH), name + " — " + status);
