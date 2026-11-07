@@ -1,0 +1,17 @@
+#!/bin/sh
+# 커밋 전 검사: (1) 비밀(gitleaks, 스테이징분) (2) 스테이징된 .xml 이 올바른 XML 인지.
+# 설치: cp tools/git-hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+command -v gitleaks >/dev/null 2>&1 || PATH="$HOME/.local/bin:$PATH"
+gitleaks git --staged --no-banner --redact . || { echo "gitleaks: 비밀로 보이는 내용이 있어 커밋을 막았습니다."; exit 1; }
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+XMLS=$(git diff --cached --name-only --diff-filter=ACMR -- '*.xml')
+[ -z "$XMLS" ] && exit 0
+rc=0
+for f in $XMLS; do
+  git show ":$f" | python3 -c 'import sys,xml.dom.minidom as m; m.parseString(sys.stdin.buffer.read())' 2>/dev/null \
+    || { echo "pre-commit: XML 형식 오류: $f"; rc=1; }
+done
+[ $rc -ne 0 ] && echo "pre-commit: XML 오류로 커밋을 막았습니다."
+exit $rc
