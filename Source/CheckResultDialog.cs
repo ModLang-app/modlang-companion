@@ -8,11 +8,16 @@ namespace ModlangCompanion
     public class Dialog_ModlangCheckResult : Window
     {
         readonly List<Dictionary<string, string>> items;
+        readonly List<CompatPatchInfo> patches;      // null = 목록을 받지 못함
+        readonly List<CompatPatchInfo> installedPatches;
+        bool showPatches;
         Vector2 scroll;
 
-        public Dialog_ModlangCheckResult(List<Dictionary<string, string>> items)
+        public Dialog_ModlangCheckResult(List<Dictionary<string, string>> items, List<CompatPatchInfo> patches = null)
         {
             this.items = items ?? new List<Dictionary<string, string>>();
+            this.patches = patches;
+            installedPatches = CompatPatchInstaller.Installed(GenFilePaths.ModsFolderPath);
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = true;
@@ -44,13 +49,54 @@ namespace ModlangCompanion
             const float rowH = 28f;
             const float detailsW = 80f;
             float top = 70f;
+
+            // --- 호환 패치 ---
+            bool patchBar = patches != null && (patches.Count > 0 || installedPatches.Count > 0);
+            if (patchBar)
+            {
+                const float btnW = 130f;
+                string label = "ModlangCompatAvailable".Translate(patches.Count);
+                if (installedPatches.Count > 0) label += "  " + "ModlangCompatInstalledNow".Translate(installedPatches.Count);
+                Widgets.Label(new Rect(0f, top, inRect.width - btnW * 2 - 12f, 28f), label);
+                if (patches.Count > 0 && Widgets.ButtonText(new Rect(inRect.width - btnW * 2 - 6f, top, btnW, 26f),
+                        (showPatches ? "ModlangCompatHide" : "ModlangCompatShow").Translate()))
+                    showPatches = !showPatches;
+                if (Widgets.ButtonText(new Rect(inRect.width - btnW, top, btnW, 26f), "ModlangCompatInstall".Translate()))
+                    CompatPatchInstaller.Start();
+                top += 32f;
+            }
+            else if (patches == null)
+            {
+                GUI.color = Color.gray;
+                Widgets.Label(new Rect(0f, top, inRect.width, 24f), "ModlangCompatListFailed".Translate());
+                GUI.color = Color.white;
+                top += 26f;
+            }
+            int patchRows = showPatches && patches != null ? patches.Count : 0;
+
             var outRect = new Rect(0f, top, inRect.width, inRect.height - top - 5f);
-            float contentH = rowH * items.Count + 4f;
+            float contentH = rowH * (items.Count + patchRows * 2) + 4f;
             if (contentH < outRect.height) contentH = outRect.height;
             var viewRect = new Rect(0f, 0f, inRect.width - 20f, contentH);
 
             Widgets.BeginScrollView(outRect, ref scroll, viewRect);
             float y = 0f;
+            for (int i = 0; i < patchRows; i++)
+            {
+                var p = patches[i];
+                string pair = string.Join(" + ", (p.Names.Count > 0 ? p.Names : p.Pids).ToArray());
+                if (p.Experimental) pair += "  [" + "ModlangCompatExperimentalTag".Translate() + "]";
+                string date = p.VerifiedAt != null && p.VerifiedAt.Length >= 10 ? p.VerifiedAt.Substring(0, 10) : (p.VerifiedAt ?? "");
+                var r1 = new Rect(0f, y, viewRect.width, rowH);
+                Widgets.Label(r1, pair);
+                y += rowH;
+                var r2 = new Rect(16f, y, viewRect.width - 16f, rowH);
+                GUI.color = new Color(0.8f, 0.8f, 0.8f);
+                Widgets.Label(r2, KindText(p.Kind) + " · " + "ModlangCompatVerified".Translate(date));
+                GUI.color = Color.white;
+                TooltipHandler.TipRegion(r2, p.Summary ?? "");
+                y += rowH;
+            }
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
@@ -82,6 +128,18 @@ namespace ModlangCompanion
                 y += rowH;
             }
             Widgets.EndScrollView();
+        }
+
+        static string KindText(string kind)
+        {
+            switch (kind)
+            {
+                case "override": return "ModlangCompatKind_override".Translate();
+                case "missing_parent": return "ModlangCompatKind_missing_parent".Translate();
+                case "missing_type": return "ModlangCompatKind_missing_type".Translate();
+                case "ce_support": return "ModlangCompatKind_ce_support".Translate();
+                default: return "ModlangCompatKind_other".Translate();
+            }
         }
 
         static string GetStatus(Dictionary<string, string> it)

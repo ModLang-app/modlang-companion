@@ -19,9 +19,11 @@
     <Compile Include="../Source/LlmAdapters.cs" />
     <Compile Include="../Source/PersonalLogic.cs" />
     <Compile Include="../Source/ModListSafety.cs" />
+    <Compile Include="../Source/CompatPatchLogic.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
+    <Compile Include="CompatPatchTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 

@@ -13,6 +13,9 @@ namespace ModlangCompanion
         public string consentVersion = "";
         public string apiBase = CompanionMod.DefaultApiBase;
 
+        // 호환 패치: CE(Combat Extended) 같은 실험 패치도 받을지(결정 0014 — 기본 꺼짐).
+        public bool compatExperimental;
+
         public string llmProvider = LlmProviders.DefaultId;
         public Dictionary<string, string> llmKeys = new Dictionary<string, string>();
         public Dictionary<string, string> llmBases = new Dictionary<string, string>();
@@ -31,6 +34,7 @@ namespace ModlangCompanion
             Scribe_Values.Look(ref consented, "consented", false);
             Scribe_Values.Look(ref consentVersion, "consentVersion", "");
             Scribe_Values.Look(ref apiBase, "apiBase", CompanionMod.DefaultApiBase);
+            Scribe_Values.Look(ref compatExperimental, "compatExperimental", false);
 
             Scribe_Values.Look(ref llmProvider, "llmProvider", LlmProviders.DefaultId);
             Scribe_Collections.Look(ref llmKeys, "llmKeys", LookMode.Value, LookMode.Value);
@@ -263,6 +267,14 @@ namespace ModlangCompanion
             if (list.ButtonText("ModlangGetPacks".Translate()))
             {
                 PackInstaller.Start();
+            }
+
+            bool exp = Settings.compatExperimental;
+            list.CheckboxLabeled("ModlangCompatExperimental".Translate(), ref exp, "ModlangCompatExperimentalTip".Translate());
+            if (exp != Settings.compatExperimental)
+            {
+                Settings.compatExperimental = exp;
+                WriteSettings();
             }
 
             if (list.ButtonText("ModlangSortSuggest".Translate()))

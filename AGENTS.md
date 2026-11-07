@@ -7,14 +7,14 @@ DeepSeek(하네스)든 Claude 든 같은 규칙이다. `CLAUDE.md` 는 이 파�
 
 ## 1. 무엇
 림월드 1.6 모드(`modlang.companion`, 처음부터 새로 작성 — 디컴파일 코드 없음). **동의한 뒤에만** https://modlang.app `/v1` 을 부른다:
-모드 목록 점검(`/v1/check`) · 번역팩 받기(`/v1/pack.json`) · 정렬 제안(`/v1/sort`) · 오류 로그 분석(`/v1/logs/analyze`) · 제보(`/v1/reports`) · 용어집(`/v1/glossary`).
+모드 목록 점검(`/v1/check`) · 번역팩 받기(`/v1/pack.json`) · 호환 패치(`/v1/compatpatches`) · 정렬 제안(`/v1/sort`) · 오류 로그 분석(`/v1/logs/analyze`) · 제보(`/v1/reports`) · 용어집(`/v1/glossary`).
 개인 번역은 사용자 키로 사용자가 고른 LLM 에 직접 보낸다(우리 서버 경유 없음, 24종 프리셋, 기본 무료 제공자 — `../pipeline/docs/decisions/0026`).
 
 ## 2. 저장소 지도
 | 경로 | 내용 |
 |---|---|
-| `Source/` | C# 소스(`ModlangCompanion.csproj`). 동의 `ConsentDialog`·`ModlangConsent`, 요청 큐 `ModlangPoller`·`ModlangRequests`, 점검 `CheckClient`, 팩 `PackInstaller`, 정렬 `SortClient`·`SortPreviewDialog`, 안전장치 `ModListBackups`·`ModListSafety`·`ModlangWatcher`, 로그 `LogClient`(마스킹), 개인 번역 `Personal*`·`Llm*`, JSON `MiniJson`, 자가 시험 `SelfTest` |
-| `Tests/` | 단위 시험(`Program.cs`·`ProviderTests`·`ReportTests`·`SafetyTests`), `devtest/`(격리 게임 자가 시험) |
+| `Source/` | C# 소스(`ModlangCompanion.csproj`). 동의 `ConsentDialog`·`ModlangConsent`, 요청 큐 `ModlangPoller`·`ModlangRequests`, 점검 `CheckClient`, 팩 `PackInstaller`, 호환 패치 `CompatPatchInstaller`·`CompatPatchLogic`(순수 검증·zip), 정렬 `SortClient`·`SortPreviewDialog`, 안전장치 `ModListBackups`·`ModListSafety`·`ModlangWatcher`, 로그 `LogClient`(마스킹), 개인 번역 `Personal*`·`Llm*`, JSON `MiniJson`, 자가 시험 `SelfTest` |
+| `Tests/` | 단위 시험(`Program.cs`·`ProviderTests`·`ReportTests`·`SafetyTests`·`CompatPatchTests`), `devtest/`(격리 게임 자가 시험) |
 | `1.6/Assemblies/` | **빌드 결과 DLL·PDB — 커밋 대상**(소스와 같은 커밋에) |
 | `About/` | `About.xml`(Ludeon 고지문 포함)·`Preview.png` |
 | `Languages/{English,Korean}/Keyed` | 화면 문구 |
@@ -42,6 +42,7 @@ git status --short
 - 서버 주소는 Uri 파싱으로 검증(https 또는 localhost 만).
 - 번역팩 설치: `files` 경로 검사(상대 경로, `/` 만, `..`·`:` 없음, `About/About.xml` 또는 `Languages/` 로 시작) — 하나라도 어긋나면 중단. 기존 `modLang_Korean_Pack` 폴더는 About.xml packageId 가 `modlang.koreanpack` 일 때만 지운다.
 - 모드 목록 안전장치(2026-11-07, `d36fb67`): 정렬 적용·팩 켜기·개인 번역 켜기 전에 `Config/modLang/backups` 에 백업(최근 5개) · 게임이 로딩 오류로 목록을 초기화하면 같은 실행에서 감지해 되돌리기 권유 · 정렬 제안이 About.xml 순서 규칙(loadAfter·loadBefore·forceLoad*·modDependencies)을 새로 깨면 적용 거부.
+- 호환 패치 설치(T-058): 로컬 모드 `modLang_CompatPatches`(`modlang.compatpatches`) 하나에만 쓰고, 그 폴더는 About.xml packageId 가 맞을 때만 교체. 목록·manifest sha256 일치, 패치 XML 재검증(틀 FindMod/Sequence/Test(Defs) + 안쪽 Replace/Add/Remove/AttributeSet 만, 관련 모드 모두 FindMod 확인, xpath 문법, 새 def 금지, DTD 금지, 16KB), zip 항목은 manifest.json·자기 패치 파일만. 실험(CE) 패치는 설정 옵트인일 때만(`0014`). 켜기 전 백업.
 - 성인 모드 항목은 [자세히](사이트 링크)를 숨긴다 — 사이트에는 없는 모드이기 때문(`0010`).
 
 ## 5. EULA·배포 제약

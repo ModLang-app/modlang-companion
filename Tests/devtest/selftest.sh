@@ -2,7 +2,7 @@
 # 동반 모드 자가 시험 + 사고 재현을 격리 환경(컨테이너, 임시 Mods·세이브 폴더)에서 돌린다.
 # 실제 게임의 Mods/·세이브·설정은 건드리지 않는다. 결과: <out>/selftest/save/modlang-selftest.json, <out>/incident/save/modlang-incident-*.json
 # 사용: Tests/devtest/selftest.sh [all|selftest|incident] [out_dir]
-#   selftest 는 modlang.app 읽기 전용 API(check·sort·pack.json)를 쓰므로 컨테이너에 네트워크를 준다. incident 는 네트워크 없음.
+#   selftest 는 modlang.app 읽기 전용 API(check·sort·pack.json·compatpatches)를 쓰므로 컨테이너에 네트워크를 준다. incident 는 네트워크 없음.
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); C=$(cd "$H/../.." && pwd)
 WHAT=${1:-all}

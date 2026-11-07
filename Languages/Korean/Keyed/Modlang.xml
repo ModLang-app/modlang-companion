@@ -191,4 +191,23 @@
   <ModlangGuardWarn>적용 불가: 모드가 선언한 로드 순서를 {0}건 깹니다</ModlangGuardWarn>
   <ModlangGuardRefused>이 순서는 적용하지 않았습니다. 모드가 스스로 선언한 로드 순서를 {0}건 깨기 때문입니다. 그대로 적용하면 게임이 오류로 모드 목록을 초기화할 수 있습니다.</ModlangGuardRefused>
   <ModlangGuardLine>{0} 은(는) {1} 보다 뒤에 와야 합니다 — {2} 의 {3}</ModlangGuardLine>
+  <!-- 호환 패치(T-058) -->
+  <ModlangCompatAvailable>호환 패치 {0}개 사용 가능</ModlangCompatAvailable>
+  <ModlangCompatInstalledNow>(설치됨 {0}개)</ModlangCompatInstalledNow>
+  <ModlangCompatShow>자세히</ModlangCompatShow>
+  <ModlangCompatHide>접기</ModlangCompatHide>
+  <ModlangCompatInstall>설치/업데이트</ModlangCompatInstall>
+  <ModlangCompatListFailed>호환 패치 목록을 받지 못했습니다.</ModlangCompatListFailed>
+  <ModlangCompatVerified>검증 {0}</ModlangCompatVerified>
+  <ModlangCompatExperimentalTag>실험</ModlangCompatExperimentalTag>
+  <ModlangCompatKind_override>두 모드가 같은 정의를 다르게 덮어씀 → 원래 모드의 값으로 맞춤</ModlangCompatKind_override>
+  <ModlangCompatKind_missing_parent>없는 부모 정의를 참조함 → 참조를 바로잡음</ModlangCompatKind_missing_parent>
+  <ModlangCompatKind_missing_type>없는 클래스를 참조함 → 참조를 바로잡음</ModlangCompatKind_missing_type>
+  <ModlangCompatKind_ce_support>Combat Extended 수치 맞춤(실험)</ModlangCompatKind_ce_support>
+  <ModlangCompatKind_other>호환 문제 수정</ModlangCompatKind_other>
+  <ModlangCompatInstalled>호환 패치 {0}개가 설치되어 있습니다(새로 받음 {1}, 지움 {2}, 건너뜀 {3}). 게임을 다시 시작하면 적용됩니다.</ModlangCompatInstalled>
+  <ModlangCompatFailed>호환 패치를 받지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangCompatFailed>
+  <ModlangCompatFolderBusy>같은 이름의 다른 폴더(modLang_CompatPatches)가 있어 설치하지 않았습니다.</ModlangCompatFolderBusy>
+  <ModlangCompatExperimental>CE 실험 패치 받기</ModlangCompatExperimental>
+  <ModlangCompatExperimentalTip>Combat Extended 수치 맞춤 같은 실험 단계 호환 패치도 받습니다. 밸런스 판단이 들어가 틀릴 수 있어 기본은 꺼져 있습니다. 끄고 업데이트하면 설치된 실험 패치가 지워집니다.</ModlangCompatExperimentalTip>
 </LanguageData>

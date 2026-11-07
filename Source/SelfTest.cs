@@ -13,7 +13,7 @@ namespace ModlangCompanion
 {
     /// 개발자 자가 시험. 명령줄 -modlang-selftest 로 켜고, 메인 메뉴에 닿으면 기능을 차례로 돌린 뒤
     /// &lt;세이브 데이터 폴더&gt;/modlang-selftest.json 과 로그 줄 "[modLang] selftest &lt;단계&gt; PASS/FAIL 설명" 을 남기고 끝낸다.
-    /// -savedatafolder= 로 격리된 폴더에서만 돈다(실제 세이브·설정 보호). 서버에는 읽기 전용 요청(check·sort·pack.json)만 보낸다.
+    /// -savedatafolder= 로 격리된 폴더에서만 돈다(실제 세이브·설정 보호). 서버에는 읽기 전용 요청(check·sort·pack.json·compatpatches)만 보낸다.
     ///
     /// -modlang-incident=stage1|stage2|stage3 : 합성 모드(modlang.synthbase / modlang.synthaddon)로 사고 재현.
     ///   stage1 정렬 보호가 잘못된 순서를 거부하는지 → 옛 동작(보호 없는 적용)을 흉내 내 잘못된 순서를 저장
@@ -185,6 +185,7 @@ namespace ModlangCompanion
             add("api_check", StepApiCheck);
             add("api_sort_guarded", StepApiSort);
             add("pack_install_temp", StepPackInstall);
+            add("compatpatch_install_temp", StepCompatPatch);
             add("personal_stub_pipeline", StepPersonal);
             add("log_report_preview", StepLogPreview);
 
@@ -369,6 +370,106 @@ namespace ModlangCompanion
                     "slug=" + apiPublishedSlug + " err=" + (err ?? "none") + " included=" + included + " about=" + about + " langFiles=" + langFiles
                     + " unsafeRefused=" + evilRefused + " cleaned=" + cleaned + " configUnchanged=" + configUnchanged);
             });
+        }
+
+        // 호환 패치(T-058): 게시된 패치가 있는 모드 조합(#1 vfesecurity+vwe, #3 vfe.pirates+vwel)으로 목록·zip 을 받아
+        // 임시 Mods 폴더에 설치 → 서버가 하나를 뺀 상황으로 다시 써서 지워지는지 → 변조 zip 거부 → 남의 폴더 보호를 본다.
+        static readonly List<string> CompatProbePids = new List<string>
+        {
+            "vanillaexpanded.vfesecurity", "vanillaexpanded.vwe", "oskarpotocki.vfe.pirates", "vanillaexpanded.vwel"
+        };
+
+        static void StepCompatPatch(Action<bool, string> done)
+        {
+            string diskBefore = DiskModsConfig();
+            string url = ModlangRequests.BaseUrl + CompatPatchLogic.ListPath(CompatProbePids, false);
+            ModlangRequests.Get(url, delegate (UnityWebRequest req)
+            {
+                if (req.result != UnityWebRequest.Result.Success || req.responseCode != 200) { done(false, "list http " + req.responseCode + " " + req.error); return; }
+                var offered = CompatPatchLogic.Applicable(CompatPatchLogic.ParseList(req.downloadHandler.text), CompatProbePids, false);
+                if (offered.Count == 0) { done(false, "no published compat patch for the probe pids"); return; }
+                var zips = new Dictionary<int, byte[]>();
+                DownloadZips(offered, 0, zips, delegate
+                {
+                    try { done.Invoke(CompatCheck(offered, zips, diskBefore, out string detail), detail); }
+                    catch (Exception e) { done(false, "exception: " + e.GetType().Name + ": " + e.Message); }
+                });
+            }, 30);
+        }
+
+        static void DownloadZips(List<CompatPatchInfo> list, int i, Dictionary<int, byte[]> zips, Action after)
+        {
+            if (i >= list.Count) { after(); return; }
+            int id = list[i].Id;
+            ModlangRequests.Get(ModlangRequests.BaseUrl + "/v1/compatpatches/" + id + ".zip", delegate (UnityWebRequest req)
+            {
+                if (req.result == UnityWebRequest.Result.Success && req.responseCode == 200) zips[id] = req.downloadHandler.data;
+                DownloadZips(list, i + 1, zips, after);
+            }, 30);
+        }
+
+        static bool CompatCheck(List<CompatPatchInfo> offered, Dictionary<int, byte[]> zips, string diskBefore, out string detail)
+        {
+            string root = TempRoot("CompatMods");
+            string target;
+            CompatPatchInstaller.CompatWriteReport rep;
+            string err = CompatPatchInstaller.WriteFolder(root, offered, zips, out target, out rep);
+            string about = File.Exists(Path.Combine(target, "About", "About.xml")) ? File.ReadAllText(Path.Combine(target, "About", "About.xml")) : "";
+            bool loadAfter = offered.All(p => p.Pids.All(pid => about.Contains("<li>" + pid + "</li>")));
+            bool shaOk = offered.All(p =>
+            {
+                string f = Path.Combine(target, CompatPatchLogic.PatchFile(p.Id).Replace('/', Path.DirectorySeparatorChar));
+                return File.Exists(f) && CompatPatchLogic.Sha256Hex(File.ReadAllBytes(f)) == p.Sha256;
+            });
+            bool first = err == null && rep.Installed.Count == offered.Count && rep.Failed.Count == 0 && CompatPatchLogic.AboutIsOurs(about) && loadAfter && shaOk;
+            string ids = Join(offered.Select(p => p.Id.ToString()));
+
+            // 서버가 첫 패치를 내렸다 → 다음 업데이트에서 지워지고, 나머지는 다시 받지 않고 유지
+            bool removal = true;
+            string removalInfo = "skipped(1 patch)";
+            if (offered.Count >= 2)
+            {
+                var rest = offered.Skip(1).ToList();
+                CompatPatchInstaller.CompatWriteReport rep2;
+                string err2 = CompatPatchInstaller.WriteFolder(root, rest, new Dictionary<int, byte[]>(), out target, out rep2);
+                bool gone = !File.Exists(Path.Combine(target, CompatPatchLogic.PatchFile(offered[0].Id).Replace('/', Path.DirectorySeparatorChar)));
+                removal = err2 == null && gone && rep2.Removed.Contains(offered[0].Id) && rep2.Installed.Count == rest.Count && rep2.Downloaded == 0
+                          && CompatPatchInstaller.Installed(root).Count == rest.Count;
+                removalInfo = "removed=" + Join(rep2.Removed.Select(x => x.ToString())) + " kept=" + rep2.Installed.Count + " redownloaded=" + rep2.Downloaded;
+            }
+
+            // 목록 sha 와 다른 zip 은 설치하지 않는다
+            var bad = new CompatPatchInfo
+            {
+                Id = offered[0].Id, Pids = offered[0].Pids, Names = offered[0].Names, Kind = offered[0].Kind,
+                Experimental = offered[0].Experimental, Sha256 = new string('0', 64)
+            };
+            string root3 = TempRoot("CompatMods-tamper");
+            CompatPatchInstaller.CompatWriteReport rep3;
+            string t3;
+            string err3 = CompatPatchInstaller.WriteFolder(root3, new List<CompatPatchInfo> { bad }, zips, out t3, out rep3);
+            bool tamperRefused = err3 == null && rep3.Installed.Count == 0 && rep3.Failed.Count == 1
+                                 && !Directory.Exists(Path.Combine(t3, "Patches"));
+
+            // 같은 이름의 남의 폴더는 건드리지 않는다
+            string root4 = TempRoot("CompatMods-busy");
+            string foreign = Path.Combine(root4, CompatPatchLogic.FolderName, "About");
+            Directory.CreateDirectory(foreign);
+            File.WriteAllText(Path.Combine(foreign, "About.xml"), "<ModMetaData><packageId>someone.else</packageId></ModMetaData>");
+            CompatPatchInstaller.CompatWriteReport rep4;
+            string t4;
+            string err4 = CompatPatchInstaller.WriteFolder(root4, offered, zips, out t4, out rep4);
+            bool busyKept = err4 == "busy" && File.ReadAllText(Path.Combine(foreign, "About.xml")).Contains("someone.else");
+
+            bool noTemp = new[] { root, root3, root4 }.All(r => Directory.GetDirectories(r).All(d => !Path.GetFileName(d).Contains(".tmp-")));
+            try { Directory.Delete(Path.Combine(GenFilePaths.SaveDataFolderPath, "modlang-selftest-tmp"), true); } catch { }
+            bool cleaned = !Directory.Exists(root);
+            bool configUnchanged = DiskModsConfig() == diskBefore;
+            detail = "ids=" + ids + " err=" + (err ?? "none") + " installed=" + rep.Installed.Count + " failed=" + rep.Failed.Count
+                     + " loadAfter=" + loadAfter + " sha=" + shaOk + " " + removalInfo + " tamperRefused=" + tamperRefused
+                     + " busyKept=" + busyKept + " noTemp=" + noTemp + " cleaned=" + cleaned + " configUnchanged=" + configUnchanged
+                     + (rep.Failed.Count > 0 ? " why=" + string.Join("; ", rep.Failed.ToArray()) : "");
+            return first && removal && tamperRefused && busyKept && noTemp && cleaned && configUnchanged;
         }
 
         static void StepPersonal(Action<bool, string> done)

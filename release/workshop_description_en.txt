@@ -6,6 +6,7 @@ Checks your mod list against modLang (https://modlang.app), shows the Korean loc
 [list]
 [*][b]Mod list check[/b] — shows, per active mod, whether modLang has a Korean translation.
 [*][b]Translation packs[/b] — downloads and installs packs that modLang made itself — published as soon as they are translated; only mods whose author does not want translations, or took them down, are excluded — as a local mod folder, and activates them.
+[*][b]Compatibility patches[/b] — the check result window shows how many compatibility patches exist for your mod combination; [Install/Update] downloads them into a single local mod folder (modLang_CompatPatches) and activates it (the mod list is backed up first). Only small XML patches that modLang generated automatically and that passed its verification are offered, and your PC re-checks each one (sha256 hash and allowed patch operations only) before installing. Each patch runs only when all of its mods are active, and patches withdrawn from the server are removed on the next update. Experimental patches such as Combat Extended value alignment are downloaded only if you enable "Get experimental CE patches" in the settings (off by default).
 [*][b]Load-order suggestion[/b] — previews reordered mods, incompatible pairs, missing dependencies and mods that do not support 1.6. The order changes only when you press Apply.
 [*][b]Player.log analysis[/b] — summary, error groups and suspected mods.
 [*][b]Author portal links[/b] — opens links to modLang's pages for mod authors.
@@ -15,7 +16,7 @@ Checks your mod list against modLang (https://modlang.app), shows the Korean loc
 [h2]Privacy — nothing is sent before you consent[/h2]
 [list]
 [*]A consent window appears on first use. [b]Until you agree, the mod makes no network requests to modLang.[/b] You can withdraw consent in the settings at any time.
-[*][b]Mod list check, packs, load order[/b]: only the list of active packageIds and, when requesting packs, the slugs you asked for. No Steam ID, no personal paths, no logs.
+[*][b]Mod list check, packs, compatibility patches, load order[/b]: only the list of active packageIds and, when requesting packs, the slugs you asked for. No Steam ID, no personal paths, no logs.
 [*][b]Log analysis[/b]: Player.log is read only when you press the button. User folder paths (C:\Users\name, /home/name), Steam IDs, IP addresses and e-mail addresses are masked on your PC. You see the size, the number of masked items and a preview, and the log is sent only after you press Send.
 [*][b]Personal translation[/b]: the English text of mods goes only to the AI service you chose, never to modLang. The glossary is downloaded from modLang only if you have consented. Your API key is stored in plain text in the mod settings file, so do not use this on a shared PC (a warning is shown).
 [*]What the server keeps is described at: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
@@ -30,7 +31,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 [*]Supported version: RimWorld [b]1.6[/b]
 [*]Dependencies: [b]none[/b] (works without Harmony or any other mod)
 [*]Load order: anywhere.
-[*]The mod does not add or change game data (Defs), so saves should not be affected, but this has not been tested on real saves. After activating a pack or a personal translation, restart the game.
+[*]This mod itself does not add or change game data (Defs). If you install compatibility patches, a separate local mod (modLang_CompatPatches) changes Def values of the mods involved. Effects on saves have not been tested on real saves. After activating a pack, compatibility patches or a personal translation, restart the game.
 [/list]
 
 [h2]Known limits[/h2]
@@ -40,6 +41,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 [*]The modLang website is available in Korean and English.
 [*]Personal translation skips list-type entries (risk of mismatched order or count) and discards translations whose placeholders ({..}, [..]) differ from the source.
 [*]Not every AI provider integration has been verified with a real key. Model names can go stale; pick one with "load model list". Free-tier quota figures are approximations from the time of research and may change. Vertex and Bedrock are not supported directly.
+[*]Compatibility patches are found and generated automatically as XML patches; they do not fix every conflict, and C# (DLL) code conflicts are not handled. Only a few patches are published so far.
 [*]The load-order suggestion is advisory. Always check the preview before applying.
 [/list]
 

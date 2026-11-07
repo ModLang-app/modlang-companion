@@ -18,7 +18,11 @@ namespace ModlangCompanion
             if (req.result == UnityWebRequest.Result.Success)
             {
                 var items = MiniJson.ParseItems(req.downloadHandler != null ? req.downloadHandler.text : null);
-                Find.WindowStack.Add(new Dialog_ModlangCheckResult(items));
+                // 호환 패치 목록도 같이 본다(같은 packageId 목록만 보낸다). 실패해도 점검 결과는 보여 준다.
+                CompatPatchInstaller.FetchList(delegate (System.Collections.Generic.List<CompatPatchInfo> patches)
+                {
+                    Find.WindowStack.Add(new Dialog_ModlangCheckResult(items, patches));
+                });
             }
             else
             {
