@@ -1,11 +1,11 @@
 [h1]modLang Companion — RimWorld Korean localisation and compatibility helper[/h1]
 
-Checks your mod list against modLang (https://modlang.app), shows the Korean localisation status of each mod, and helps with translation packs, load-order suggestions and error-log analysis from inside the game. (The modLang website is currently Korean-only; an English version is planned.)
+Checks your mod list against modLang (https://modlang.app), shows the Korean localisation status of each mod, and helps with translation packs, load-order suggestions and error-log analysis from inside the game. (The modLang website is available in Korean and English: https://modlang.app/en/)
 
 [h2]What it does[/h2]
 [list]
 [*][b]Mod list check[/b] — shows, per active mod, whether modLang has a Korean translation.
-[*][b]Translation packs[/b] — downloads and installs only packs that modLang made itself and publishes (mods whose author does not want translations, or took them down, are excluded), as a local mod folder, and activates them.
+[*][b]Translation packs[/b] — downloads and installs packs that modLang made itself — published as soon as they are translated; only mods whose author does not want translations, or took them down, are excluded — as a local mod folder, and activates them.
 [*][b]Load-order suggestion[/b] — previews reordered mods, incompatible pairs, missing dependencies and mods that do not support 1.6. The order changes only when you press Apply.
 [*][b]Player.log analysis[/b] — summary, error groups and suspected mods.
 [*][b]Author portal links[/b] — opens links to modLang's pages for mod authors.
@@ -37,7 +37,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 [list]
 [*]Not every mod is supported. Only mods registered on modLang get a result; others show as unknown.
 [*]Packs are available only for mods where modLang publishes its own translation (not where the author declined or took it down, or a human translation mod exists); otherwise you see "no translation to download".
-[*]The modLang website is Korean-only for now.
+[*]The modLang website is available in Korean and English.
 [*]Personal translation skips list-type entries (risk of mismatched order or count) and discards translations whose placeholders ({..}, [..]) differ from the source.
 [*]Not every AI provider integration has been verified with a real key. Model names can go stale; pick one with "load model list". Free-tier quota figures are approximations from the time of research and may change. Vertex and Bedrock are not supported directly.
 [*]The load-order suggestion is advisory. Always check the preview before applying.
