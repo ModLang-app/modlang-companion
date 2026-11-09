@@ -1,0 +1,70 @@
+{
+ "order": [
+  "brrainz.harmony",
+  "ludeon.rimworld",
+  "fixture.core",
+  "fixture.addon",
+  "fixture.nd",
+  "fixture.nc",
+  "fixture.rjw.addon",
+  "fixture.old",
+  "fixture.enemy",
+  "ceteam.combatextended",
+  "unknown.mod",
+  "fixture.cyca",
+  "fixture.cycb"
+ ],
+ "fallback": false,
+ "unknown": [
+  "fixture.enemy",
+  "ceteam.combatextended",
+  "unknown.mod"
+ ],
+ "incompatible": [
+  [
+   "fixture.addon",
+   "fixture.enemy"
+  ]
+ ],
+ "missing_deps": {
+  "fixture.rjw.addon": [
+   "rim.job.world"
+  ]
+ },
+ "cycles": [
+  [
+   "fixture.cyca",
+   "fixture.cycb"
+  ]
+ ],
+ "unsupported": [
+  "fixture.old"
+ ],
+ "violations": [
+  {
+   "first": "fixture.cycb",
+   "then": "fixture.cyca",
+   "strength": 2
+  }
+ ],
+ "moved": 0,
+ "hints": [
+  {
+   "kind": "patch_order",
+   "first": "fixture.core",
+   "then": "fixture.addon",
+   "applied": true,
+   "defs": [
+    "ThingDef/FXC_Gun"
+   ],
+   "reason": "applied",
+   "reason_ko": "Fixture Core Framework 의 XML 패치가 Fixture Addon 보다 먼저 적용돼야 두 패치가 모두 살아납니다(ThingDef/FXC_Gun). 선언된 순서 규칙과 어긋나지 않아 정렬에 반영했습니다(modLang 정적 분석).",
+   "reason_en": "Fixture Core Framework's XML patches must apply before Fixture Addon's for both to take effect (ThingDef/FXC_Gun). It does not conflict with declared load-order rules, so the sorter applied it (modLang static analysis)."
+  }
+ ],
+ "missing_hidden": {
+  "fixture.addon": [
+   "fixture.hidden"
+  ]
+ }
+}

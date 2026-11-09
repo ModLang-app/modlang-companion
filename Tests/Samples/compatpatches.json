@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "generated_at": "2026-11-10T00:00:00+00:00",
+ "patches": [
+  {
+   "id": 7,
+   "pids": [
+    "fixture.core",
+    "fixture.addon"
+   ],
+   "names": [
+    "Fixture Core Framework",
+    "Fixture Addon"
+   ],
+   "kind": "override",
+   "experimental": false,
+   "summary": "Fixture override fix",
+   "verified_at": "2026-11-10T00:00:00+00:00",
+   "sha256": "487a91e0f438d80d0f8f86e0c4aad103c4ec8f1eee3ce20c67a1aed009e70cd3",
+   "size": 699,
+   "download": "/v1/compatpatches/7.zip"
+  },
+  {
+   "id": 8,
+   "pids": [
+    "fixture.addon"
+   ],
+   "names": [
+    "Fixture Addon"
+   ],
+   "kind": "ce_support",
+   "experimental": true,
+   "summary": "Fixture CE",
+   "verified_at": "2026-11-10T00:00:00+00:00",
+   "sha256": "487a91e0f438d80d0f8f86e0c4aad103c4ec8f1eee3ce20c67a1aed009e70cd3",
+   "size": 677,
+   "download": "/v1/compatpatches/8.zip"
+  }
+ ]
+}

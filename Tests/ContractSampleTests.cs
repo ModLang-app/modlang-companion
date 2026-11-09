@@ -42,7 +42,7 @@ namespace ModlangCompanion.Tests
             // POST /v1/check — CheckClient·PackInstaller·PackLogic 가 쓰는 ParseItems
             string check = Read(dir, "check.json");
             var items = MiniJson.ParseItems(check);
-            Program.EqI("contract.check.count", 11, items.Count);
+            Program.EqI("contract.check.count", 13, items.Count);
             var core = Item(items, "fixture.core");
             Program.True("contract.check.core", core != null);
             if (core != null)
@@ -72,6 +72,10 @@ namespace ModlangCompanion.Tests
             Program.True("contract.sort.incompatible", sort.incompatible.Count >= 1 && sort.incompatible[0].Count == 2);
             Program.True("contract.sort.missing", sort.missingDeps.ContainsKey("fixture.rjw.addon"));
             Program.True("contract.sort.unsupported", sort.unsupported.Contains("fixture.old"));
+            // web 은 cycles 를 목록의 목록으로 준다 — 문자열 배열로 읽으면 늘 비어 순환 경고가 사라졌다(T-022 에서 찾음)
+            bool cyc = false;
+            foreach (var c in sort.cycles) if (c.Contains("fixture.cyca") && c.Contains("fixture.cycb")) cyc = true;
+            Program.True("contract.sort.cycles", cyc);
 
             // POST /v1/pack.json — PackInstaller 의 ParseStringMap/ParseStringArray + IsSafePackPath
             string pack = Read(dir, "pack.json");

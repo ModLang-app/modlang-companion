@@ -1,0 +1,100 @@
+{
+ "schema": 1,
+ "game_version": "1.7.0",
+ "buildid": "123",
+ "generated_at": "2026-11-10T00:00:00+00:00",
+ "items": [
+  {
+   "package_id": "brrainz.harmony",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "ludeon.rimworld",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.core",
+   "listed": true,
+   "harmony3": "likely",
+   "has_17": false,
+   "known_broken": false,
+   "fix": "modlang.fix.fixturecore"
+  },
+  {
+   "package_id": "fixture.addon",
+   "listed": true,
+   "harmony3": "none",
+   "has_17": true,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.nd",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.nc",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.rjw.addon",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.old",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.enemy",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "ceteam.combatextended",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "unknown.mod",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.cyca",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  },
+  {
+   "package_id": "fixture.cycb",
+   "listed": false,
+   "harmony3": "none",
+   "has_17": false,
+   "known_broken": false
+  }
+ ]
+}

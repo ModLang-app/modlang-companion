@@ -8,6 +8,7 @@ MODLANG="$(cd "$HERE/../../.." && pwd)"
 WEB="${MODLANG_WEB_DIR:-$MODLANG/web}"
 export MODLANG_PIPELINE_DIR="${MODLANG_PIPELINE_DIR:-$MODLANG/pipeline}"
 export MODLANG_WRITE_COMPANION_SAMPLES="$HERE"
+PY="$WEB/.venv/bin/python"; [ -x "$PY" ] || PY="$HOME/volume/modlang/web/.venv/bin/python"   # 워크트리엔 venv 가 없다
 cd "$WEB"
-.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_contract_golden.py -k companion_samples
+"$PY" -m pytest -q -p no:cacheprovider tests/test_contract_golden.py -k companion_samples
 ls -1 "$HERE"/*.json
