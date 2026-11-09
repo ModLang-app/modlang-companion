@@ -225,4 +225,13 @@
   <ModlangStatusCompat>Compat patches: {0}</ModlangStatusCompat>
   <ModlangPersonalSecConnection>Provider &amp; model</ModlangPersonalSecConnection>
   <ModlangPersonalSecKey>Key, limits &amp; usage</ModlangPersonalSecKey>
+  <!-- 1.7 readiness warning (pipeline T-090; shown only on game 1.7+ after consent, when the server enables it) -->
+  <ModlangR17Title>modLang: RimWorld 1.7 readiness</ModlangR17Title>
+  <ModlangR17Intro>Some active mods may not work on RimWorld 1.7 yet (1.7 uses Harmony 3, which rejects some 1.6 patches). This is modLang's own test result, not the authors' statement.</ModlangR17Intro>
+  <ModlangR17KnownBroken>{0}: failed to load in modLang's 1.7 test. Wait for the author's 1.7 version.</ModlangR17KnownBroken>
+  <ModlangR17Likely>{0}: Harmony 3 will likely reject some of its patches. Wait for the author's 1.7 version.</ModlangR17Likely>
+  <ModlangR17Possible>{0}: may break on 1.7 (patches target code that changed in 1.7).</ModlangR17Possible>
+  <ModlangR17Fix>An experimental modLang 1.7 compatibility mod is available: {0}</ModlangR17Fix>
+  <ModlangR17More>...and {0} more.</ModlangR17More>
+  <ModlangR17Footer>Mods without a known problem are not listed.</ModlangR17Footer>
 </LanguageData>

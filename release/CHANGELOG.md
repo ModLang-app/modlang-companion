@@ -1,5 +1,8 @@
 # 변경 이력 / Changelog
 
+## 2026-11-09 림월드 1.7 준비(아직 꺼짐) / RimWorld 1.7 readiness (not active yet)
+- 게임 버전이 1.7 이상이고 이미 동의했을 때만, 시작 때 켜 둔 모드 중 1.7 에서 문제가 알려진 모드(Harmony 3 거절 위험·modLang 시험에서 로딩 실패, 제작자 1.7 판이 없는 것)를 창 하나로 알려 줌. 1.6 에서는 아무것도 하지 않고, 서버가 켜기 전(1.7 정식 출시 뒤)에는 보이지 않음. / On game 1.7+ and only after consent, the companion lists active mods with known 1.7 problems (likely Harmony 3 rejection or a failed load in modLang's test, with no 1.7 version from the author) once at startup. Does nothing on 1.6, and stays hidden until the server enables it after the official 1.7 release.
+
 ## 2026-11-09 설정 창 정리 / Settings window layout
 - 설정 창을 탭 3개(주요 기능·개인 번역·설정·정보)로 나눔. 주요 기능 탭 맨 위에 [목록 확인]·[번역 받기]·[정렬 제안] 큰 카드(창이 좁으면 세로로), 그 아래 도구 버튼과 CE 실험 패치 옵션. / The settings window now has three tabs (Main, Personal translation, Settings & info); the Main tab leads with large Check list / Get translations / Suggest load order cards (stacked when the window is narrow), followed by tool buttons and the experimental CE option.
 - 주요 기능 탭에 이 PC 에서 아는 상태 한 줄(동의·서버, 번역 팩 설치 날짜, 설치된 호환 패치 수). 기능과 동작은 그대로. / A status line on the Main tab shows what is known locally (consent and server, pack install date, installed compat patches); features and behaviour are unchanged.
