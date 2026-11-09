@@ -21,7 +21,7 @@
   <ModlangTrKind_other>기타</ModlangTrKind_other>
   <ModlangTrSuggest>이렇게 고치면 좋겠어요 (선택, 300자 이하)</ModlangTrSuggest>
   <ModlangTrNote>덧붙일 말 (선택, 500자 이하)</ModlangTrNote>
-  <ModlangTrWhat>보내는 것: 고른 문장이 속한 모드의 packageId·slug, 문장 키, 번역팩에 든 한국어 문장, 문제 종류, 적은 고칠 문장·덧붙일 말, 게임 버전. 보내지 않는 것: 켜 둔 다른 모드 목록, 찾기 칸에 적은 글, Steam ID, 파일 경로. 신고는 익명으로 저장되고 180일 뒤 지워집니다. 서버가 한 시간마다 가져가 AI 판정과 형식 검사를 모두 통과한 줄만 고치며, 고칠 문장은 참고만 합니다.</ModlangTrWhat>
+  <ModlangTrWhat>보내는 것: 고른 문장이 속한 모드의 packageId·slug, 문장 키, 번역팩에 든 한국어 문장, 문제 종류, 적은 고칠 문장·덧붙일 말, 게임 버전. 보내지 않는 것: 켜 둔 다른 모드 목록, 찾기 칸에 적은 글, Steam ID, 파일 경로. 신고는 익명으로 저장되며 공개 서버에서는 180일 뒤 지워집니다(번역을 고치거나 되돌릴 수 있게 처리 기록은 내부 번역 수정 이력에 남습니다). 서버가 한 시간마다 가져가 AI 판정과 형식 검사를 모두 통과한 줄만 고치며, 고칠 문장은 참고만 합니다.</ModlangTrWhat>
   <ModlangTrSend>신고 보내기</ModlangTrSend>
   <ModlangTrThanks>신고해 주셔서 감사합니다. 틀린 것으로 확인되면 다음 번역팩 갱신 때 고쳐집니다.</ModlangTrThanks>
   <ModlangTrLimit>오늘 보낼 수 있는 신고 수를 넘었습니다.</ModlangTrLimit>

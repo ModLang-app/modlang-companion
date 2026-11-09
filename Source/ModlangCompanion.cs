@@ -328,8 +328,8 @@ namespace ModlangCompanion
 
             // 도구 — 작은 버튼 한 줄(좁으면 줄 바꿈).
             y = SectionHeader(rect.x, y, rect.width, "ModlangSecTools");
-            var labels = new[] { "ModlangLogAnalyze".Translate().ToString(), "ModlangRestoreButton".Translate().ToString() };
-            var tools = new Action[] { LogClient.Start, ModListBackups.RestoreInteractive };
+            var labels = new[] { "ModlangLogAnalyze".Translate().ToString(), "ModlangRestoreButton".Translate().ToString(), "ModlangTrReportButton".Translate().ToString() };
+            var tools = new Action[] { LogClient.Start, ModListBackups.RestoreInteractive, TrReportFlow.Open };
             y = DrawButtonFlow(rect.x, y, rect.width, labels, tools);
             y += 8f;
 

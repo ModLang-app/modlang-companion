@@ -21,7 +21,7 @@
   <ModlangTrKind_other>Other</ModlangTrKind_other>
   <ModlangTrSuggest>Suggested fix (optional, up to 300 characters)</ModlangTrSuggest>
   <ModlangTrNote>Additional note (optional, up to 500 characters)</ModlangTrNote>
-  <ModlangTrWhat>What is sent: the packageId and slug of the mod the selected line belongs to, the line key, the Korean line from the translation pack, the problem type, your suggested fix and note, and the game version. Not sent: your other enabled mods, what you typed in the search box, Steam ID, file paths. Reports are stored anonymously and deleted after 180 days. The server picks them up every hour and only fixes lines that pass both an AI check and a format check; your suggested fix is used as a hint only.</ModlangTrWhat>
+  <ModlangTrWhat>What is sent: the packageId and slug of the mod the selected line belongs to, the line key, the Korean line from the translation pack, the problem type, your suggested fix and note, and the game version. Not sent: your other enabled mods, what you typed in the search box, Steam ID, file paths. Reports are stored anonymously and deleted from the public server after 180 days (so fixes can be reverted, the outcome stays in the internal translation fix history). The server picks them up every hour and only fixes lines that pass both an AI check and a format check; your suggested fix is used as a hint only.</ModlangTrWhat>
   <ModlangTrSend>Send report</ModlangTrSend>
   <ModlangTrThanks>Thank you for your report. If the line is confirmed wrong, it will be fixed in the next translation pack update.</ModlangTrThanks>
   <ModlangTrLimit>You have reached today's report limit.</ModlangTrLimit>
