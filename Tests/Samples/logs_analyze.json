@@ -2,8 +2,8 @@
  "load_complete": false,
  "load_seconds": null,
  "verdict": "warn",
- "summary": "확인이 필요한 오류 1종",
- "evidence": "오류 2종 · 총 2회 — 치명적 0 · 확인 필요 1 · 무시 1",
+ "summary": "확인이 필요한 오류 2종",
+ "evidence": "오류 3종 · 총 3회 — 치명적 0 · 확인 필요 2 · 무시 1",
  "steps": [
   "Fixture Core Framework에서 난 오류입니다. 게임이 실제로 이상할 때만 이 모드를 빼 보세요",
   "모드 목록 점검으로 순서·호환성을 확인하세요(/rimworld/check)",
@@ -11,7 +11,7 @@
  ],
  "counts": {
   "fatal": 0,
-  "check": 1,
+  "check": 2,
   "ignore": 1
  },
  "mods_in_log": 4,
@@ -39,6 +39,32 @@
     }
    ],
    "refs": []
+  },
+  {
+   "message": "Could not resolve cross-reference: No Verse.SoundDef named FixtureSound found to give to Verse.ThingDef FXC_Gun (using undefined sound instead)",
+   "count": 1,
+   "severity": "check",
+   "explain_ko": "어떤 정의(Def)가 없는 다른 정의를 가리키고 있습니다. 보통 모드가 빠졌거나 서로 호환되지 않아 생깁니다.",
+   "frames": [],
+   "suspects": [
+    {
+     "package_id": "Fixture.Core",
+     "name": "Fixture Core Framework",
+     "slug": "fixture_core",
+     "advice": [
+      "이 모드를 빼고 다시 실행해 보세요(원인 후보)"
+     ],
+     "reason": "오류 문장 속 Def 이름(접두 FXC_)이 이 모드 것임",
+     "framework": false,
+     "evidence": "def"
+    }
+   ],
+   "refs": [
+    {
+     "kind": "def",
+     "value": "FixtureSound"
+    }
+   ]
   },
   {
    "message": "Could not load Texture2D at 'Things/Fixture/Missing' in any active mod or in base resources.",
