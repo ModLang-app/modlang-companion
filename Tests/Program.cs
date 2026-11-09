@@ -27,6 +27,7 @@ namespace ModlangCompanion.Tests
                 Readiness17Tests.Run();
                 TrReportTests.Run();
                 Compat17Tests.Run();
+                PackLogicTests.Run();
             }
             catch (Exception e)
             {
