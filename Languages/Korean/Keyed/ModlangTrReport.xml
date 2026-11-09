@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 이 문장 신고(T-091) — 게임에서 본 한국어 번역 문장을 골라 신고 -->
+  <ModlangTrReportButton>이 문장 신고</ModlangTrReportButton>
+  <ModlangTrTitle>번역 신고 — 이 문장</ModlangTrTitle>
+  <ModlangTrIntro>게임에서 어색하거나 틀리게 보인 한국어 문장의 일부를 적거나 붙여 넣고 [찾기]를 누르십시오. 지금 불러온 modLang 번역팩에서 맞는 문장을 찾습니다. 찾기는 이 PC 안에서만 하고 서버로 보내지 않습니다.</ModlangTrIntro>
+  <ModlangTrSearch>찾기</ModlangTrSearch>
+  <ModlangTrNoPack>불러온 modLang 번역팩 문장이 없습니다. 번역팩을 받아 켠 뒤 게임을 다시 시작하면 찾을 수 있습니다.</ModlangTrNoPack>
+  <ModlangTrNoMatch>맞는 문장을 찾지 못했습니다. 정착민 이름처럼 바뀌는 부분을 빼고 다시 찾아 보십시오.</ModlangTrNoMatch>
+  <ModlangTrTooShort>두 글자 이상 적어 주십시오.</ModlangTrTooShort>
+  <ModlangTrResults>찾은 문장 {0}개 — 신고할 문장을 고르십시오</ModlangTrResults>
+  <ModlangTrSelected>고른 문장: {0} · {1}</ModlangTrSelected>
+  <ModlangTrEnglish>원문: {0}</ModlangTrEnglish>
+  <ModlangTrKindLabel>무엇이 문제인가요?</ModlangTrKindLabel>
+  <ModlangTrKindChoose>고르십시오</ModlangTrKindChoose>
+  <ModlangTrKind_mistranslation>오역</ModlangTrKind_mistranslation>
+  <ModlangTrKind_awkward>어색함</ModlangTrKind_awkward>
+  <ModlangTrKind_term>용어 불일치</ModlangTrKind_term>
+  <ModlangTrKind_english>영어 그대로</ModlangTrKind_english>
+  <ModlangTrKind_garbled>깨진 글자·기호</ModlangTrKind_garbled>
+  <ModlangTrKind_other>기타</ModlangTrKind_other>
+  <ModlangTrSuggest>이렇게 고치면 좋겠어요 (선택, 300자 이하)</ModlangTrSuggest>
+  <ModlangTrNote>덧붙일 말 (선택, 500자 이하)</ModlangTrNote>
+  <ModlangTrWhat>보내는 것: 고른 문장이 속한 모드의 packageId·slug, 문장 키, 번역팩에 든 한국어 문장, 문제 종류, 적은 고칠 문장·덧붙일 말, 게임 버전. 보내지 않는 것: 켜 둔 다른 모드 목록, 찾기 칸에 적은 글, Steam ID, 파일 경로. 신고는 익명으로 저장되고 180일 뒤 지워집니다. 서버가 한 시간마다 가져가 AI 판정과 형식 검사를 모두 통과한 줄만 고치며, 고칠 문장은 참고만 합니다.</ModlangTrWhat>
+  <ModlangTrSend>신고 보내기</ModlangTrSend>
+  <ModlangTrThanks>신고해 주셔서 감사합니다. 틀린 것으로 확인되면 다음 번역팩 갱신 때 고쳐집니다.</ModlangTrThanks>
+  <ModlangTrLimit>오늘 보낼 수 있는 신고 수를 넘었습니다.</ModlangTrLimit>
+  <ModlangTrUnknownMod>이 모드는 modLang 사전에 없어 신고를 받지 못했습니다.</ModlangTrUnknownMod>
+  <ModlangTrFailed>신고를 보내지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangTrFailed>
+  <ModlangTrErrKind>무엇이 문제인지 골라 주십시오.</ModlangTrErrKind>
+  <ModlangTrErrSuggest>고칠 문장은 300자 이하로 적어 주십시오.</ModlangTrErrSuggest>
+  <ModlangTrErrNote>덧붙일 말은 500자 이하로 적어 주십시오.</ModlangTrErrNote>
+</LanguageData>

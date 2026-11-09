@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Report this line (T-091) -->
+  <ModlangTrReportButton>Report a translated line</ModlangTrReportButton>
+  <ModlangTrTitle>Report a translation — this line</ModlangTrTitle>
+  <ModlangTrIntro>Type or paste part of the Korean text that looked wrong or awkward in the game, then press [Search]. Matching lines are looked up in the modLang translation pack loaded right now. The search runs only on this PC and is not sent to the server.</ModlangTrIntro>
+  <ModlangTrSearch>Search</ModlangTrSearch>
+  <ModlangTrNoPack>No loaded modLang translation pack lines. Download and enable the translation pack, then restart the game to search.</ModlangTrNoPack>
+  <ModlangTrNoMatch>No matching line found. Leave out parts that change, such as colonist names, and search again.</ModlangTrNoMatch>
+  <ModlangTrTooShort>Please type at least two characters.</ModlangTrTooShort>
+  <ModlangTrResults>{0} lines found — pick the one to report</ModlangTrResults>
+  <ModlangTrSelected>Selected: {0} · {1}</ModlangTrSelected>
+  <ModlangTrEnglish>Original: {0}</ModlangTrEnglish>
+  <ModlangTrKindLabel>What is wrong?</ModlangTrKindLabel>
+  <ModlangTrKindChoose>Choose one</ModlangTrKindChoose>
+  <ModlangTrKind_mistranslation>Mistranslation</ModlangTrKind_mistranslation>
+  <ModlangTrKind_awkward>Awkward wording</ModlangTrKind_awkward>
+  <ModlangTrKind_term>Inconsistent term</ModlangTrKind_term>
+  <ModlangTrKind_english>Left in English</ModlangTrKind_english>
+  <ModlangTrKind_garbled>Broken characters or symbols</ModlangTrKind_garbled>
+  <ModlangTrKind_other>Other</ModlangTrKind_other>
+  <ModlangTrSuggest>Suggested fix (optional, up to 300 characters)</ModlangTrSuggest>
+  <ModlangTrNote>Additional note (optional, up to 500 characters)</ModlangTrNote>
+  <ModlangTrWhat>What is sent: the packageId and slug of the mod the selected line belongs to, the line key, the Korean line from the translation pack, the problem type, your suggested fix and note, and the game version. Not sent: your other enabled mods, what you typed in the search box, Steam ID, file paths. Reports are stored anonymously and deleted after 180 days. The server picks them up every hour and only fixes lines that pass both an AI check and a format check; your suggested fix is used as a hint only.</ModlangTrWhat>
+  <ModlangTrSend>Send report</ModlangTrSend>
+  <ModlangTrThanks>Thank you for your report. If the line is confirmed wrong, it will be fixed in the next translation pack update.</ModlangTrThanks>
+  <ModlangTrLimit>You have reached today's report limit.</ModlangTrLimit>
+  <ModlangTrUnknownMod>This mod is not in the modLang dictionary, so the report was not accepted.</ModlangTrUnknownMod>
+  <ModlangTrFailed>Could not send the report. Please try again later.</ModlangTrFailed>
+  <ModlangTrErrKind>Please choose what is wrong.</ModlangTrErrKind>
+  <ModlangTrErrSuggest>Please keep the suggested fix to 300 characters or fewer.</ModlangTrErrSuggest>
+  <ModlangTrErrNote>Please keep the note to 500 characters or fewer.</ModlangTrErrNote>
+</LanguageData>

@@ -22,12 +22,14 @@
     <Compile Include="../Source/CompatPatchLogic.cs" />
     <Compile Include="../Source/SettingsLayout.cs" />
     <Compile Include="../Source/Readiness17Logic.cs" />
+    <Compile Include="../Source/TrReportLogic.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
     <Compile Include="CompatPatchTests.cs" />
     <Compile Include="LayoutTests.cs" />
     <Compile Include="Readiness17Tests.cs" />
+    <Compile Include="TrReportTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 
