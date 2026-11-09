@@ -25,6 +25,7 @@
     <Compile Include="../Source/TrReportLogic.cs" />
     <Compile Include="../Source/Compat17Logic.cs" />
     <Compile Include="../Source/PackLogic.cs" />
+    <Compile Include="../Source/SortLogic.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
@@ -34,6 +35,7 @@
     <Compile Include="TrReportTests.cs" />
     <Compile Include="Compat17Tests.cs" />
     <Compile Include="PackLogicTests.cs" />
+    <Compile Include="ContractSampleTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 
