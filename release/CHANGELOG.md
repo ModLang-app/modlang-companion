@@ -1,5 +1,8 @@
 # 변경 이력 / Changelog
 
+## 2026-11-10 림월드 1.7 지원 표시 / RimWorld 1.7 listed as supported
+- About.xml 지원 버전에 1.7 추가. 1.7(unstable 1.7.4998) 시험 서버에서 Harmony 와 함께 그래픽 없이 로딩해 동반 모드 오류 0건 확인(로딩까지만 — 게임 안 화면·네트워크 기능은 1.7 정식 출시 뒤 다시 확인). 1.7 전용 폴더 없이 같은 DLL 을 씀. / Added 1.7 to supported versions. Loaded headless with Harmony on the 1.7 test server (unstable 1.7.4998) with zero companion errors (load only — in-game UI and network features will be rechecked after the official 1.7 release). Uses the same DLL; no 1.7-specific folder.
+
 ## 2026-11-10 1.7 대체 패치 안내(링크만, 아직 꺼짐) / RimWorld 1.7 compatibility patches: link only (not active yet)
 - 1.7 준비도 창에서 modLang 대체 패치가 있는 모드에 「창작마당의 실험용 modLang 1.7 Compatibility Patches 에 들어 있음」을 표시하고, 그 모드를 아직 켜지 않았으면 [창작마당에서 보기] 버튼을 보여 줌. 동반 모드는 아무것도 내려받지 않음. 서버가 1.7 준비도를 켜기 전(1.7 정식 출시 뒤)에는 보이지 않음. / In the 1.7 readiness window, mods with a modLang fix say it is included in the experimental Workshop mod "modLang 1.7 Compatibility Patches", and an "Open on Workshop" button appears if that mod is not active. The companion downloads nothing. Hidden until the server enables 1.7 readiness after the official 1.7 release.
 

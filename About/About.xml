@@ -7,6 +7,7 @@
   <url>https://modlang.app</url>
   <supportedVersions>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <description>modLang Companion checks your mod list against modLang (https://modlang.app) and shows the Korean localisation status of each mod. It can also install modLang's Korean translation packs (published as soon as they are translated; only mods whose authors opted out are excluded), suggest a load order, analyse Player.log errors, open author-portal links, and make a personal translation with your own AI service key.
 
