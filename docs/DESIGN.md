@@ -68,6 +68,7 @@
 ### 시험
 - 순수 로직(`Source/Pure.cs`, Unity 의존 없음)을 `Tests/`(net8 콘솔, `dotnet run`)로 검증한다.
 - `verify.sh` 가 게임 로딩 전에 실행한다.
+- `/v1` 응답 계약(T-022): `Tests/Samples/*.json` 은 web 골든 시험이 pipeline 의 실제 게시 코드로 만든 스냅샷에서 뽑은 응답이다. `Tests/ContractSampleTests.cs` 가 실제 파싱 코드(`MiniJson`·`SortResult`(`Source/SortLogic.cs`)·`PackLogic`·`CompatPatchLogic`·`Readiness17Logic`·`UserReport`)로 읽는다. web 응답 모양이 바뀌면 web 시험이 먼저 실패한다 — `Tests/Samples/regen.sh` 로 다시 만들고 이 시험을 돌린다. 스키마 정본은 `../pipeline/docs/contracts/v1/`.
 
 ## v2.1 개인 번역 제공자 (2026-11-05 조사 기준, 바뀔 수 있음)
 
