@@ -13,6 +13,7 @@ namespace ModlangCompanion.Tests
             RunPrune();
             RunGuard();
             RunResetDetect();
+            RunManagers();
         }
 
         static void RunBackupFormat()
@@ -106,6 +107,50 @@ namespace ModlangCompanion.Tests
             Program.True("reset.backupvanilla", !ResetDetect.ShouldOffer(vanilla, off, new List<string> { "ludeon.rimworld", "modlang.companion" }, true, true, "modlang.companion"));
             Program.True("reset.selfonly", ResetDetect.ShouldOffer(new List<string> { "ludeon.rimworld", "modlang.companion" }, off, backup, false, true, "modlang.companion"));
             Program.True("reset.nobackup", !ResetDetect.ShouldOffer(vanilla, off, null, true, true, "modlang.companion"));
+        }
+            // 모드 관리 도구 공존(T-096) — 관리 도구가 켜져 있으면 목록을 직접 쓰지 않고, 그 도구의 정상 변경을 초기화로 오보하지 않는다.
+        static void RunManagers()
+        {
+            Program.Eq("mgr.detect.mlie", "mlie.modmanager", ModManagers.Detect(new List<string> { "ludeon.rimworld", "Mlie.ModManager" }));
+            Program.Eq("mgr.detect.fluffy", "fluffy.modmanager", ModManagers.Detect(new List<string> { "fluffy.modmanager_steam" }));
+            Program.True("mgr.detect.none", ModManagers.Detect(new List<string> { "ludeon.rimworld", "brrainz.harmony" }) == null);
+            Program.True("mgr.detect.null", ModManagers.Detect(null) == null);
+            Program.Eq("mgr.name", "Mod Manager (Continued)", ModManagers.Name("mlie.modmanager"));
+            Program.True("mgr.write.free", ModManagers.ShouldWriteList(new List<string> { "ludeon.rimworld", "modlang.companion" }));
+            Program.True("mgr.write.blocked", !ModManagers.ShouldWriteList(new List<string> { "ludeon.rimworld", "mlie.modmanager", "modlang.companion" }));
+
+            // 이동 안내: 지금 순서에 차례로 적용하면 제안 순서가 된다(공통 모드 기준). 최소 이동.
+            var cur = new List<string> { "a", "b", "c", "d", "e" };
+            var prop = new List<string> { "a", "c", "d", "b", "e" };
+            var moves = ModManagers.Moves(cur, prop);
+            Program.EqI("mgr.moves.count", 1, moves.Count);
+            Program.Eq("mgr.moves.id", "b", moves.Count > 0 ? moves[0].Id : null);
+            Program.Eq("mgr.moves.after", "d", moves.Count > 0 ? moves[0].After : null);
+            Program.Eq("mgr.moves.apply", string.Join(",", prop), string.Join(",", ModManagers.ApplyMoves(cur, moves)));
+
+            var prop2 = new List<string> { "e", "a", "b", "c", "d" };
+            var m2 = ModManagers.Moves(cur, prop2);
+            Program.EqI("mgr.moves.top.count", 1, m2.Count);
+            Program.True("mgr.moves.top.after", m2.Count == 1 && m2[0].After == null);
+            Program.Eq("mgr.moves.top.apply", string.Join(",", prop2), string.Join(",", ModManagers.ApplyMoves(cur, m2)));
+
+            var rev = new List<string> { "e", "d", "c", "b", "a" };
+            var m3 = ModManagers.Moves(cur, rev);
+            Program.EqI("mgr.moves.rev.count", 4, m3.Count);
+            Program.Eq("mgr.moves.rev.apply", string.Join(",", rev), string.Join(",", ModManagers.ApplyMoves(cur, m3)));
+            Program.EqI("mgr.moves.same", 0, ModManagers.Moves(cur, cur).Count);
+            // 대소문자·_steam 차이는 같은 모드, 한쪽에만 있는 모드는 무시
+            Program.EqI("mgr.moves.norm", 0, ModManagers.Moves(new List<string> { "A", "x.y_steam", "only.cur" }, new List<string> { "a", "new.one", "X.Y" }).Count);
+
+            // 감시자: 표식만 있고(게임 경고 없음) 관리 도구가 백업이나 지금 목록에 있으면 되돌리기를 권하지 않는다 — 관리 도구의 「빈 목록으로」일 수 있다.
+            Func<string, bool> off = id => id.StartsWith("ludeon.");
+            var vanilla = new List<string> { "ludeon.rimworld" };
+            var withMgr = new List<string> { "ludeon.rimworld", "brrainz.harmony", "mlie.modmanager", "modlang.companion", "some.mod" };
+            Program.True("mgr.reset.marker.backup", !ResetDetect.ShouldOffer(vanilla, off, withMgr, false, true, "modlang.companion"));
+            Program.True("mgr.reset.marker.current", !ResetDetect.ShouldOffer(new List<string> { "ludeon.rimworld", "modlang.companion" }, off,
+                new List<string> { "ludeon.rimworld", "fluffy.modmanager", "x.y" }, false, true, "modlang.companion"));
+            // 게임이 직접 초기화했다고 남겼으면 관리 도구가 있어도 권한다
+            Program.True("mgr.reset.gamesaid", ResetDetect.ShouldOffer(vanilla, off, withMgr, true, false, "modlang.companion"));
         }
     }
 }
