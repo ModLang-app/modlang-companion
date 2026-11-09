@@ -234,4 +234,14 @@
   <ModlangR17Fix>실험용 modLang 1.7 호환 모드가 있습니다: {0}</ModlangR17Fix>
   <ModlangR17More>…그 밖에 {0}개.</ModlangR17More>
   <ModlangR17Footer>알려진 문제가 없는 모드는 목록에 없습니다.</ModlangR17Footer>
+
+  <!-- 배포를 멈춘 번역(T-101, 결정 0042) -->
+  <ModlangPackWithdrawnTitle>배포를 멈춘 번역</ModlangPackWithdrawnTitle>
+  <ModlangPackWithdrawnBody>지금 설치된 modLang 번역팩에 든 모드 중 {0}개는 이제 번역팩을 배포하지 않습니다.</ModlangPackWithdrawnBody>
+  <ModlangPackWithdrawnUpdate>[계속]을 누르면 번역팩을 새 판으로 바꾸며, 이 모드들의 번역은 팩에서 빠집니다. [나중에]를 누르면 지금 파일을 그대로 둡니다. 계속 한국어로 쓰려면 설정의 개인 번역(내 PC 안에서만)을 쓰십시오.</ModlangPackWithdrawnUpdate>
+  <ModlangPackWithdrawnKeep>받을 새 번역이 없어 지금 설치된 파일은 그대로 둡니다. 다음에 번역팩을 받으면 이 모드들의 번역은 팩에서 빠집니다. 계속 한국어로 쓰려면 설정의 개인 번역(내 PC 안에서만)을 쓰십시오.</ModlangPackWithdrawnKeep>
+  <ModlangPackWithdrawnContinue>계속</ModlangPackWithdrawnContinue>
+  <ModlangPackWithdrawnInCheck>설치된 번역팩에 든 {0}개 모드는 배포를 멈췄습니다 — 이유는 각 줄에 마우스를 올리면 보입니다. 다음 [번역 받기] 때 팩에서 빠집니다.</ModlangPackWithdrawnInCheck>
+  <ModlangKorean_forbidden>배포 안 함(개인 번역만)</ModlangKorean_forbidden>
+  <ModlangKorean_external>번역 모드 있음</ModlangKorean_external>
 </LanguageData>

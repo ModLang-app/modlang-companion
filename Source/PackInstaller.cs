@@ -14,7 +14,7 @@ namespace ModlangCompanion
     {
         public const string PackPackageId = "modlang.koreanpack";
         const string TargetFolderName = "modLang_Korean_Pack";
-        const string AboutPath = "About/About.xml";
+        const string AboutPath = PackLogic.AboutPath;
 
         /// 설치 흐름이 진행 중이면 추가 클릭은 아무것도 하지 않는다.
         static bool busy;
@@ -27,7 +27,7 @@ namespace ModlangCompanion
             busy = true;
             try
             {
-                ModlangRequests.Post("/v1/check", ModlangRequests.PackageIdsJson(), OnCheckResponse);
+                ModlangRequests.Post("/v1/check" + Str.LangQuery(), ModlangRequests.PackageIdsJson(), OnCheckResponse);
             }
             catch (Exception e)
             {
@@ -59,6 +59,40 @@ namespace ModlangCompanion
                 return;
             }
 
+            // 설치된 팩에 든 모드가 이제 배포 중단(라이선스·번역 금지·내림)이면 먼저 알린다(결정 0042).
+            // 팩 폴더는 사용자가 [계속]을 눌러야 새 판으로 바뀐다 — 몰래 지우지 않는다.
+            List<WithdrawnPack> withdrawn;
+            try
+            {
+                withdrawn = WithdrawnInInstalledPack(req.downloadHandler != null ? req.downloadHandler.text : null);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not compare the installed pack: " + e.Message);
+                withdrawn = new List<WithdrawnPack>();
+            }
+
+            if (withdrawn.Count > 0)
+            {
+                string body = "ModlangPackWithdrawnBody".Translate(withdrawn.Count) + "\n\n" + PackLogic.WithdrawnLines(withdrawn, 10)
+                    + "\n\n" + (slugs.Count > 0 ? "ModlangPackWithdrawnUpdate".Translate() : "ModlangPackWithdrawnKeep".Translate());
+                if (slugs.Count == 0)
+                {
+                    busy = false;
+                    Find.WindowStack.Add(new Dialog_MessageBox(body, title: "ModlangPackWithdrawnTitle".Translate()));
+                    return;
+                }
+                busy = false; // 창을 닫기만 해도 다시 누를 수 있게 — [계속]이 다시 잠근다
+                Find.WindowStack.Add(new Dialog_MessageBox(
+                    body,
+                    "ModlangPackWithdrawnContinue".Translate(),
+                    delegate { if (busy) return; busy = true; RequestPack(slugs); },
+                    "ModlangLater".Translate(),
+                    null,
+                    "ModlangPackWithdrawnTitle".Translate()));
+                return;
+            }
+
             if (slugs.Count == 0)
             {
                 busy = false;
@@ -66,6 +100,11 @@ namespace ModlangCompanion
                 return;
             }
 
+            RequestPack(slugs);
+        }
+
+        static void RequestPack(List<string> slugs)
+        {
             try
             {
                 ModlangRequests.Post("/v1/pack.json", ModlangRequests.Json("slugs", slugs), OnPackResponse);
@@ -75,6 +114,35 @@ namespace ModlangCompanion
                 Log.Error("[modLang] could not request the pack: " + e);
                 busy = false;
                 Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        /// 점검 응답 중 지금 설치된 우리 팩(About.xml loadAfter)에 들어 있는데 배포가 멈춘 모드. 점검 창도 쓴다.
+        public static List<WithdrawnPack> WithdrawnInInstalledPack(string checkJson)
+        {
+            string about = InstalledAboutXml(GenFilePaths.ModsFolderPath);
+            if (about == null) return new List<WithdrawnPack>();
+            return PackLogic.Withdrawn(PackLogic.InstalledPackageIds(about), MiniJson.ParseItems(checkJson));
+        }
+
+        public static List<WithdrawnPack> WithdrawnInInstalledPack(List<Dictionary<string, string>> items)
+        {
+            string about = InstalledAboutXml(GenFilePaths.ModsFolderPath);
+            if (about == null) return new List<WithdrawnPack>();
+            return PackLogic.Withdrawn(PackLogic.InstalledPackageIds(about), items);
+        }
+
+        static string InstalledAboutXml(string modsFolder)
+        {
+            try
+            {
+                string target = Path.Combine(modsFolder, TargetFolderName);
+                if (!Directory.Exists(target) || !IsOurPack(target)) return null;
+                return File.ReadAllText(Path.Combine(target, "About", "About.xml"));
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
@@ -243,17 +311,8 @@ namespace ModlangCompanion
             return about.Contains("<packageId>" + PackPackageId + "</packageId>");
         }
 
-        /// 상대 경로·슬래시만·`..` 없음·`:` 없음, 그리고 About/About.xml 또는 Languages/ 이하만 허용.
-        static bool IsSafePackPath(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return false;
-            if (path.IndexOf('\\') >= 0) return false;
-            if (path.IndexOf(':') >= 0) return false;
-            if (path[0] == '/') return false;
-            if (path.IndexOf("..", StringComparison.Ordinal) >= 0) return false;
-            if (path != AboutPath && !path.StartsWith("Languages/", StringComparison.Ordinal)) return false;
-            return true;
-        }
+        /// 경로 규칙은 PackLogic(순수, 시험 있음): About/About.xml·Languages/ 이하·LICENSE_ATTRIBUTION/<이름>.txt 만.
+        static bool IsSafePackPath(string path) { return PackLogic.IsSafePackPath(path); }
 
         /// 설정 창 상태 줄용: 설치된 우리 팩의 About.xml 수정 시각(= 설치·갱신 시각). 없거나 우리 팩이 아니면 null.
         public static DateTime? InstalledAt(string modsFolder)

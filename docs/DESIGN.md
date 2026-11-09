@@ -24,7 +24,8 @@
 1. POST `/v1/check` — 활성 모드 packageId 목록(v0 점검과 같은 본문을 재사용).
 2. 응답 items 중 `korean == "published"` 인 `slug` 만 모은다. 없으면 "받을 번역이 없습니다".
 3. POST `/v1/pack.json` `{"slugs":[...]}` → `{"package_id","folder","included":[..],"files":{path: text}}`.
-4. 경로 검증: 상대 경로, 슬래시(`/`)만, `..` 없음, `:` 없음, 그리고 `About/About.xml` 이거나 `Languages/` 로 시작. 하나라도 어긋나면 설치 중단.
+4. 경로 검증: 상대 경로, 슬래시(`/`)만, `..` 없음, `:` 없음, 그리고 `About/About.xml` 이거나 `Languages/` 로 시작, 또는 `LICENSE_ATTRIBUTION/<이름>.txt`(한 단계·`.txt` 만 — 원작 출처·라이선스 안내, 결정 0042). 하나라도 어긋나면 설치 중단(`PackLogic.IsSafePackPath`, 단위 시험 `PackLogicTests`).
+   - 받기 전에 지금 설치된 팩(About.xml `loadAfter`)과 `/v1/check` 를 견줘, 팩에 든 모드가 이제 배포 중단이면 이유(`withheld_reason`)와 함께 창으로 알린다. [계속]일 때만 팩 폴더를 새 판으로 바꾸고, [나중에]면 파일을 그대로 둔다. 점검 창도 같은 수를 한 줄로 보여 준다.
 5. 대상은 `GenFilePaths.ModsFolderPath/modLang_Korean_Pack`. 이미 있으면 `About/About.xml` 에 `<packageId>modlang.koreanpack</packageId>` 가 있을 때만 지운다. 아니면 "같은 이름의 다른 폴더가 있어 설치하지 않았습니다".
 6. 파일은 UTF-8(BOM 없음)로 쓴다. 그 뒤 `ModLister.RebuildModList()` → `ModsConfig.SetActive("modlang.koreanpack", true)` → `ModsConfig.Save()` → 재시작/나중에 안내(설치한 모드 수 표시).
 

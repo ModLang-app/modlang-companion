@@ -335,6 +335,9 @@ namespace ModlangCompanion
             catch { return s; }
         }
 
+        /// 서버 문장(예: /v1/check 의 배포 중단 이유)을 게임 언어로 받기 위한 질의 문자열.
+        public static string LangQuery() { return IsKorean() ? "?lang=ko" : "?lang=en"; }
+
         static bool IsKorean()
         {
             try

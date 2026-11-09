@@ -40,7 +40,7 @@ git status --short
 - **동의 전 네트워크 0건**: 모든 호출은 `consented && consentVersion == CONSENT_VERSION` 뒤에만. 동의 문구를 바꾸면 버전을 올려 재동의.
 - 보내는 것 최소화: 모드 목록은 packageId 만. 로그는 보내기 전에 내 PC 에서 마스킹(사용자 경로·IPv4·이메일)하고 미리보기 후 [보내기]. Steam ID 는 보내지 않는다.
 - 서버 주소는 Uri 파싱으로 검증(https 또는 localhost 만).
-- 번역팩 설치: `files` 경로 검사(상대 경로, `/` 만, `..`·`:` 없음, `About/About.xml` 또는 `Languages/` 로 시작) — 하나라도 어긋나면 중단. 기존 `modLang_Korean_Pack` 폴더는 About.xml packageId 가 `modlang.koreanpack` 일 때만 지운다.
+- 번역팩 설치: `files` 경로 검사(상대 경로, `/` 만, `..`·`:` 없음, `About/About.xml` 또는 `Languages/` 로 시작, 또는 출처·라이선스 파일 `LICENSE_ATTRIBUTION/<이름>.txt` 한 단계 — `PackLogic.IsSafePackPath`) — 하나라도 어긋나면 중단. 기존 `modLang_Korean_Pack` 폴더는 About.xml packageId 가 `modlang.koreanpack` 일 때만 지운다. 설치된 팩에 든 모드가 배포 중단(`forbidden`·`personal`)이면 이유와 함께 알리고 [계속]을 눌러야 팩을 바꾼다 — 몰래 지우지 않는다(결정 0042).
 - 모드 목록 안전장치(2026-11-07, `d36fb67`): 정렬 적용·팩 켜기·개인 번역 켜기 전에 `Config/modLang/backups` 에 백업(최근 5개) · 게임이 로딩 오류로 목록을 초기화하면 같은 실행에서 감지해 되돌리기 권유 · 정렬 제안이 About.xml 순서 규칙(loadAfter·loadBefore·forceLoad*·modDependencies)을 새로 깨면 적용 거부.
 - 호환 패치 설치(T-058): 로컬 모드 `modLang_CompatPatches`(`modlang.compatpatches`) 하나에만 쓰고, 그 폴더는 About.xml packageId 가 맞을 때만 교체. 목록·manifest sha256 일치, 패치 XML 재검증(틀 FindMod/Sequence/Test(Defs) + 안쪽 Replace/Add/Remove/AttributeSet 만, 관련 모드 모두 FindMod 확인, xpath 문법, 새 def 금지, DTD 금지, 16KB), zip 항목은 manifest.json·자기 패치 파일만. 실험(CE) 패치는 설정 옵트인일 때만(`0014`). 켜기 전 백업.
 - 성인 모드 항목은 [자세히](사이트 링크)를 숨긴다 — 사이트에는 없는 모드이기 때문(`0010`).

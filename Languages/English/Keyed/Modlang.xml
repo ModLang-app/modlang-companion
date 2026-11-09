@@ -234,4 +234,14 @@
   <ModlangR17Fix>An experimental modLang 1.7 compatibility mod is available: {0}</ModlangR17Fix>
   <ModlangR17More>...and {0} more.</ModlangR17More>
   <ModlangR17Footer>Mods without a known problem are not listed.</ModlangR17Footer>
+
+  <!-- 배포를 멈춘 번역(T-101, 결정 0042) -->
+  <ModlangPackWithdrawnTitle>Translations no longer distributed</ModlangPackWithdrawnTitle>
+  <ModlangPackWithdrawnBody>{0} of the mods in your installed modLang translation pack no longer have a distributed pack.</ModlangPackWithdrawnBody>
+  <ModlangPackWithdrawnUpdate>Continue replaces the pack with the new version, and these mods' translations will no longer be in it. Later keeps your current files as they are. To keep playing these mods in Korean, use Personal translation in the settings (on your PC only).</ModlangPackWithdrawnUpdate>
+  <ModlangPackWithdrawnKeep>There are no new translations to download, so your installed files stay as they are. The next time you get translations, these mods will no longer be in the pack. To keep playing these mods in Korean, use Personal translation in the settings (on your PC only).</ModlangPackWithdrawnKeep>
+  <ModlangPackWithdrawnContinue>Continue</ModlangPackWithdrawnContinue>
+  <ModlangPackWithdrawnInCheck>{0} mods in your installed translation pack are no longer distributed — hover a line to see why. They will drop out of the pack the next time you get translations.</ModlangPackWithdrawnInCheck>
+  <ModlangKorean_forbidden>Not distributed (personal translation only)</ModlangKorean_forbidden>
+  <ModlangKorean_external>Translation mod available</ModlangKorean_external>
 </LanguageData>

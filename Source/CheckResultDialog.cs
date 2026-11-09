@@ -10,6 +10,7 @@ namespace ModlangCompanion
         readonly List<Dictionary<string, string>> items;
         readonly List<CompatPatchInfo> patches;      // null = 목록을 받지 못함
         readonly List<CompatPatchInfo> installedPatches;
+        readonly int withdrawnCount;  // 설치된 번역팩에 들었는데 배포가 멈춘 모드 수(결정 0042)
         bool showPatches;
         Vector2 scroll;
 
@@ -18,6 +19,8 @@ namespace ModlangCompanion
             this.items = items ?? new List<Dictionary<string, string>>();
             this.patches = patches;
             installedPatches = CompatPatchInstaller.Installed(GenFilePaths.ModsFolderPath);
+            try { withdrawnCount = PackInstaller.WithdrawnInInstalledPack(this.items).Count; }
+            catch (System.Exception) { withdrawnCount = 0; }
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = true;
@@ -49,6 +52,15 @@ namespace ModlangCompanion
             const float rowH = 28f;
             const float detailsW = 80f;
             float top = 70f;
+
+            // --- 배포를 멈춘 번역(설치된 팩 안) — 파일은 그대로, 다음 [번역 받기] 때 빠진다 ---
+            if (withdrawnCount > 0)
+            {
+                GUI.color = new Color(1f, 0.85f, 0.5f);
+                Widgets.Label(new Rect(0f, top, inRect.width, 44f), "ModlangPackWithdrawnInCheck".Translate(withdrawnCount));
+                GUI.color = Color.white;
+                top += 46f;
+            }
 
             // --- 호환 패치 ---
             bool patchBar = patches != null && (patches.Count > 0 || installedPatches.Count > 0);
@@ -114,7 +126,12 @@ namespace ModlangCompanion
                                && !(it.TryGetValue("adult", out adult) && adult == "true");
                 float labelW = hasSlug ? viewRect.width - detailsW - 6f : viewRect.width;
 
-                Widgets.Label(new Rect(0f, y, labelW, rowH), name + " — " + status);
+                var rowRect = new Rect(0f, y, labelW, rowH);
+                Widgets.Label(rowRect, name + " — " + status);
+                // 배포를 막은 이유(라이선스·번역 금지 — 서버가 요청 언어로 준 문장)
+                string why;
+                if (it.TryGetValue("withheld_reason", out why) && !string.IsNullOrEmpty(why))
+                    TooltipHandler.TipRegion(rowRect, why);
 
                 if (hasSlug)
                 {
@@ -159,6 +176,8 @@ namespace ModlangCompanion
                 case "published": return "ModlangKorean_published".Translate();
                 case "notice": return "ModlangKorean_notice".Translate();
                 case "personal": return "ModlangKorean_personal".Translate();
+                case "forbidden": return "ModlangKorean_forbidden".Translate();
+                case "external": return "ModlangKorean_external".Translate();
                 case "none": return "ModlangKorean_none".Translate();
                 case "notext": return "ModlangKorean_notext".Translate();
                 case "pending": return "ModlangKorean_pending".Translate();
