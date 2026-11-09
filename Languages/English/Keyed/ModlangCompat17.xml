@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModlangC17Fix>The experimental Workshop mod "modLang 1.7 Compatibility Patches" contains a fix for this mod.</ModlangC17Fix>
+  <ModlangC17Hint>The fixes are shared only as a Workshop mod (the companion downloads nothing). After subscribing, place it right after Harmony and before the mods it fixes. A fix is removed once that mod's author releases a 1.7 version.</ModlangC17Hint>
+  <ModlangC17Subscribe>Open on Workshop</ModlangC17Subscribe>
+  <ModlangC17Close>Close</ModlangC17Close>
+</LanguageData>

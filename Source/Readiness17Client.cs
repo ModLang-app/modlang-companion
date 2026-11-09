@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using RimWorld;
+using UnityEngine;
 using UnityEngine.Networking;
 using Verse;
 
@@ -47,10 +48,22 @@ namespace ModlangCompanion
                 string name;
                 if (!names.TryGetValue(it.PackageId, out name)) name = it.PackageId;
                 sb.Append("- ").AppendLine(Readiness17Logic.LineKey(it).Translate(name).ToString());
-                if (it.Fix.Length > 0) sb.Append("  ").AppendLine("ModlangR17Fix".Translate(it.Fix).ToString());
+                if (it.Fix.Length > 0 && !it.Has17) sb.Append("  ").AppendLine("ModlangC17Fix".Translate().ToString());
             }
             sb.AppendLine();
             sb.Append("ModlangR17Footer".Translate().ToString());
+            // T-094: 대체 패치는 창작마당 모드로만 — 링크만 보여 준다(내려받기 없음).
+            var active = new List<string>();
+            foreach (var m in ModsConfig.ActiveModsInLoadOrder) if (m != null && !string.IsNullOrEmpty(m.PackageId)) active.Add(m.PackageId);
+            if (Compat17Logic.ShouldOfferWorkshop(warn, active))
+            {
+                sb.AppendLine().AppendLine();
+                sb.Append("ModlangC17Hint".Translate().ToString());
+                string url = Compat17Logic.WorkshopUrl(Compat17Logic.WorkshopFileId);
+                Find.WindowStack.Add(new Dialog_MessageBox(sb.ToString(), "ModlangC17Subscribe".Translate(), delegate { Application.OpenURL(url); },
+                    "ModlangC17Close".Translate(), null, "ModlangR17Title".Translate()));
+                return;
+            }
             Find.WindowStack.Add(new Dialog_MessageBox(sb.ToString(), title: "ModlangR17Title".Translate()));
         }
     }

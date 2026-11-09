@@ -1,5 +1,8 @@
 # 변경 이력 / Changelog
 
+## 2026-11-10 1.7 대체 패치 안내(링크만, 아직 꺼짐) / RimWorld 1.7 compatibility patches: link only (not active yet)
+- 1.7 준비도 창에서 modLang 대체 패치가 있는 모드에 「창작마당의 실험용 modLang 1.7 Compatibility Patches 에 들어 있음」을 표시하고, 그 모드를 아직 켜지 않았으면 [창작마당에서 보기] 버튼을 보여 줌. 동반 모드는 아무것도 내려받지 않음. 서버가 1.7 준비도를 켜기 전(1.7 정식 출시 뒤)에는 보이지 않음. / In the 1.7 readiness window, mods with a modLang fix say it is included in the experimental Workshop mod "modLang 1.7 Compatibility Patches", and an "Open on Workshop" button appears if that mod is not active. The companion downloads nothing. Hidden until the server enables 1.7 readiness after the official 1.7 release.
+
 ## 2026-11-09 이 문장 신고 / Report a translated line
 - 설정 주요 기능 탭 도구 줄에 [이 문장 신고] 추가. 게임에서 본 한국어 문장 일부를 적으면 지금 불러온 modLang 번역팩에서 맞는 문장을 찾아(이 PC 안에서만) 모드·키·영어 원문과 함께 보여 주고, 하나를 골라 문제 종류·고칠 문장·덧붙일 말을 적어 보낼 수 있음. 동의한 뒤, 창 안의 체크를 켰을 때만 보내며, 보내는 것은 그 모드의 packageId·slug·문장 키·번역팩 한국어 문장·종류·고칠 문장·덧붙일 말·게임 버전뿐(다른 모드 목록·검색어는 보내지 않음). / New "Report a translated line" button in the Main tab tool row: type part of the Korean text you saw, the companion finds matching lines in the loaded modLang translation pack (on your PC only) with mod, key and English source; pick one and send a report with a problem type, suggested fix and note. Sent only after consent and the in-window checkbox, and only the mod packageId/slug, line key, pack Korean line, type, fix, note and game version (no other mods, no search text).
 
