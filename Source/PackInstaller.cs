@@ -251,6 +251,21 @@ namespace ModlangCompanion
             return true;
         }
 
+        /// 설정 창 상태 줄용: 설치된 우리 팩의 About.xml 수정 시각(= 설치·갱신 시각). 없거나 우리 팩이 아니면 null.
+        public static DateTime? InstalledAt(string modsFolder)
+        {
+            try
+            {
+                string target = Path.Combine(modsFolder, TargetFolderName);
+                if (!Directory.Exists(target) || !IsOurPack(target)) return null;
+                return File.GetLastWriteTime(Path.Combine(target, "About", "About.xml"));
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         static bool IsOurPack(string folder)
         {
             try

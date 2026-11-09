@@ -197,9 +197,21 @@ namespace ModlangCompanion
         // 설정 창에서 편집 중인 임시 버퍼. 저장 버튼을 눌러야 반영된다.
         string apiBaseTemp;
 
-        // 스크롤 상태. contentHeight 는 지난 프레임에 그린 내용 높이.
-        Vector2 scroll;
-        float contentHeight = 700f;
+        // 고른 탭은 이 실행 동안만 기억한다(저장하지 않음, 기본 주요 기능).
+        static int selectedTab = SettingsLayout.TabMain;
+
+        // 탭마다 스크롤 위치와 지난 프레임에 그린 내용 높이.
+        readonly Vector2[] scrolls = new Vector2[SettingsLayout.TabCount];
+        readonly float[] contentHeights = new float[SettingsLayout.TabCount];
+
+        // 상태 줄(로컬 사실만): 몇 초마다 다시 읽는다 — 매 프레임 파일을 읽지 않으려고.
+        string statusLine;
+        float statusReadAt = -999f;
+        const float StatusRefreshSeconds = 3f;
+
+        const float CardPad = 10f;
+        const float SmallButtonHeight = 30f;
+        const float SmallButtonGap = 10f;
 
         public CompanionMod(ModContentPack content) : base(content)
         {
@@ -216,39 +228,260 @@ namespace ModlangCompanion
         public override void DoSettingsWindowContents(Rect inRect)
         {
             if (apiBaseTemp == null) apiBaseTemp = Settings.apiBase ?? "";
+            selectedTab = SettingsLayout.ClampTab(selectedTab);
 
-            var viewRect = new Rect(0f, 0f, inRect.width - 20f, contentHeight);
-            Widgets.BeginScrollView(inRect, ref scroll, viewRect);
+            // 탭은 baseRect 위쪽에 붙어 그려진다.
+            var body = new Rect(inRect.x, inRect.y + TabDrawer.TabHeight, inRect.width, inRect.height - TabDrawer.TabHeight);
+            var tabs = new List<TabRecord>
+            {
+                new TabRecord("ModlangTabMain".Translate(), delegate { selectedTab = SettingsLayout.TabMain; }, selectedTab == SettingsLayout.TabMain),
+                new TabRecord("ModlangTabPersonal".Translate(), delegate { selectedTab = SettingsLayout.TabPersonal; }, selectedTab == SettingsLayout.TabPersonal),
+                new TabRecord("ModlangTabSettings".Translate(), delegate { selectedTab = SettingsLayout.TabSettings; }, selectedTab == SettingsLayout.TabSettings),
+            };
+            Widgets.DrawMenuSection(body);
+            TabDrawer.DrawTabs(body, tabs);
 
+            var inner = body.ContractedBy(10f);
+            int tab = selectedTab;
+            DrawScrollable(inner, tab);
+
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = true;
+            GUI.color = Color.white;
+        }
+
+        /// 내용이 inner 보다 길 때만 스크롤 뷰로 감싼다. 높이는 지난 프레임에 잰 값.
+        void DrawScrollable(Rect inner, int tab)
+        {
+            if (!SettingsLayout.NeedsScroll(contentHeights[tab], inner.height))
+            {
+                scrolls[tab] = Vector2.zero;
+                contentHeights[tab] = DrawTab(tab, inner);
+                return;
+            }
+
+            var view = new Rect(0f, 0f, inner.width - 16f, contentHeights[tab]);
+            Widgets.BeginScrollView(inner, ref scrolls[tab], view);
+            contentHeights[tab] = DrawTab(tab, new Rect(0f, 0f, view.width, 100000f));
+            Widgets.EndScrollView();
+        }
+
+        /// 그린 내용의 높이를 돌려준다.
+        float DrawTab(int tab, Rect rect)
+        {
+            Text.Font = GameFont.Small;
+            Text.WordWrap = true;
+            switch (tab)
+            {
+                case SettingsLayout.TabPersonal: return PersonalSettingsUi.Draw(rect, Settings);
+                case SettingsLayout.TabSettings: return DrawSettingsTab(rect);
+                default: return DrawMainTab(rect);
+            }
+        }
+
+        // ---------------- 주요 기능 ----------------
+
+        float DrawMainTab(Rect rect)
+        {
+            float y = rect.y;
+
+            // 상태 줄 — 회색 한 줄(좁으면 줄 바꿈).
+            string status = StatusLine();
+            var prev = GUI.color;
+            GUI.color = new Color(0.75f, 0.75f, 0.75f);
+            float sh = Text.CalcHeight(status, rect.width);
+            Widgets.Label(new Rect(rect.x, y, rect.width, sh), status);
+            GUI.color = prev;
+            y += sh + 10f;
+
+            // 큰 카드 3장: 나란히, 좁으면 세로로.
+            var titles = new[] { "ModlangCheckList".Translate().ToString(), "ModlangGetPacks".Translate().ToString(), "ModlangSortSuggest".Translate().ToString() };
+            var descs = new[] { "ModlangCardCheckDesc".Translate().ToString(), "ModlangCardPacksDesc".Translate().ToString(), "ModlangCardSortDesc".Translate().ToString() };
+            var actions = new Action[] { CheckClient.Start, PackInstaller.Start, SortClient.Start };
+
+            int cols = SettingsLayout.CardColumns(rect.width, titles.Length);
+            float cardW = SettingsLayout.ColumnWidth(rect.width, cols);
+            float textW = Mathf.Max(10f, cardW - CardPad * 2f);
+
+            var heights = new List<float>();
+            for (int i = 0; i < titles.Length; i++)
+            {
+                Text.Font = GameFont.Medium;
+                float th = Text.CalcHeight(titles[i], textW);
+                Text.Font = GameFont.Small;
+                float dh = Text.CalcHeight(descs[i], textW);
+                heights.Add(CardPad + th + 4f + dh + CardPad);
+            }
+            var rows = SettingsLayout.RowHeights(heights, cols);
+
+            for (int i = 0; i < titles.Length; i++)
+            {
+                int col, row;
+                SettingsLayout.Slot(i, cols, out col, out row);
+                float cy = y;
+                for (int r = 0; r < row; r++) cy += rows[r] + SettingsLayout.CardGap;
+                var card = new Rect(rect.x + col * (cardW + SettingsLayout.CardGap), cy, cardW, rows[row]);
+                if (DrawCard(card, titles[i], descs[i])) actions[i]();
+            }
+            y += SettingsLayout.StackHeight(rows) + 16f;
+
+            // 도구 — 작은 버튼 한 줄(좁으면 줄 바꿈).
+            y = SectionHeader(rect.x, y, rect.width, "ModlangSecTools");
+            var labels = new[] { "ModlangLogAnalyze".Translate().ToString(), "ModlangRestoreButton".Translate().ToString() };
+            var tools = new Action[] { LogClient.Start, ModListBackups.RestoreInteractive };
+            y = DrawButtonFlow(rect.x, y, rect.width, labels, tools);
+            y += 8f;
+
+            // 실험 옵트인 — 뜻·툴팁 그대로.
+            var ls = new Listing_Standard();
+            ls.Begin(new Rect(rect.x, y, rect.width, 1000f));
+            bool exp = Settings.compatExperimental;
+            ls.CheckboxLabeled("ModlangCompatExperimental".Translate(), ref exp, "ModlangCompatExperimentalTip".Translate());
+            if (exp != Settings.compatExperimental)
+            {
+                Settings.compatExperimental = exp;
+                WriteSettings();
+            }
+            float lh = ls.CurHeight;
+            ls.End();
+            y += lh;
+
+            return y - rect.y;
+        }
+
+        /// 카드 한 장. 전체가 버튼 — 눌리면 true.
+        static bool DrawCard(Rect r, string title, string desc)
+        {
+            Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, 0.04f));
+            Widgets.DrawBox(r);
+            Widgets.DrawHighlightIfMouseover(r);
+
+            var inner = r.ContractedBy(CardPad);
+            Text.WordWrap = true;
+            Text.Font = GameFont.Medium;
+            float th = Text.CalcHeight(title, inner.width);
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, th), title);
+            Text.Font = GameFont.Small;
+            var prev = GUI.color;
+            GUI.color = new Color(0.8f, 0.8f, 0.8f);
+            float dh = Text.CalcHeight(desc, inner.width);
+            Widgets.Label(new Rect(inner.x, inner.y + th + 4f, inner.width, dh), desc);
+            GUI.color = prev;
+
+            return Widgets.ButtonInvisible(r);
+        }
+
+        /// 버튼들을 글자 폭에 맞춰 한 줄에, 넘치면 다음 줄로. 다음 y 를 돌려준다.
+        static float DrawButtonFlow(float x0, float y, float width, string[] labels, Action[] actions)
+        {
+            Text.Font = GameFont.Small;
+            var widths = new List<float>();
+            for (int i = 0; i < labels.Length; i++)
+            {
+                widths.Add(Mathf.Min(width, Mathf.Max(140f, Text.CalcSize(labels[i]).x + 30f)));
+            }
+            int[] rowOf = SettingsLayout.FlowRows(widths, width, SmallButtonGap);
+
+            float x = x0;
+            int row = 0;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                if (rowOf[i] != row)
+                {
+                    row = rowOf[i];
+                    x = x0;
+                    y += SmallButtonHeight + 6f;
+                }
+                if (Widgets.ButtonText(new Rect(x, y, widths[i], SmallButtonHeight), labels[i])) actions[i]();
+                x += widths[i] + SmallButtonGap;
+            }
+            return labels.Length > 0 ? y + SmallButtonHeight : y;
+        }
+
+        /// 상태 줄: 우리가 이 PC 에서 아는 사실만(서버 연결 여부는 묻지 않으므로 쓰지 않는다). 모르면 "—".
+        string StatusLine()
+        {
+            if (statusLine != null && Time.realtimeSinceStartup - statusReadAt < StatusRefreshSeconds) return statusLine;
+            statusReadAt = Time.realtimeSinceStartup;
+
+            string consent;
+            if (ModlangConsent.Granted) consent = "ModlangStatusConsented".Translate(TransUtil.EndpointHost(Settings.apiBase ?? "")).ToString();
+            else if (Settings.consented) consent = "ModlangStatusConsentOld".Translate().ToString();
+            else consent = "ModlangStatusNoConsent".Translate().ToString();
+
+            string pack;
+            string compat;
+            try
+            {
+                string mods = GenFilePaths.ModsFolderPath;
+                DateTime? at = PackInstaller.InstalledAt(mods);
+                pack = at.HasValue ? "ModlangStatusPack".Translate(at.Value.ToString("MM-dd")).ToString() : "ModlangStatusPack".Translate("—").ToString();
+                compat = "ModlangStatusCompat".Translate(CompatPatchInstaller.Installed(mods).Count).ToString();
+            }
+            catch (Exception)
+            {
+                pack = "ModlangStatusPack".Translate("—").ToString();
+                compat = "ModlangStatusCompat".Translate("—").ToString();
+            }
+
+            statusLine = consent + " · " + pack + " · " + compat;
+            return statusLine;
+        }
+
+        // ---------------- 설정·정보 ----------------
+
+        float DrawSettingsTab(Rect rect)
+        {
             var list = new Listing_Standard();
-            list.Begin(new Rect(0f, 0f, viewRect.width, 10000f));
+            list.Begin(new Rect(rect.x, rect.y, rect.width, 100000f));
 
-            // --- 서버 ---
+            // --- 동의 ---
             Section(list, "ModlangSecServer");
-
             list.Label("ModlangConsentState".Translate(Settings.consented ? "ModlangYes".Translate() : "ModlangNo".Translate()));
 
-            if (list.ButtonText("ModlangReviewConsent".Translate()))
+            var pair = ButtonPair(list);
+            if (Widgets.ButtonText(pair[0], "ModlangReviewConsent".Translate()))
             {
                 Find.WindowStack.Add(new Dialog_ModlangConsent());
             }
-
-            if (list.ButtonText("ModlangWithdraw".Translate()))
+            if (Widgets.ButtonText(pair[1], "ModlangWithdraw".Translate()))
             {
                 Settings.consented = false;
                 WriteSettings();
+                statusLine = null;
             }
 
+            // --- 서버 주소: 입력 칸 + 저장(같은 줄, 좁으면 아래로) ---
+            list.Gap(6f);
             list.Label("ModlangApiBase".Translate());
-            apiBaseTemp = Widgets.TextField(list.GetRect(30f), apiBaseTemp ?? "");
-
-            if (list.ButtonText("ModlangSaveServer".Translate()))
+            Text.Font = GameFont.Small;
+            string saveLabel = "ModlangSaveServer".Translate();
+            float saveW = Mathf.Max(120f, Text.CalcSize(saveLabel).x + 30f);
+            Rect fieldRect;
+            Rect saveRect;
+            if (list.ColumnWidth >= saveW + 200f)
+            {
+                var row = list.GetRect(30f);
+                fieldRect = new Rect(row.x, row.y, row.width - saveW - SmallButtonGap, row.height);
+                saveRect = new Rect(row.xMax - saveW, row.y, saveW, row.height);
+            }
+            else
+            {
+                fieldRect = list.GetRect(30f);
+                list.Gap(4f);
+                var row = list.GetRect(30f);
+                saveRect = new Rect(row.x, row.y, Mathf.Min(saveW, row.width), row.height);
+            }
+            apiBaseTemp = Widgets.TextField(fieldRect, apiBaseTemp ?? "");
+            if (Widgets.ButtonText(saveRect, saveLabel))
             {
                 string v = apiBaseTemp ?? "";
                 if (TransUtil.IsSafeEndpoint(v))
                 {
                     Settings.apiBase = v;
                     WriteSettings();
+                    statusLine = null;
                 }
                 else
                 {
@@ -256,73 +489,42 @@ namespace ModlangCompanion
                 }
             }
 
-            // --- 모드 ---
-            Section(list, "ModlangSecMods");
-
-            if (list.ButtonText("ModlangCheckList".Translate()))
-            {
-                CheckClient.Start();
-            }
-
-            if (list.ButtonText("ModlangGetPacks".Translate()))
-            {
-                PackInstaller.Start();
-            }
-
-            bool exp = Settings.compatExperimental;
-            list.CheckboxLabeled("ModlangCompatExperimental".Translate(), ref exp, "ModlangCompatExperimentalTip".Translate());
-            if (exp != Settings.compatExperimental)
-            {
-                Settings.compatExperimental = exp;
-                WriteSettings();
-            }
-
-            if (list.ButtonText("ModlangSortSuggest".Translate()))
-            {
-                SortClient.Start();
-            }
-
-            if (list.ButtonText("ModlangRestoreButton".Translate()))
-            {
-                ModListBackups.RestoreInteractive();
-            }
-
-            // --- 로그 ---
-            Section(list, "ModlangSecLog");
-
-            if (list.ButtonText("ModlangLogAnalyze".Translate()))
-            {
-                LogClient.Start();
-            }
-
             // --- 제작자 ---
             Section(list, "ModlangSecAuthor");
-
             list.Label("ModlangAuthorInfo".Translate());
-
-            if (list.ButtonText("ModlangAuthorPortal".Translate()))
+            pair = ButtonPair(list);
+            if (Widgets.ButtonText(pair[0], "ModlangAuthorPortal".Translate()))
             {
                 ModlangLinks.Open("/author");
             }
-
-            if (list.ButtonText("ModlangTakedownInfo".Translate()))
+            if (Widgets.ButtonText(pair[1], "ModlangTakedownInfo".Translate()))
             {
                 ModlangLinks.Open("/takedown");
             }
 
-            // --- 개인 번역 ---
-            Section(list, "ModlangSecPersonal");
-
-            PersonalSettingsUi.Draw(list, Settings);
-
-            contentHeight = Mathf.Max(list.CurHeight, 40f);
+            float h = list.CurHeight;
             list.End();
+            return h;
+        }
 
-            Widgets.EndScrollView();
+        /// 버튼 두 개를 한 줄에(좁으면 두 줄로) 놓을 칸.
+        static Rect[] ButtonPair(Listing_Standard list)
+        {
+            int cols = SettingsLayout.CardColumns(list.ColumnWidth, 2, 160f, SmallButtonGap);
+            if (cols == 2)
+            {
+                var row = list.GetRect(SmallButtonHeight);
+                float w = SettingsLayout.ColumnWidth(row.width, 2, SmallButtonGap);
+                return new[] { new Rect(row.x, row.y, w, row.height), new Rect(row.x + w + SmallButtonGap, row.y, w, row.height) };
+            }
+            var a = list.GetRect(SmallButtonHeight);
+            list.Gap(4f);
+            var b = list.GetRect(SmallButtonHeight);
+            return new[] { a, b };
         }
 
         /// 작은 회색 섹션 제목 + 구분선.
-        static void Section(Listing_Standard list, string key)
+        internal static void Section(Listing_Standard list, string key)
         {
             list.Gap(8f);
             var prev = GUI.color;
@@ -331,6 +533,21 @@ namespace ModlangCompanion
             list.Label(key.Translate());
             GUI.color = prev;
             list.GapLine();
+        }
+
+        /// Listing 없이 쓰는 섹션 제목(회색 글씨 + 가는 선). 다음 y 를 돌려준다.
+        internal static float SectionHeader(float x, float y, float width, string key)
+        {
+            var prev = GUI.color;
+            GUI.color = new Color(0.75f, 0.75f, 0.75f);
+            Text.Font = GameFont.Small;
+            string label = key.Translate();
+            float h = Text.CalcHeight(label, width);
+            Widgets.Label(new Rect(x, y, width, h), label);
+            GUI.color = new Color(1f, 1f, 1f, 0.2f);
+            Widgets.DrawLineHorizontal(x, y + h + 2f, width);
+            GUI.color = prev;
+            return y + h + 8f;
         }
     }
 

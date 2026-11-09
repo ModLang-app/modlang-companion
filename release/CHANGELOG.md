@@ -1,5 +1,9 @@
 # 변경 이력 / Changelog
 
+## 2026-11-09 설정 창 정리 / Settings window layout
+- 설정 창을 탭 3개(주요 기능·개인 번역·설정·정보)로 나눔. 주요 기능 탭 맨 위에 [목록 확인]·[번역 받기]·[정렬 제안] 큰 카드(창이 좁으면 세로로), 그 아래 도구 버튼과 CE 실험 패치 옵션. / The settings window now has three tabs (Main, Personal translation, Settings & info); the Main tab leads with large Check list / Get translations / Suggest load order cards (stacked when the window is narrow), followed by tool buttons and the experimental CE option.
+- 주요 기능 탭에 이 PC 에서 아는 상태 한 줄(동의·서버, 번역 팩 설치 날짜, 설치된 호환 패치 수). 기능과 동작은 그대로. / A status line on the Main tab shows what is known locally (consent and server, pack install date, installed compat patches); features and behaviour are unchanged.
+
 ## 2026-11-08 호환 패치 받기 / Compatibility patches
 - 모드 목록 점검 결과 창에 "호환 패치 n개 사용 가능"과 [설치/업데이트]·상세(모드 조합·고치는 내용·검증 날짜) 추가. 받은 패치는 로컬 모드 modLang_CompatPatches 하나에 넣고, 켜기 전에 모드 목록을 백업. / The mod list check window shows "n compatibility patches available" with Install/Update and details (mod pair, what it fixes, verified date); patches go into one local mod, modLang_CompatPatches, and the mod list is backed up before it is activated.
 - 설치 전에 내 PC에서 다시 확인: 목록·manifest 의 sha256, 허용된 패치 연산(FindMod·Sequence·Test 틀 + Replace·Add·Remove·AttributeSet)만, 관련 모드 모두 확인 뒤에만 동작, zip 경로 검사. 서버에서 내려간 패치는 다음 업데이트 때 지움. / Re-checked on your PC before install: sha256 against the list and manifest, allowed patch operations only, gated on all involved mods, zip path checks; patches withdrawn from the server are removed on the next update.

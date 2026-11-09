@@ -20,10 +20,12 @@
     <Compile Include="../Source/PersonalLogic.cs" />
     <Compile Include="../Source/ModListSafety.cs" />
     <Compile Include="../Source/CompatPatchLogic.cs" />
+    <Compile Include="../Source/SettingsLayout.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
     <Compile Include="CompatPatchTests.cs" />
+    <Compile Include="LayoutTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 

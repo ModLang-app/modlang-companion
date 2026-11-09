@@ -20,16 +20,67 @@ namespace ModlangCompanion
         static string bufferedProvider; // 버퍼가 어느 프로바이더 기준인지
         static bool loadingModels;
 
-        internal static void Draw(Listing_Standard list, CompanionSettings s)
+        /// 개인 번역 탭. 넓으면 두 단(왼쪽 제공자·모델, 오른쪽 키·한도·사용량), 좁으면 한 단. 그린 높이를 돌려준다.
+        internal static float Draw(Rect rect, CompanionSettings s)
         {
-            if (s == null) return;
+            if (s == null) return 0f;
 
             if (bufferedProvider != s.llmProvider) ResetBuffers(s);
 
             var preset = s.Preset;
             bool azure = preset != null && preset.Adapter == LlmAdapter.Azure;
 
-            list.Label("ModlangPersonalInfo".Translate());
+            float y = rect.y;
+            Text.Font = GameFont.Small;
+            string info = "ModlangPersonalInfo".Translate();
+            float ih = Text.CalcHeight(info, rect.width);
+            Widgets.Label(new Rect(rect.x, y, rect.width, ih), info);
+            y += ih + 4f;
+
+            int cols = SettingsLayout.CardColumns(rect.width, 2, SettingsLayout.PersonalColumnMinWidth, SettingsLayout.PersonalColumnGap);
+            if (cols == 2)
+            {
+                float colW = SettingsLayout.ColumnWidth(rect.width, 2, SettingsLayout.PersonalColumnGap);
+                float h1 = DrawBlock(new Rect(rect.x, y, colW, 100000f), l => DrawConnection(l, s, preset, azure));
+                float h2 = DrawBlock(new Rect(rect.x + colW + SettingsLayout.PersonalColumnGap, y, colW, 100000f), l => DrawKeyAndUsage(l, s, preset));
+                y += Mathf.Max(h1, h2);
+            }
+            else
+            {
+                y += DrawBlock(new Rect(rect.x, y, rect.width, 100000f), l =>
+                {
+                    DrawConnection(l, s, preset, azure);
+                    DrawKeyAndUsage(l, s, preset);
+                });
+            }
+
+            // 실행 버튼 — 마지막에 한 번, 넉넉한 크기로.
+            y += 10f;
+            float bw = Mathf.Min(rect.width, 320f);
+            if (Widgets.ButtonText(new Rect(rect.x, y, bw, 36f), "ModlangPersonalMake".Translate()))
+            {
+                PersonalFlow.Start();
+            }
+            y += 36f;
+
+            return y - rect.y;
+        }
+
+        static float DrawBlock(Rect r, Action<Listing_Standard> body)
+        {
+            var list = new Listing_Standard();
+            list.Begin(r);
+            body(list);
+            float h = list.CurHeight;
+            list.End();
+            Text.Font = GameFont.Small;
+            return h;
+        }
+
+        /// 제공자·주소·모델(+Azure API 버전)·저장.
+        static void DrawConnection(Listing_Standard list, CompanionSettings s, LlmPreset preset, bool azure)
+        {
+            CompanionMod.Section(list, "ModlangPersonalSecConnection");
 
             // 프로바이더 선택 — 무료 → 유료 → 로컬 → 직접 입력 순.
             if (list.ButtonText("ModlangLlmProviderLabel".Translate(preset != null ? preset.Name : s.llmProvider)))
@@ -85,6 +136,12 @@ namespace ModlangCompanion
                     WriteSettings();
                 }
             }
+        }
+
+        /// 키·한도·개인정보·사용량.
+        static void DrawKeyAndUsage(Listing_Standard list, CompanionSettings s, LlmPreset preset)
+        {
+            CompanionMod.Section(list, "ModlangPersonalSecKey");
 
             // ---- 키 ----
             if (preset == null || preset.NeedsKey)
@@ -130,7 +187,7 @@ namespace ModlangCompanion
                 list.Label(preset.Privacy);
             }
 
-            prevColor = GUI.color;
+            var prevColor = GUI.color;
             GUI.color = new Color(1f, 0.6f, 0.6f);
             list.Label("ModlangKeyWarning".Translate());
             GUI.color = prevColor;
@@ -153,11 +210,6 @@ namespace ModlangCompanion
             if (observed > 0)
             {
                 list.Label("ModlangLlmObserved".Translate(observed));
-            }
-
-            if (list.ButtonText("ModlangPersonalMake".Translate()))
-            {
-                PersonalFlow.Start();
             }
         }
 

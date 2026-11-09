@@ -210,4 +210,19 @@
   <ModlangCompatFolderBusy>같은 이름의 다른 폴더(modLang_CompatPatches)가 있어 설치하지 않았습니다.</ModlangCompatFolderBusy>
   <ModlangCompatExperimental>CE 실험 패치 받기</ModlangCompatExperimental>
   <ModlangCompatExperimentalTip>Combat Extended 수치 맞춤 같은 실험 단계 호환 패치도 받습니다. 밸런스 판단이 들어가 틀릴 수 있어 기본은 꺼져 있습니다. 끄고 업데이트하면 설치된 실험 패치가 지워집니다.</ModlangCompatExperimentalTip>
+  <!-- 설정 창 탭·카드(T-087) -->
+  <ModlangTabMain>주요 기능</ModlangTabMain>
+  <ModlangTabPersonal>개인 번역</ModlangTabPersonal>
+  <ModlangTabSettings>설정·정보</ModlangTabSettings>
+  <ModlangCardCheckDesc>켜 둔 모드의 호환 문제와 빠진 번역을 점검합니다.</ModlangCardCheckDesc>
+  <ModlangCardPacksDesc>한국어 번역 팩을 설치하거나 최신으로 갱신합니다.</ModlangCardPacksDesc>
+  <ModlangCardSortDesc>불러오기 순서 제안을 적용하기 전에 미리 봅니다.</ModlangCardSortDesc>
+  <ModlangSecTools>도구</ModlangSecTools>
+  <ModlangStatusConsented>서버 {0} 사용 동의함</ModlangStatusConsented>
+  <ModlangStatusConsentOld>동의 내용이 바뀌어 다시 동의 필요</ModlangStatusConsentOld>
+  <ModlangStatusNoConsent>동의 전(서버에 보내지 않음)</ModlangStatusNoConsent>
+  <ModlangStatusPack>번역 팩 {0}</ModlangStatusPack>
+  <ModlangStatusCompat>호환 패치 {0}개</ModlangStatusCompat>
+  <ModlangPersonalSecConnection>제공자·모델</ModlangPersonalSecConnection>
+  <ModlangPersonalSecKey>키·한도·사용량</ModlangPersonalSecKey>
 </LanguageData>

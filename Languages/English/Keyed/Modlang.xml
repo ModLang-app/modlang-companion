@@ -210,4 +210,19 @@
   <ModlangCompatFolderBusy>Not installed: another folder named modLang_CompatPatches already exists.</ModlangCompatFolderBusy>
   <ModlangCompatExperimental>Get experimental CE patches</ModlangCompatExperimental>
   <ModlangCompatExperimentalTip>Also get experimental compatibility patches such as Combat Extended value alignment. They involve balance judgement and may be wrong, so this is off by default. Turning it off and updating removes installed experimental patches.</ModlangCompatExperimentalTip>
+  <!-- Settings window tabs and cards (T-087) -->
+  <ModlangTabMain>Main</ModlangTabMain>
+  <ModlangTabPersonal>Personal translation</ModlangTabPersonal>
+  <ModlangTabSettings>Settings &amp; info</ModlangTabSettings>
+  <ModlangCardCheckDesc>Check active mods for compatibility issues and missing translations.</ModlangCardCheckDesc>
+  <ModlangCardPacksDesc>Install the Korean translation pack or update it to the latest.</ModlangCardPacksDesc>
+  <ModlangCardSortDesc>Preview a suggested load order before applying it.</ModlangCardSortDesc>
+  <ModlangSecTools>Tools</ModlangSecTools>
+  <ModlangStatusConsented>Server {0} (consent given)</ModlangStatusConsented>
+  <ModlangStatusConsentOld>Consent text changed, please agree again</ModlangStatusConsentOld>
+  <ModlangStatusNoConsent>No consent yet (nothing is sent)</ModlangStatusNoConsent>
+  <ModlangStatusPack>Translation pack {0}</ModlangStatusPack>
+  <ModlangStatusCompat>Compat patches: {0}</ModlangStatusCompat>
+  <ModlangPersonalSecConnection>Provider &amp; model</ModlangPersonalSecConnection>
+  <ModlangPersonalSecKey>Key, limits &amp; usage</ModlangPersonalSecKey>
 </LanguageData>
