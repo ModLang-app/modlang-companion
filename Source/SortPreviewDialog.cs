@@ -116,7 +116,7 @@ namespace ModlangCompanion
             {
                 list.Add("");
                 list.Add("ModlangCycles".Translate() + " (" + result.cycles.Count + ")");
-                foreach (var id in result.cycles) list.Add("  " + id);
+                foreach (var cycle in result.cycles) list.Add("  " + string.Join(" → ", cycle));
             }
 
             return list;

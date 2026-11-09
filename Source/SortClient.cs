@@ -257,29 +257,4 @@ namespace ModlangCompanion
             return true;
         }
     }
-
-    /// /v1/sort 응답.
-    public class SortResult
-    {
-        public List<string> order = new List<string>();
-        public List<string> unknown = new List<string>();
-        public List<List<string>> incompatible = new List<List<string>>();
-        public Dictionary<string, List<string>> missingDeps = new Dictionary<string, List<string>>();
-        public List<string> cycles = new List<string>();
-        public List<string> unsupported = new List<string>();
-
-        public static SortResult Parse(string json)
-        {
-            var r = new SortResult();
-            if (string.IsNullOrEmpty(json)) return r;
-
-            r.order = MiniJson.ParseStringArray(json, "order");
-            r.unknown = MiniJson.ParseStringArray(json, "unknown");
-            r.incompatible = MiniJson.ParseNestedStringArray(json, "incompatible");
-            r.missingDeps = MiniJson.ParseStringListMap(json, "missing_deps");
-            r.cycles = MiniJson.ParseStringArray(json, "cycles");
-            r.unsupported = MiniJson.ParseStringArray(json, "unsupported");
-            return r;
-        }
-    }
 }
