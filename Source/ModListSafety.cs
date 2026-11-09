@@ -218,6 +218,9 @@ namespace ModlangCompanion
         {
             if (backup == null || backup.Count == 0) return false;
             if (!gameSaidReset && !pendingChange) return false;
+            // 표식만 있고(게임 초기화 경고 없음) 모드 관리 도구를 쓰는 중이면:
+            // 관리 도구가 자기 창에서 목록을 비우거나 불러오는 정상 변경이지 게임 초기화가 아니다.
+            if (!gameSaidReset && (ModManagers.Detect(backup) != null || ModManagers.Detect(current) != null)) return false;
 
             string self = OrderGuard.Norm(selfId);
             int backupExtra = 0;
@@ -237,6 +240,140 @@ namespace ModlangCompanion
                     if (!isOfficial(n)) return false; // 공식 외 모드가 남아 있으면 초기화된 목록이 아니다
                 }
             return true;
+        }
+    }
+
+    /// 순서 안내 한 건 — Id 모드를 After 바로 뒤로 옮긴다(After == null 이면 맨 위로).
+    public class OrderMove
+    {
+        public string Id;
+        public string After;
+    }
+
+    /// 인게임 모드 관리 도구 — 자기 창에서 활성 목록 사본을 들고 있다가 창을 닫을 때 ModsConfig 로 다시 쓴다.
+    /// (Mod Manager (Continued) 공개 소스: Page_BetterModConfig.PostClose → ModsConfig.Save,
+    ///  ModButtonManager.Notify_ModListChanged → ModsConfig.SetActiveToList)
+    public static class ModManagers
+    {
+        public static readonly string[] Known = { "mlie.modmanager", "fluffy.modmanager" };
+
+        /// ids 중 알려진 관리 도구 ID(정규화 형태)가 있으면 그 첫 번째, 없으면 null.
+        public static string Detect(IEnumerable<string> ids)
+        {
+            if (ids == null) return null;
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in ids) set.Add(OrderGuard.Norm(id));
+            foreach (var k in Known) if (set.Contains(k)) return k;
+            return null;
+        }
+
+        public static string Name(string pid)
+        {
+            string n = OrderGuard.Norm(pid);
+            if (n == "mlie.modmanager") return "Mod Manager (Continued)";
+            if (n == "fluffy.modmanager") return "Mod Manager";
+            return pid;
+        }
+
+        public static bool ShouldWriteList(IEnumerable<string> active) { return Detect(active) == null; }
+
+        /// 지금 순서에 차례로 적용하면 제안 순서(공통 모드 기준)가 되는 최소 이동 안내.
+        /// 두 목록에 다 있는 모드만 보고, 최장 증가 부분 수열 밖의 모드만 옮긴다.
+        public static List<OrderMove> Moves(IList<string> current, IList<string> proposed)
+        {
+            var moves = new List<OrderMove>();
+            if (current == null || proposed == null) return moves;
+
+            var currentSet = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in current) currentSet.Add(OrderGuard.Norm(id));
+
+            var P = new List<string>();
+            var seenP = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in proposed)
+            {
+                string n = OrderGuard.Norm(id);
+                if (n.Length == 0) continue;
+                if (!currentSet.Contains(n)) continue;
+                if (!seenP.Add(n)) continue;
+                P.Add(n);
+            }
+
+            var C = new List<string>();
+            var seenC = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in current)
+            {
+                string n = OrderGuard.Norm(id);
+                if (n.Length == 0) continue;
+                if (!seenC.Add(n)) continue;
+                if (!seenP.Contains(n)) continue;
+                C.Add(n);
+            }
+            if (P.Count == 0) return moves;
+
+            var posInP = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < P.Count; i++) posInP[P[i]] = i;
+            var seq = new int[C.Count];
+            for (int i = 0; i < C.Count; i++) seq[i] = posInP[C[i]];
+            var inLis = LongestIncreasing(seq);
+
+            var stable = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < C.Count; i++) if (inLis[i]) stable.Add(C[i]);
+
+            for (int i = 0; i < P.Count; i++)
+            {
+                if (stable.Contains(P[i])) continue;
+                moves.Add(new OrderMove { Id = P[i], After = i == 0 ? null : P[i - 1] });
+            }
+            return moves;
+        }
+
+        /// moves 를 차례로 적용한 새 목록(정규화 형태). After 를 못 찾으면 맨 위로.
+        public static List<string> ApplyMoves(IList<string> list, IList<OrderMove> moves)
+        {
+            var result = new List<string>();
+            if (list != null) foreach (var id in list) result.Add(OrderGuard.Norm(id));
+            if (moves == null) return result;
+            foreach (var m in moves)
+            {
+                if (m == null) continue;
+                string id = OrderGuard.Norm(m.Id);
+                if (id.Length == 0) continue;
+                int idx = result.IndexOf(id);
+                if (idx >= 0) result.RemoveAt(idx);
+                int insertAt = 0;
+                if (m.After != null)
+                {
+                    int ai = result.IndexOf(OrderGuard.Norm(m.After));
+                    if (ai >= 0) insertAt = ai + 1;
+                }
+                result.Insert(insertAt, id);
+            }
+            return result;
+        }
+
+        /// O(n log n) 최장 증가 부분 수열 — seq 의 각 원소가 LIS 에 속하는지 표시해 돌려준다.
+        static bool[] LongestIncreasing(int[] seq)
+        {
+            int n = seq.Length;
+            var inLis = new bool[n];
+            if (n == 0) return inLis;
+            var prev = new int[n];
+            for (int i = 0; i < n; i++) prev[i] = -1;
+            var tails = new List<int>();
+            for (int i = 0; i < n; i++)
+            {
+                int lo = 0, hi = tails.Count;
+                while (lo < hi)
+                {
+                    int mid = (lo + hi) / 2;
+                    if (seq[tails[mid]] < seq[i]) lo = mid + 1; else hi = mid;
+                }
+                if (lo > 0) prev[i] = tails[lo - 1];
+                if (lo == tails.Count) tails.Add(i); else tails[lo] = i;
+            }
+            int k = tails[tails.Count - 1];
+            while (k >= 0) { inLis[k] = true; k = prev[k]; }
+            return inLis;
         }
     }
 }

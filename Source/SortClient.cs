@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RimWorld;
+using UnityEngine;
 using UnityEngine.Networking;
 using Verse;
 
@@ -139,6 +140,46 @@ namespace ModlangCompanion
                 NameOf(v.Later), NameOf(v.Earlier), v.DeclaredBy, v.Kind);
         }
 
+        /// 모드 관리 도구가 켜져 있을 때: 옮길 모드를 「X 를 Y 바로 뒤로」 줄로 보여 주고, 전체 순서를 클립보드로 복사할 수 있게 한다.
+        static void ShowManagerInstructions(string manager, List<OrderMove> moves, List<string> order)
+        {
+            string name = ModManagers.Name(manager);
+            var sb = new System.Text.StringBuilder();
+            if (moves.Count == 0)
+            {
+                sb.Append(Str.T("ModlangManagerSortSame",
+                    "지금 순서가 이미 제안 순서와 같습니다. 바꿀 것이 없습니다.",
+                    "Your current order already matches the suggested order. Nothing to change."));
+            }
+            else
+            {
+                sb.Append(Str.T("ModlangManagerSortHead",
+                    "{0} 이(가) 켜져 있어 modLang Companion 은 모드 목록을 직접 바꾸지 않습니다. {0} 의 모드 화면에서 아래 {1}개 모드를 옮긴 뒤 게임을 다시 시작하세요.",
+                    "{0} is active, so modLang Companion does not change your mod list itself. In {0}'s mod screen, move the {1} mod(s) below, then restart the game.",
+                    name, moves.Count));
+                sb.Append("\n");
+                int shown = 0;
+                foreach (var m in moves)
+                {
+                    if (shown++ >= 30) { sb.Append("\n…"); break; }
+                    sb.Append("\n- ");
+                    sb.Append(m.After == null
+                        ? Str.T("ModlangManagerMoveTop", "{0} → 맨 위로", "{0} → to the top", NameOf(m.Id))
+                        : Str.T("ModlangManagerMoveAfter", "{0} → {1} 바로 뒤로", "{0} → right after {1}", NameOf(m.Id), NameOf(m.After)));
+                }
+            }
+            string orderText = string.Join("\n", order.ToArray());
+            Find.WindowStack.Add(new Dialog_MessageBox(sb.ToString(),
+                Str.T("ModlangManagerCopyOrder", "전체 순서 복사", "Copy full order"),
+                delegate
+                {
+                    GUIUtility.systemCopyBuffer = orderText;
+                    Messages.Message(Str.T("ModlangManagerCopied", "제안 순서를 클립보드에 복사했습니다.", "Copied the suggested order to the clipboard."),
+                        MessageTypeDefOf.NeutralEvent, false);
+                },
+                Str.T("ModlangClose", "닫기", "Close"), null));
+        }
+
         /// 제안 순서를 적용한다. 선언 규칙을 새로 깨면 거부하고 false. interactive=false 면 창을 띄우지 않는다(자가 시험).
         public static bool Apply(SortResult result, bool interactive = true)
         {
@@ -170,6 +211,16 @@ namespace ModlangCompanion
                     }
                     Find.WindowStack.Add(new Dialog_MessageBox(lines.ToString()));
                 }
+                return false;
+            }
+
+            // 모드 관리 도구가 켜져 있으면 목록을 쓰지 않고 옮길 순서만 안내한다(T-096).
+            string manager = ModManagers.Detect(current);
+            if (manager != null)
+            {
+                var moves = ModManagers.Moves(current, list);
+                Log.Message("[modLang] " + ModManagers.Name(manager) + " is active; sort shown as " + moves.Count + " move instruction(s), list not changed");
+                if (interactive) ShowManagerInstructions(manager, moves, list);
                 return false;
             }
 

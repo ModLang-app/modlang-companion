@@ -152,6 +152,10 @@ namespace ModlangCompanion
                 if (rep.Installed.Count > 0)
                 {
                     ModLister.RebuildModList();
+                    if (!ModsConfig.IsActive(CompatPatchLogic.PackageId) && ModListBackups.ManagerBlocks(CompatPatchLogic.PackageId, "modLang Compat Patches"))
+                    {
+                        return; // 모드 관리 도구가 목록을 맡는다 — 안내만(T-096)
+                    }
                     if (!ModsConfig.IsActive(CompatPatchLogic.PackageId))
                     {
                         // 목록을 바꾸기 전에 백업 — 못 쓰면 켜지 않는다(파일은 남는다).

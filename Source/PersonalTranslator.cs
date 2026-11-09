@@ -672,6 +672,9 @@ namespace ModlangCompanion
             {
                 ModLister.RebuildModList();
 
+                // 모드 관리 도구가 켜져 있으면 목록을 쓰지 않고 안내만(T-096).
+                if (ModListBackups.ManagerBlocks(personalId, personalId)) return;
+
                 // 목록을 바꾸기 전에 백업 — 못 쓰면 켜지 않는다(파일은 남는다).
                 if (!ModListBackups.BeforeChange("personal"))
                 {

@@ -133,6 +133,10 @@ namespace ModlangCompanion
             try
             {
                 ModLister.RebuildModList();
+                if (!ModsConfig.IsActive(PackPackageId) && ModListBackups.ManagerBlocks(PackPackageId, "modLang Korean Pack"))
+                {
+                    return; // 모드 관리 도구가 목록을 맡는다 — 안내만(T-096)
+                }
                 if (!ModsConfig.IsActive(PackPackageId))
                 {
                     // 목록을 바꾸기 전에 백업 — 못 쓰면 켜지 않는다(파일은 남는다).

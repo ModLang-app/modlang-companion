@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Mod manager coexistence (T-096) -->
+  <ModlangManagerEnable>{0} is active, so modLang Companion did not change your mod list itself. The files are installed.\n\nEnable "{1}" in {0}'s mod screen, then restart the game.</ModlangManagerEnable>
+  <ModlangManagerSortSame>Your current order already matches the suggested order. Nothing to change.</ModlangManagerSortSame>
+  <ModlangManagerSortHead>{0} is active, so modLang Companion does not change your mod list itself. In {0}'s mod screen, move the {1} mod(s) below, then restart the game.</ModlangManagerSortHead>
+  <ModlangManagerMoveTop>{0} → to the top</ModlangManagerMoveTop>
+  <ModlangManagerMoveAfter>{0} → right after {1}</ModlangManagerMoveAfter>
+  <ModlangManagerCopyOrder>Copy full order</ModlangManagerCopyOrder>
+  <ModlangManagerCopied>Copied the suggested order to the clipboard.</ModlangManagerCopied>
+  <ModlangManagerShowMoves>Show moves</ModlangManagerShowMoves>
+</LanguageData>

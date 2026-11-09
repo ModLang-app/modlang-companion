@@ -184,6 +184,37 @@ namespace ModlangCompanion
             catch (Exception e) { Log.Warning("[modLang] could not clear the pending-change marker: " + e.Message); }
         }
 
+        // ---- 모드 관리 도구 공존(T-096) ----
+
+        /// 지금 켜진 인게임 모드 관리 도구(Mod Manager (Continued) 등)의 ID — 없으면 null.
+        public static string ActiveManager()
+        {
+            try { return ModManagers.Detect(CurrentActive()); }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not check for a mod manager: " + e.Message);
+                return null;
+            }
+        }
+
+        /// 모드 관리 도구가 켜져 있으면 목록을 쓰지 않고 「그 도구에서 켜 주세요」 안내만 띄운다. 막았으면 true.
+        /// 관리 도구는 자기 창에서 목록 사본을 들고 있다가 다시 쓰므로(공개 소스 Page_BetterModConfig.PostClose·
+        /// ModButtonManager.Notify_ModListChanged), 동반 모드가 따로 쓰면 서로 덮어쓸 수 있다.
+        public static bool ManagerBlocks(string enableId, string enableName, bool interactive = true)
+        {
+            string mgr = ActiveManager();
+            if (mgr == null) return false;
+            string name = ModManagers.Name(mgr);
+            Log.Message("[modLang] " + name + " is active; not changing the mod list (" + (enableId ?? "") + ")");
+            if (!interactive) return true;
+            string body = Str.T("ModlangManagerEnable",
+                "{0} 이(가) 켜져 있어 modLang Companion 은 모드 목록을 직접 바꾸지 않았습니다. 파일은 설치했습니다.\n\n{0} 의 모드 화면에서 「{1}」을(를) 켠 뒤 게임을 다시 시작하세요.",
+                "{0} is active, so modLang Companion did not change your mod list itself. The files are installed.\n\nEnable \"{1}\" in {0}'s mod screen, then restart the game.",
+                name, string.IsNullOrEmpty(enableName) ? enableId : enableName);
+            LongEventHandler.ExecuteWhenFinished(delegate { Find.WindowStack.Add(new Dialog_MessageBox(body)); });
+            return true;
+        }
+
         // ---- 안전한 변경 ----
 
         /// 백업 → 표식 → 목록 교체 → 저장. 백업을 못 쓰면 바꾸지 않고 false.

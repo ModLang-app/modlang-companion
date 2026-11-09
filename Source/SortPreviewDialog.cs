@@ -49,7 +49,11 @@ namespace ModlangCompanion
             var applyRect = new Rect(inRect.width / 2f - btnW - 10f, baseY, btnW, btnH);
             var closeRect = new Rect(inRect.width / 2f + 10f, baseY, btnW, btnH);
 
-            if (Widgets.ButtonText(applyRect, "ModlangApply".Translate()))
+            // 모드 관리 도구가 켜져 있으면 적용 대신 옮길 순서 안내(T-096)
+            string applyLabel = ModListBackups.ActiveManager() != null
+                ? Str.T("ModlangManagerShowMoves", "옮길 순서 보기", "Show moves")
+                : (string)"ModlangApply".Translate();
+            if (Widgets.ButtonText(applyRect, applyLabel))
             {
                 Close();
                 SortClient.Apply(result);
