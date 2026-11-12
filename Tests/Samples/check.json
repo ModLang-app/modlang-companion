@@ -34,7 +34,7 @@
    "name": "Fixture NoDerivs",
    "korean": "forbidden",
    "permission": "unknown",
-   "withheld_reason": "원작 라이선스(CC BY-NC-ND 4.0)가 변경·재배포를 허용하지 않아 번역 팩을 배포하지 않습니다. modLang 동반 모드의 개인 번역으로 내 PC에서만 쓸 수 있습니다.",
+   "withheld_reason": "원작 라이선스(CC BY-NC-ND 4.0)가 변경·재배포를 허용하지 않아 번역팩을 배포하지 않습니다. modLang 동반 모드의 개인 번역으로 내 PC에서만 쓸 수 있습니다.",
    "withheld_license": "CC BY-NC-ND 4.0",
    "withheld_source_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1003",
    "withheld_evidence": "CC BY-NC-ND 4.0"
@@ -132,6 +132,12 @@
   "fatal": 2,
   "check": 3,
   "note": 2
+ },
+ "recognition": {
+  "status": "ok",
+  "total": 13,
+  "known": 9,
+  "pid_like": 13
  },
  "findings": [
   {

@@ -1,4 +1,5 @@
 {
+ "input": "log",
  "load_complete": false,
  "load_seconds": null,
  "verdict": "warn",
