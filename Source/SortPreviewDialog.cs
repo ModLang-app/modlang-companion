@@ -109,8 +109,18 @@ namespace ModlangCompanion
             foreach (var id in result.unsupported) list.Add("  " + id);
             list.Add("");
 
-            list.Add("ModlangUnknown".Translate() + " (" + result.unknown.Count + ")");
-            foreach (var id in result.unknown) list.Add("  " + id);
+            // modLang 자체 모드는 「등록 안 된 모드」가 아니다(T-123) — 옛 서버 응답에 섞여 와도 뺀다.
+            var unknown = OwnMods.External(result.unknown);
+            list.Add("ModlangUnknown".Translate() + " (" + unknown.Count + ")");
+            foreach (var id in unknown) list.Add("  " + id);
+
+            int own = 0;
+            foreach (var id in ModlangRequests.ActivePackageIds()) if (OwnMods.IsOwn(id)) own++;
+            if (own > 0)
+            {
+                list.Add("");
+                list.Add("ModlangSortOwnLine".Translate(own));
+            }
 
             if (result.cycles.Count > 0)
             {

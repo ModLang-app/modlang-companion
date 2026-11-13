@@ -24,7 +24,7 @@ namespace ModlangCompanion
             sorting = true;
             try
             {
-                ModlangRequests.Post("/v1/sort", ModlangRequests.PackageIdsJson(), OnResponse);
+                ModlangRequests.Post("/v1/sort", ModlangRequests.ExternalPackageIdsJson(), OnResponse);
             }
             catch (Exception e)
             {
@@ -59,32 +59,20 @@ namespace ModlangCompanion
         }
 
         /// 제안 순서 중 지금 활성인 것만 남기고, 빠진 활성 모드는 뒤에 붙인 최종 목록.
+        /// modLang 자체 모드(서버에 보내지 않음)는 About.xml 이 선언한 대상 뒤에, 동반 모드는 맨 끝에 둔다(T-123, OwnMods.PlaceOwn).
         public static List<string> PredictOrder(SortResult result)
         {
             var active = ModlangRequests.ActivePackageIds();
-            var added = new HashSet<string>();
-            var final = new List<string>();
+            return OwnMods.PlaceOwn(result != null ? result.order : null, active, OwnAfter());
+        }
 
-            if (result != null)
-            {
-                foreach (var raw in result.order)
-                {
-                    if (string.IsNullOrEmpty(raw)) continue;
-                    string id = raw.Trim().ToLowerInvariant();
-                    if (added.Contains(id)) continue;
-                    if (!ModsConfig.IsActive(id)) continue;
-                    added.Add(id);
-                    final.Add(id);
-                }
-            }
-
-            foreach (var id in active)
-            {
-                if (added.Contains(id)) continue;
-                added.Add(id);
-                final.Add(id);
-            }
-            return final;
+        /// 켜진 modLang 모드가 About.xml 에 선언한 「이 모드 뒤에」 대상(loadAfter·forceLoadAfter·modDependencies).
+        static Dictionary<string, List<string>> OwnAfter()
+        {
+            var map = new Dictionary<string, List<string>>();
+            foreach (var r in RulesForActive())
+                if (OwnMods.IsOwn(r.Id)) map[OwnMods.Norm(r.Id)] = r.After;
+            return map;
         }
 
         /// 활성 모드들이 About.xml 에 선언한 순서 규칙(loadAfter·forceLoadAfter·modDependencies → 먼저, loadBefore·forceLoadBefore → 나중).

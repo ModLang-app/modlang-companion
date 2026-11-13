@@ -26,6 +26,7 @@
     <Compile Include="../Source/Compat17Logic.cs" />
     <Compile Include="../Source/PackLogic.cs" />
     <Compile Include="../Source/SortLogic.cs" />
+    <Compile Include="../Source/CheckView.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />

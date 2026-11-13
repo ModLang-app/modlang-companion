@@ -244,4 +244,35 @@
   <ModlangPackWithdrawnInCheck>{0} mods in your installed translation pack are no longer distributed — hover a line to see why. They will drop out of the pack the next time you get translations.</ModlangPackWithdrawnInCheck>
   <ModlangKorean_forbidden>Not distributed (personal translation only)</ModlangKorean_forbidden>
   <ModlangKorean_external>Translation mod available</ModlangKorean_external>
+  <!-- T-123 점검 창 묶음·정렬 우리 모드 -->
+  <ModlangCheckPackInfo>{0} mods · installed {1}</ModlangCheckPackInfo>
+  <ModlangCheckTabTodo>To check ({0})</ModlangCheckTabTodo>
+  <ModlangCheckTabTranslated>Translated ({0})</ModlangCheckTabTranslated>
+  <ModlangCheckTabOther>Game and modLang ({0})</ModlangCheckTabOther>
+  <ModlangCheckSumTodo>To check</ModlangCheckSumTodo>
+  <ModlangCheckSumTranslated>Translated</ModlangCheckSumTranslated>
+  <ModlangCheckSumOfficial>Core and DLC (official)</ModlangCheckSumOfficial>
+  <ModlangCheckSumModlang>modLang mods</ModlangCheckSumModlang>
+  <ModlangCheckHeadOfficial>Core game and DLC — official Korean ({0})</ModlangCheckHeadOfficial>
+  <ModlangCheckHeadModlang>modLang mods ({0})</ModlangCheckHeadModlang>
+  <ModlangCheckTodoEmpty>Nothing to check. Every active mod has a translation or no text to translate.</ModlangCheckTodoEmpty>
+  <ModlangCheckTodoHint>Items you can act on come first. Hover a line for its packageId and reason.</ModlangCheckTodoHint>
+  <ModlangCheckGetButton>Get translations ({0})</ModlangCheckGetButton>
+  <ModlangCheckKind_get>Pack available — not installed</ModlangCheckKind_get>
+  <ModlangCheckKind_personal_only>Not distributed — personal translation</ModlangCheckKind_personal_only>
+  <ModlangCheckKind_notice>Waiting after notifying the author</ModlangCheckKind_notice>
+  <ModlangCheckKind_pending>Not translated yet</ModlangCheckKind_pending>
+  <ModlangCheckKind_unchecked>Not checked yet</ModlangCheckKind_unchecked>
+  <ModlangCheckKind_unknown>Not in the dictionary</ModlangCheckKind_unknown>
+  <ModlangCheckKind_pack>In your installed pack</ModlangCheckKind_pack>
+  <ModlangCheckKind_personal_on>Personal translation on</ModlangCheckKind_personal_on>
+  <ModlangCheckKind_builtin>Korean included in the mod</ModlangCheckKind_builtin>
+  <ModlangCheckKind_external>Separate translation mod</ModlangCheckKind_external>
+  <ModlangCheckKind_notext>No text to translate</ModlangCheckKind_notext>
+  <ModlangCheckKind_official>Official Korean</ModlangCheckKind_official>
+  <ModlangCheckKind_self>Companion</ModlangCheckKind_self>
+  <ModlangCheckKind_koreanpack>Korean translation pack</ModlangCheckKind_koreanpack>
+  <ModlangCheckKind_personal>Personal translation</ModlangCheckKind_personal>
+  <ModlangCheckKind_other>Compatibility patches</ModlangCheckKind_other>
+  <ModlangSortOwnLine>{0} modLang mod(s) are not sent; they are placed on this PC — translation packs after their target mods, the companion where it is now.</ModlangSortOwnLine>
 </LanguageData>

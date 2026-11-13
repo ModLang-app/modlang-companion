@@ -244,4 +244,35 @@
   <ModlangPackWithdrawnInCheck>설치된 번역팩에 든 {0}개 모드는 배포를 멈췄습니다 — 이유는 각 줄에 마우스를 올리면 보입니다. 다음 [번역 받기] 때 팩에서 빠집니다.</ModlangPackWithdrawnInCheck>
   <ModlangKorean_forbidden>배포 안 함(개인 번역만)</ModlangKorean_forbidden>
   <ModlangKorean_external>번역 모드 있음</ModlangKorean_external>
+  <!-- T-123 점검 창 묶음·정렬 우리 모드 -->
+  <ModlangCheckPackInfo>모드 {0}개 · {1} 설치</ModlangCheckPackInfo>
+  <ModlangCheckTabTodo>확인할 것 ({0})</ModlangCheckTabTodo>
+  <ModlangCheckTabTranslated>번역 있음 ({0})</ModlangCheckTabTranslated>
+  <ModlangCheckTabOther>본편·modLang ({0})</ModlangCheckTabOther>
+  <ModlangCheckSumTodo>확인할 것</ModlangCheckSumTodo>
+  <ModlangCheckSumTranslated>번역 있음</ModlangCheckSumTranslated>
+  <ModlangCheckSumOfficial>본편·DLC(공식 한국어)</ModlangCheckSumOfficial>
+  <ModlangCheckSumModlang>modLang 모드</ModlangCheckSumModlang>
+  <ModlangCheckHeadOfficial>본편·DLC — 공식 한국어 ({0})</ModlangCheckHeadOfficial>
+  <ModlangCheckHeadModlang>modLang 모드 ({0})</ModlangCheckHeadModlang>
+  <ModlangCheckTodoEmpty>확인할 것이 없습니다. 켜 둔 모드는 모두 번역이 있거나 번역할 글이 없습니다.</ModlangCheckTodoEmpty>
+  <ModlangCheckTodoHint>할 수 있는 일이 있는 것부터 보입니다. 줄에 마우스를 올리면 packageId·이유가 보입니다.</ModlangCheckTodoHint>
+  <ModlangCheckGetButton>번역 받기 ({0}개)</ModlangCheckGetButton>
+  <ModlangCheckKind_get>번역팩 있음 — 아직 안 받음</ModlangCheckKind_get>
+  <ModlangCheckKind_personal_only>배포 안 함 — 개인 번역 가능</ModlangCheckKind_personal_only>
+  <ModlangCheckKind_notice>원작자 알림 후 대기</ModlangCheckKind_notice>
+  <ModlangCheckKind_pending>아직 번역 전</ModlangCheckKind_pending>
+  <ModlangCheckKind_unchecked>아직 확인 전</ModlangCheckKind_unchecked>
+  <ModlangCheckKind_unknown>사전에 없음</ModlangCheckKind_unknown>
+  <ModlangCheckKind_pack>번역팩 설치됨</ModlangCheckKind_pack>
+  <ModlangCheckKind_personal_on>개인 번역 켜짐</ModlangCheckKind_personal_on>
+  <ModlangCheckKind_builtin>모드에 한국어 포함</ModlangCheckKind_builtin>
+  <ModlangCheckKind_external>번역 모드 있음</ModlangCheckKind_external>
+  <ModlangCheckKind_notext>번역할 글 없음</ModlangCheckKind_notext>
+  <ModlangCheckKind_official>공식 한국어</ModlangCheckKind_official>
+  <ModlangCheckKind_self>동반 모드</ModlangCheckKind_self>
+  <ModlangCheckKind_koreanpack>한국어 번역팩</ModlangCheckKind_koreanpack>
+  <ModlangCheckKind_personal>개인 번역</ModlangCheckKind_personal>
+  <ModlangCheckKind_other>호환 패치</ModlangCheckKind_other>
+  <ModlangSortOwnLine>modLang 모드 {0}개는 서버에 보내지 않고 이 PC 에서 자리를 정합니다 — 번역팩은 대상 모드 뒤에 두고, 동반 모드는 지금 자리 그대로.</ModlangSortOwnLine>
 </LanguageData>

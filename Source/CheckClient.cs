@@ -10,7 +10,7 @@ namespace ModlangCompanion
         public static void Start()
         {
             if (!ModlangConsent.Ensure()) return;
-            ModlangRequests.Post("/v1/check" + Str.LangQuery(), ModlangRequests.PackageIdsJson(), OnResponse);
+            ModlangRequests.Post("/v1/check" + Str.LangQuery(), ModlangRequests.ExternalPackageIdsJson(), OnResponse);
         }
 
         static void OnResponse(UnityWebRequest req)

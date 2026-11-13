@@ -27,7 +27,7 @@ namespace ModlangCompanion
             busy = true;
             try
             {
-                ModlangRequests.Post("/v1/check" + Str.LangQuery(), ModlangRequests.PackageIdsJson(), OnCheckResponse);
+                ModlangRequests.Post("/v1/check" + Str.LangQuery(), ModlangRequests.ExternalPackageIdsJson(), OnCheckResponse);
             }
             catch (Exception e)
             {
@@ -130,6 +130,13 @@ namespace ModlangCompanion
             string about = InstalledAboutXml(GenFilePaths.ModsFolderPath);
             if (about == null) return new List<WithdrawnPack>();
             return PackLogic.Withdrawn(PackLogic.InstalledPackageIds(about), items);
+        }
+
+        /// 점검 창용(T-123): 설치된 우리 팩에 든 모드 packageId(About.xml loadAfter). 팩이 없으면 null.
+        public static List<string> InstalledIncluded()
+        {
+            string about = InstalledAboutXml(GenFilePaths.ModsFolderPath);
+            return about == null ? null : PackLogic.InstalledPackageIds(about);
         }
 
         static string InstalledAboutXml(string modsFolder)

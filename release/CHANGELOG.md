@@ -1,5 +1,9 @@
 # 변경 이력 / Changelog
 
+## 2026-11-14 점검·정렬 창 정리 / Cleaner check and sort windows
+- 번역 상태 확인 창: 위에 요약 카드 4장(확인할 것·번역 있음·본편·DLC·modLang 모드, 누르면 그 탭), 탭 3개(확인할 것 — 기본·번역 있음·본편·modLang). 할 수 있는 일이 먼저 오게 정렬(받지 않은 번역팩 → 개인 번역 가능 → 원작자 대기 → 번역 전 → 확인 전 → 사전에 없음), 받을 번역이 있으면 [번역 받기] 버튼. 본편·DLC 는 「사전에 없음」 대신 「공식 한국어」, 동반 모드·번역팩·개인 번역·호환 패치는 목록에서 빼 따로(버전·팩 크기), 켜 둔 개인 번역은 「개인 번역 켜짐」, Harmony 는 「번역할 글 없음」. / Check window: four summary cards (to check, translated, core and DLC, modLang mods; click to open that tab) and three tabs (to check — default, translated, game and modLang), sorted so items you can act on come first, with a Get translations button when a pack is available. Core and DLC show "Official Korean" instead of "Not in the dictionary"; the companion, translation packs, personal translations and compat patches are listed separately with version and pack size; active personal translations show as "Personal translation on"; Harmony shows "No text to translate".
+- 점검·번역 받기·정렬 제안은 modLang 자체 모드(modlang.*)를 서버에 보내지 않음. 정렬 제안의 「등록 안 된 모드」에서 빠지고, 번역팩·개인 번역·호환 패치는 About.xml 이 선언한 대상 모드 뒤에 놓고 동반 모드는 지금 자리 그대로 두며 번역팩끼리의 지금 앞뒤는 지킴. / Check, Get translations and Suggest load order no longer send modLang's own mods (modlang.*). They no longer appear as "Not registered"; translation packs, personal translations and compat patches are placed after the mods their About.xml names, the companion where it is now, keeping the current relative order of the packs.
+
 ## 2026-11-10 림월드 1.7 지원 표시 / RimWorld 1.7 listed as supported
 - About.xml 지원 버전에 1.7 추가. 1.7(unstable 1.7.4998) 시험 서버에서 Harmony 와 함께 그래픽 없이 로딩해 동반 모드 오류 0건 확인(로딩까지만 — 게임 안 화면·네트워크 기능은 1.7 정식 출시 뒤 다시 확인). 1.7 전용 폴더 없이 같은 DLL 을 씀. / Added 1.7 to supported versions. Loaded headless with Harmony on the 1.7 test server (unstable 1.7.4998) with zero companion errors (load only — in-game UI and network features will be rechecked after the official 1.7 release). Uses the same DLL; no 1.7-specific folder.
 

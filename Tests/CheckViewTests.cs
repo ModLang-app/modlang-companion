@@ -30,7 +30,11 @@ namespace ModlangCompanion.Tests
             Program.True("own.compat", OwnMods.IsOwn("modlang.compatpatches"));
             Program.True("own.case", OwnMods.IsOwn("ModLang.KoreanPack"));
             Program.True("own.steam", OwnMods.IsOwn("modlang.companion_steam"));
+            Program.True("own.compat17", OwnMods.IsOwn("modlang.compat17"));
             Program.True("own.not.other", !OwnMods.IsOwn("modlangx.thing"));
+            Program.True("own.not.synth", !OwnMods.IsOwn("modlang.synthbase"));   // 자가 시험 합성 모드는 보통 모드(정렬 안전장치 시험)
+            Program.True("own.not.probe", !OwnMods.IsOwn("modlang.loadprobe"));
+            Program.True("own.not.personal.empty", !OwnMods.IsOwn("modlang.personal."));
             Program.True("own.not.null", !OwnMods.IsOwn(null));
             Program.True("own.not.ludeon", !OwnMods.IsOwn("ludeon.rimworld"));
 
@@ -70,7 +74,7 @@ namespace ModlangCompanion.Tests
                 It("x.unknown", "unknown"),
                 It("Z.Packed", "published", "dup"),                 // 대소문자만 다른 중복은 한 번만
             };
-            items[13]["withheld_reason"] = "license";
+            items[11]["withheld_reason"] = "license"; // f.forbidden
             var pack = new List<string> { "Z.Packed", "gone.mod" };
             var personal = new List<string> { "p.personalon" };
             var own = new List<KeyValuePair<string, string>>
@@ -145,22 +149,22 @@ namespace ModlangCompanion.Tests
                 { "modlang.compatpatches", new List<string> { "not.active" } },
             };
 
-            // 서버는 우리 모드를 모른다(보내지 않음). 팩은 대상 뒤에, 동반 모드는 맨 끝.
+            // 서버는 우리 모드를 모른다(보내지 않음). 팩은 대상 뒤에, 동반 모드는 지금 바로 앞 모드(본편) 뒤에 그대로.
             var current = new List<string> { "brrainz.harmony", "ludeon.rimworld", "modlang.companion", "c", "a", "modlang.personal.a", "b", "modlang.koreanpack" };
             var order = new List<string> { "brrainz.harmony", "ludeon.rimworld", "a", "b", "c" };
             var r = OwnMods.PlaceOwn(order, current, after);
-            Program.Eq("place.basic", "brrainz.harmony,ludeon.rimworld,a,modlang.personal.a,b,c,modlang.koreanpack,modlang.companion", string.Join(",", r));
+            Program.Eq("place.basic", "brrainz.harmony,ludeon.rimworld,modlang.companion,a,modlang.personal.a,b,c,modlang.koreanpack", string.Join(",", r));
 
             // 지금 순서에서 번역팩끼리의 앞뒤(어느 번역이 이기는지)는 지킨다 — 번역팩이 개인 번역보다 앞이면 그대로.
             var cur2 = new List<string> { "a", "b", "modlang.koreanpack", "modlang.personal.a" };
             var r2 = OwnMods.PlaceOwn(new List<string> { "b", "a" }, cur2, after);
             Program.Eq("place.keep.relative", "b,a,modlang.koreanpack,modlang.personal.a", string.Join(",", r2));
 
-            // 대상이 목록에 없는 우리 모드는 끝(동반 모드 앞), 서버 순서에 우리 모드가 섞여 와도 다시 놓는다,
+            // 대상이 목록에 없는 우리 모드는 끝, 서버 순서에 우리 모드가 섞여 와도 다시 놓는다(동반 모드는 지금 앞 모드 a 뒤),
             // 서버 순서에 빠진 활성 모드는 뒤에, 비활성 모드는 버린다.
             var cur3 = new List<string> { "modlang.compatpatches", "x", "a", "modlang.companion", "y" };
             var r3 = OwnMods.PlaceOwn(new List<string> { "modlang.companion", "a", "x", "gone" }, cur3, after);
-            Program.Eq("place.no.target", "a,x,y,modlang.compatpatches,modlang.companion", string.Join(",", r3));
+            Program.Eq("place.no.target", "a,modlang.companion,x,y,modlang.compatpatches", string.Join(",", r3));
 
             // 규칙 사전에 없는 우리 모드(대상 모름)도 끝, 대소문자·_steam 은 같게 본다
             var cur4 = new List<string> { "modlang.personal.q", "q.mod", "z" };
@@ -173,6 +177,12 @@ namespace ModlangCompanion.Tests
             foreach (var kv in after) { var mr = new ModOrderRule { Id = kv.Key }; mr.After.AddRange(kv.Value); rules.Add(mr); }
             Program.EqI("place.guard.clean", 0, OrderGuard.Find(r, rules).Count);
             Program.EqI("place.null", 0, OwnMods.PlaceOwn(null, null, null).Count);
+
+            // 동반 모드가 맨 앞이면 맨 앞 그대로, 지금 순서 그대로인 제안은 아무것도 옮기지 않는다(자가 시험 sort_apply_ok 와 같은 경우)
+            var cur5 = new List<string> { "modlang.companion", "ludeon.rimworld", "a" };
+            Program.Eq("place.self.first", "modlang.companion,ludeon.rimworld,a", string.Join(",", OwnMods.PlaceOwn(new List<string> { "ludeon.rimworld", "a" }, cur5, after)));
+            var cur6 = new List<string> { "ludeon.rimworld", "modlang.companion", "modlang.synthbase", "modlang.synthaddon" };
+            Program.Eq("place.identity", string.Join(",", cur6), string.Join(",", OwnMods.PlaceOwn(cur6, cur6, after)));
         }
 
         static string Pids(List<CheckRow> rows)

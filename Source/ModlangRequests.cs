@@ -44,6 +44,12 @@ namespace ModlangCompanion
             return Json("package_ids", ActivePackageIds());
         }
 
+        /// 점검·정렬용(T-123): modLang 자체 모드(modlang.*)를 뺀 목록 — 서버 사전에 없는 우리 모드는 보내지 않는다.
+        public static string ExternalPackageIdsJson()
+        {
+            return Json("package_ids", OwnMods.External(ActivePackageIds()));
+        }
+
         /// {"key":["a","b"]} 형태의 최소 본문.
         public static string Json(string key, List<string> values)
         {
