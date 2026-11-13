@@ -36,6 +36,7 @@
     <Compile Include="Compat17Tests.cs" />
     <Compile Include="PackLogicTests.cs" />
     <Compile Include="ContractSampleTests.cs" />
+    <Compile Include="CheckViewTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 
