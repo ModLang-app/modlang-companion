@@ -55,7 +55,7 @@ git status --short
 - 한국어: 오너 보고·문서·주석·커밋 메시지. 화면 문구는 `Languages/*/Keyed` 에 한/영 둘 다.
 - 커밋 `type(범위): 한국어 요약`, 한 커밋 = 한 작업, 본문 끝 `Task: T-NNN` + 작성자 trailer(Claude: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` + `Claude-Session:` / DeepSeek: `Co-Authored-By: DeepSeek-V4.1-Flash-B300 <noreply@modlang.invalid>` + `Agent-Run: <id>`(+ 검토 시 `Reviewed-By:`)).
 - 동시 작업: `../pipeline/TASKS.md` 에 잠글 파일을 적고 시작. `git add <경로들>` 만(`-A`·`.`·`-a`·`-p` 금지). DLL 은 한 번에 한 작업만 빌드·커밋.
-- `git push` 는 오너 허락 시에만(`0029`).
+- `git push` 는 끝 커밋이 「검사」 전부 rc=0 이고 `git log origin/main..HEAD` 에 남의 RED 커밋이 없을 때만(`0029` 2026-11-14 개정). force push 금지.
 - 완료 정의: 3절 rc=0(단위 시험·verify·관련 시 selftest), 소스·DLL 같은 커밋, CHANGELOG, TASKS·`../pipeline/docs/worklog/` 기록, 미커밋 0.
 
 ## 7. 하지 말 것
@@ -64,7 +64,7 @@ git status --short
 - 디컴파일한 남의 코드 사용(`../recovered-private`, `0030`), 게임·Unity·Harmony DLL 커밋.
 - 백업 없이 사용자 모드 목록 바꾸기, About.xml 순서 규칙을 새로 깨는 정렬 적용.
 - 개인 번역을 우리 서버 경유로 바꾸기, 사용자 API 키를 로그·제보에 싣기.
-- 창작마당 업로드, push.
+- 창작마당 업로드, force push.
 - 비밀 열람(`~/.config/*`, `~/.ssh/*`).
 
 ## 8. 계약
