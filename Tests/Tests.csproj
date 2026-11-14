@@ -28,6 +28,7 @@
     <Compile Include="../Source/SortLogic.cs" />
     <Compile Include="../Source/CheckView.cs" />
     <Compile Include="../Source/ModManagerListLogic.cs" />
+    <Compile Include="../Source/ModListManageLogic.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
@@ -40,6 +41,7 @@
     <Compile Include="ContractSampleTests.cs" />
     <Compile Include="CheckViewTests.cs" />
     <Compile Include="ModManagerListTests.cs" />
+    <Compile Include="ModListManageTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 

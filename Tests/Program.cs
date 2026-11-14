@@ -31,6 +31,7 @@ namespace ModlangCompanion.Tests
                 ContractSampleTests.Run();
                 CheckViewTests.Run();
                 ModManagerListTests.Run();
+                ModListManageTests.Run();
             }
             catch (Exception e)
             {
