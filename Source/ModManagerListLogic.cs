@@ -23,7 +23,7 @@ namespace ModlangCompanion
         public const int Keep = 5;
 
         static readonly Regex OurName = new Regex(
-            @"^modLang-(sort|pack)-(\d{8}-\d{6})(?:-([2-9]))?\.xml$",
+            @"^modLang-(sort|pack|list)-(\d{8}-\d{6})(?:-([2-9]))?\.xml$",
             RegexOptions.CultureInvariant);
 
         /// Mod Manager (Continued) 일 때만 참.
@@ -36,7 +36,7 @@ namespace ModlangCompanion
         /// modLang-sort-20261114-165207 — 이름이 곧 시간순이다.
         public static string ListName(string kind, DateTime localNow)
         {
-            if (kind != "sort" && kind != "pack") throw new ArgumentException("kind", "kind");
+            if (kind != "sort" && kind != "pack" && kind != "list") throw new ArgumentException("kind", "kind");
             return "modLang-" + kind + "-" + localNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         }
 

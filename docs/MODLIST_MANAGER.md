@@ -64,17 +64,24 @@
 - 성인 모드: 사용자의 자기 목록이므로 이 창에서는 숨기지 않는다. 사이트 링크([자세히])만 숨긴다(0010 과 같은 규칙). 「adult hidden per policy」를 이렇게 읽었다.
 - 동의 범위: [modLang 정보 받기]는 작업 사본의 「켠」 모드 packageId 만 보낸다(꺼진 설치 모드는 보내지 않음). 아직 적용 전인 켠 목록을 「활성 모드」로 본 해석이다.
 
-## 5. 코드 (계획)
+## 5. 코드 (1단계 구현 — T-132)
 - 순수 로직 `Source/ModListManageLogic.cs` — Unity 없음, 시험 `Tests/ModListManageTests.cs`:
   - `MlMod`·`MlDep` 설치 모드 사실, `MlIssue`(`MlIssueKind`)
   - `ModListEdit` — 켜기(대상 뒤)·끄기·한 칸/맨 위/맨 아래 옮기기·합치기·바꾸기(설치 안 된 것 빼기)
   - `ModListAnalyzer` — 로컬 경고 5종, 서버 경고(`SortResult`) 합치기
   - `ModListFilter` — 검색어·거르기
   - `NamedModLists` — 이름 → 안전한 파일 이름, 우리 목록 XML 쓰기·읽기, 아무 형식 읽기(`ParseAny`: 우리 목록·Mod Manager·ModsConfig·바닐라 rml 추정·줄 목록)
-- 게임 쪽 `Source/ModListWindow.cs`(창·키보드), `Source/ModListManage.cs`(설치 모드 → `MlMod`, 파일 위치, 적용·되돌리기, modLang 정보 받기), `Source/RestartPrompt.cs`(재시작 안내 창).
-- Mod Manager 내보내기는 `ModManagerLists` 의 이름 종류에 `list` 를 더해 기존 작성기로.
+- 게임 쪽 `Source/ModListWindow.cs`(창 `Dialog_ModlangModList`·이름 창 `Dialog_ModlangListName`·키보드), `Source/ModListManage.cs`(설치 모드 → `MlMod`, 파일 위치, 저장·지우기·내보내기, 적용·되돌리기, modLang 정보 받기·정렬 제안), `Source/RestartPrompt.cs`(재시작 안내 창 `Dialog_ModlangRestart`).
+- 진입점: 설정 「주요 기능」 탭의 네 번째 카드(`ModlangCompanion.cs`). 문구 `Languages/*/Keyed/ModlangModList.xml`(`ModlangMl*`).
+- Mod Manager 내보내기는 `ModManagerLists` 의 이름 종류에 `list` 를 더해 기존 작성기로(`modLang-list-<시각>.xml`, 회전 규칙 같음).
+- 자가 시험 `SelfTest` 단계 `modlist_window_roundtrip`: 설치 모드 읽기·순서 경고·창 생성·이름 목록 저장/목록/읽기/지우기·ModsConfig 형식 내보내기/읽기·적용(백업·디스크 확인)·마지막 적용 되돌리기(디스크 원래대로).
+- 파일 위치: 내 목록 `Config/modLang/lists/<이름>.xml`(표식 주석 `<!-- written by modLang Companion (mod list)` — 이 표식이 있는 이 폴더 파일만 지운다), 마지막 적용 `Config/modLang/lists/last-apply.txt`, 내보내기 `Config/modLang/exports/`.
+- 검토(DeepSeek review) 뒤 고친 것: 되돌리기에도 적용과 같은 관문(메인 메뉴·관리 도구 꺼짐), 경고 칸 null 방어, 작업 사본을 통째로 바꾼 뒤 낡은 선택 정리, 지우기 실패 알림, 목록 덮어쓰기는 `File.Replace`. 화면 밖 행은 그리지 않고 이름 자르기는 캐시.
 
 ## 6. 미확인 (게임 화면 확인 필요)
 - 창 배치·글자 잘림(1280×720·한국어), 키보드 조작이 바닐라 단축키와 겹치지 않는지.
 - 바닐라 `.rml` 저장 목록 읽기(형식을 실제 파일로 확인하지 못함), RimSort 가 우리 ModsConfig 형식 내보내기를 읽는지.
-- 적용 → 재시작 → 순서 유지, [마지막 적용 되돌리기] 실제 동작.
+- 적용 → 재시작 → 순서 유지, [마지막 적용 되돌리기] 실제 동작(격리 자가 시험에서 디스크 왕복은 확인 — 화면 흐름은 미확인).
+- Esc: 창은 `closeOnCancel=false` + `OnCancelKeyPressed` 재정의로 「편집 버리기」 확인을 띄우게 했는데, 바닐라가 Esc 를 이 재정의로 보내는지 화면에서 확인 필요(안 보내면 Esc 가 아무것도 안 함 — 안전 쪽). 확인 창(`Dialog_MessageBox`)에서 Enter 가 [그래도 적용]을 누르지 않는지도 확인.
+- 글자: 행 경고 표시는 「!」, 메뉴는 「...」 — 처음 초안의 특수 기호(⚠ ▾ ▲)는 게임 글꼴에 없을 수 있어 뺐다. 「→」「←」「…」「「」」는 남아 있음(한국어 글꼴엔 있을 것으로 봄, 영어 화면 미확인).
+- 모드 수백 개에서 창 반응 속도.

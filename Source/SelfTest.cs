@@ -182,6 +182,7 @@ namespace ModlangCompanion
             add("restore_roundtrip", StepRestoreRoundtrip);
             add("sort_guard_refuses", StepSortGuardRefuses);
             add("sort_apply_ok_backs_up", StepSortApplyOk);
+            add("modlist_window_roundtrip", StepModListWindow);
             add("api_check", StepApiCheck);
             add("api_sort_guarded", StepApiSort);
             add("pack_install_temp", StepPackInstall);
@@ -305,6 +306,49 @@ namespace ModlangCompanion
             bool same = Same(cur, DiskActive());
             ModListBackups.ClearPending();
             done(applied && backedUp && marker && same, "applied=" + applied + " newBackup=" + backedUp + " pendingMarker=" + marker + " diskSame=" + same);
+        }
+
+        /// T-132 모드 목록 창: 설치 모드 읽기·로컬 경고·창 생성·이름 목록 저장/읽기/지우기·내보내기·적용(백업)·마지막 적용 되돌리기.
+        static void StepModListWindow(Action<bool, string> done)
+        {
+            var cur = ModListBackups.CurrentActive();
+            var installed = ModListManage.InstalledMods();
+            bool synth = cur.Contains(SynthBase) && cur.Contains(SynthAddon);
+            var bad = ViolatingOrder(cur);
+            var issues = ModListAnalyzer.Analyze(bad, installed, ModListManage.GameVersion());
+            bool orderWarn = !synth || issues.Any(i => i.Kind == MlIssueKind.OrderBroken && i.Id == SynthAddon);
+            bool cleanNow = !ModListAnalyzer.Analyze(cur, installed, ModListManage.GameVersion()).Any(i => i.Severe);
+
+            bool windowOk;
+            try { new Dialog_ModlangModList(); windowOk = true; }
+            catch (Exception e) { Log.Warning("[modLang selftest] window ctor: " + e); windowOk = false; }
+
+            string saved = ModListManage.SaveNamed("selftest 목록", cur);
+            bool listed = saved != null && ModListManage.Sources().Any(x => x.Kind == "mine" && x.Path == saved);
+            var parsed = saved != null ? ModListManage.Read(saved) : new MlParsedList();
+            bool readBack = parsed.Format == "modlang" && Same(cur, parsed.Ids);
+            bool deleted = saved != null && ModListManage.DeleteNamed(saved) && !File.Exists(saved);
+
+            string exp = ModListManage.ExportModsConfig("selftest-export", cur);
+            var ep = exp != null ? ModListManage.Read(exp) : new MlParsedList();
+            bool exported = ep.Format == "modsconfig" && Same(cur, ep.Ids);
+
+            // 적용: 합성 addon 을 뺀 목록 → 디스크 확인 → 되돌리기 → 원래 목록.
+            var subset = cur.Where(id => id != SynthAddon).ToList();
+            if (!synth && subset.Count > 1) subset.RemoveAt(subset.Count - 1);
+            string err;
+            bool applied = ModListManage.Apply(subset, out err);
+            bool diskSubset = Same(subset, DiskActive());
+            bool hasUndo = ModListManage.LastApplyBackup() != null;
+            int n;
+            bool undone = ModListManage.UndoLastApply(out n);
+            bool diskBack = Same(cur, DiskActive()) && Same(cur, ModListBackups.CurrentActive());
+            bool undoCleared = ModListManage.LastApplyBackup() == null;
+            ModListBackups.ClearPending();
+
+            done(orderWarn && cleanNow && windowOk && listed && readBack && deleted && exported && applied && diskSubset && hasUndo && undone && diskBack && undoCleared,
+                "synth=" + synth + " orderWarn=" + orderWarn + " cleanNow=" + cleanNow + " window=" + windowOk + " saved/listed/read/deleted=" + (saved != null) + "/" + listed + "/" + readBack + "/" + deleted
+                + " exported=" + exported + " applied=" + applied + "(" + err + ") diskSubset=" + diskSubset + " undoRecorded=" + hasUndo + " undone=" + undone + "(" + n + ") diskBack=" + diskBack + " undoCleared=" + undoCleared);
         }
 
         static string apiPublishedSlug;

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Mod list window (T-132) -->
+  <ModlangClose>Close</ModlangClose>
+  <ModlangLater>Later</ModlangLater>
+  <ModlangMlTitle>Mod list</ModlangMlTitle>
+  <ModlangMlStatus>On: {0} · Off: {1} · Warnings: {2} (serious: {3}) · {4}</ModlangMlStatus>
+  <ModlangMlDirty>Unapplied changes</ModlangMlDirty>
+  <ModlangMlClean>Same as the current list</ModlangMlClean>
+  <ModlangMlManagerNote>{0} is active, so [Apply] will not change the list itself; it offers a {0} list file or copying the order.</ModlangMlManagerNote>
+  <ModlangMlSearch>Search</ModlangMlSearch>
+  <ModlangMlFilter_All>All</ModlangMlFilter_All>
+  <ModlangMlFilter_Issues>With warnings</ModlangMlFilter_Issues>
+  <ModlangMlFilter_NeedsKorean>Needs Korean</ModlangMlFilter_NeedsKorean>
+  <ModlangMlFilter_HasKorean>Has Korean</ModlangMlFilter_HasKorean>
+  <ModlangMlFilter_Official>Core &amp; DLC</ModlangMlFilter_Official>
+  <ModlangMlFilter_Modlang>modLang</ModlangMlFilter_Modlang>
+  <ModlangMlFilter_Local>Local mods</ModlangMlFilter_Local>
+  <ModlangMlNeedInfo>(needs modLang info)</ModlangMlNeedInfo>
+  <ModlangMlFetch>Get modLang info</ModlangMlFetch>
+  <ModlangMlFetching>Fetching…</ModlangMlFetching>
+  <ModlangMlSortApply>Use sort suggestion</ModlangMlSortApply>
+  <ModlangMlSortStale>The list changed after the info was fetched. Press [Get modLang info] again first.</ModlangMlSortStale>
+  <ModlangMlSortRefused>Not used: it would newly break {0} load-order rule(s) declared by mods.</ModlangMlSortRefused>
+  <ModlangMlSortDone>Sort suggestion placed in the working list. Press [Apply] to use it.</ModlangMlSortDone>
+  <ModlangMlPackPlace>Place Korean pack</ModlangMlPackPlace>
+  <ModlangMlPackGet>Get translation pack</ModlangMlPackGet>
+  <ModlangMlInactive>Inactive mods {0}</ModlangMlInactive>
+  <ModlangMlActive>Active mods {0} — in load order</ModlangMlActive>
+  <ModlangMlKeysTip>↑↓ select · Ctrl+↑↓ move · Ctrl+Home/End top/bottom · Delete disable · Insert enable</ModlangMlKeysTip>
+  <ModlangMlEnable>Enable →</ModlangMlEnable>
+  <ModlangMlDisable>← Disable</ModlangMlDisable>
+  <ModlangMlTop>Top</ModlangMlTop>
+  <ModlangMlBottom>Bottom</ModlangMlBottom>
+  <ModlangMlIssues>{0} warning(s)</ModlangMlIssues>
+  <ModlangMlNoIssues>No warnings</ModlangMlNoIssues>
+  <ModlangMlIssue_NotInstalled>"{0}" is not installed (the game drops it).</ModlangMlIssue_NotInstalled>
+  <ModlangMlIssue_Duplicate>"{0}" is listed twice.</ModlangMlIssue_Duplicate>
+  <ModlangMlIssue_MissingDependency>"{0}" needs "{1}", which is not enabled.</ModlangMlIssue_MissingDependency>
+  <ModlangMlIssue_Incompatible>"{0}" and "{1}" declare they are incompatible.</ModlangMlIssue_Incompatible>
+  <ModlangMlIssue_OrderBroken>"{0}" must load after "{1}" (About.xml).</ModlangMlIssue_OrderBroken>
+  <ModlangMlIssue_VersionUnsupported>"{0}" does not declare support for this game version ({1}).</ModlangMlIssue_VersionUnsupported>
+  <ModlangMlIssue_ServerIncompatible>[modLang] "{0}" and "{1}" are recorded as incompatible in the compatibility ledger.</ModlangMlIssue_ServerIncompatible>
+  <ModlangMlIssue_ServerMissingDependency>[modLang] "{0}" requires "{1}".</ModlangMlIssue_ServerMissingDependency>
+  <ModlangMlIssue_ServerUnsupported>[modLang] "{0}" is not confirmed for 1.6.</ModlangMlIssue_ServerUnsupported>
+  <ModlangMlIssue_ServerCycle>[modLang] "{0}" is in a load-order cycle (→ "{1}").</ModlangMlIssue_ServerCycle>
+  <ModlangMlLists>Lists...</ModlangMlLists>
+  <ModlangMlSave>Save working list…</ModlangMlSave>
+  <ModlangMlLoadReplace>Load — replace...</ModlangMlLoadReplace>
+  <ModlangMlLoadMerge>Load — merge...</ModlangMlLoadMerge>
+  <ModlangMlFromClipboard>From clipboard — replace</ModlangMlFromClipboard>
+  <ModlangMlFromClipboardMerge>From clipboard — merge</ModlangMlFromClipboardMerge>
+  <ModlangMlDeleteList>Delete my list...</ModlangMlDeleteList>
+  <ModlangMlDeleteConfirm>Delete the list "{0}"? Mod files are not deleted.</ModlangMlDeleteConfirm>
+  <ModlangMlDeleteDo>Delete</ModlangMlDeleteDo>
+  <ModlangMlSrc_mine>My list</ModlangMlSrc_mine>
+  <ModlangMlSrc_modmanager>Mod Manager</ModlangMlSrc_modmanager>
+  <ModlangMlSrc_rml>Game saved list</ModlangMlSrc_rml>
+  <ModlangMlSrc_backup>Backup</ModlangMlSrc_backup>
+  <ModlangMlSrc_export>Exports folder</ModlangMlSrc_export>
+  <ModlangMlNoSources>No lists found</ModlangMlNoSources>
+  <ModlangMlReadFailed>Could not read the list (unrecognized format).</ModlangMlReadFailed>
+  <ModlangMlLoaded>Loaded into the working list. {0} mod(s) not installed were left out. Press [Apply] to use it.</ModlangMlLoaded>
+  <ModlangMlExport>Export...</ModlangMlExport>
+  <ModlangMlExportXml>ModsConfig-format XML file</ModlangMlExportXml>
+  <ModlangMlExportFailed>Export failed. See the log.</ModlangMlExportFailed>
+  <ModlangMlExported>Exported (path copied to the clipboard):\n{0}</ModlangMlExported>
+  <ModlangMlExportClipboard>packageIds to the clipboard</ModlangMlExportClipboard>
+  <ModlangMlCopied>Copied to the clipboard.</ModlangMlCopied>
+  <ModlangMlExportMm>Save as Mod Manager list</ModlangMlExportMm>
+  <ModlangMlModlang>modLang...</ModlangMlModlang>
+  <ModlangMlOpenCheck>Check window</ModlangMlOpenCheck>
+  <ModlangMlOpenLog>Analyze error log</ModlangMlOpenLog>
+  <ModlangMlOpenCompat>Get compatibility patches</ModlangMlOpenCompat>
+  <ModlangMlRevert>Revert edits</ModlangMlRevert>
+  <ModlangMlUndo>Undo last apply</ModlangMlUndo>
+  <ModlangMlUndoConfirm>Restore the list from before the last apply in this window?</ModlangMlUndoConfirm>
+  <ModlangMlUndoDo>Restore</ModlangMlUndoDo>
+  <ModlangMlUndone>Mod list restored ({0} mods). Restart the game to apply it.</ModlangMlUndone>
+  <ModlangMlUndoFailed>Could not restore.</ModlangMlUndoFailed>
+  <ModlangMlApply>Apply</ModlangMlApply>
+  <ModlangMlApplyManager>{0} is active, so modLang Companion does not change the mod list (ModsConfig.xml) itself. Save a {0} list file or copy the order and apply it in {0}.</ModlangMlApplyManager>
+  <ModlangMlNothing>Nothing changed.</ModlangMlNothing>
+  <ModlangMlApplyWarn>There are {0} serious warning(s) and {1} newly broken load-order rule(s). Applying as is may cause errors or make the game reset the mod list. Apply anyway?</ModlangMlApplyWarn>
+  <ModlangMlApplyAnyway>Apply anyway</ModlangMlApplyAnyway>
+  <ModlangMlKeepEditing>Keep editing</ModlangMlKeepEditing>
+  <ModlangMlApplied>Applied the mod list ({0} mods). The previous list was backed up and [Undo last apply] can restore it. Restart the game to apply it.</ModlangMlApplied>
+  <ModlangMlApplyFailed>Could not apply ({0}). The list was not changed.</ModlangMlApplyFailed>
+  <ModlangMlDiscard>Discard unapplied changes and close?</ModlangMlDiscard>
+  <ModlangMlDiscardDo>Discard and close</ModlangMlDiscardDo>
+  <ModlangMlSaved>Saved the list "{0}".</ModlangMlSaved>
+  <ModlangMlSaveFailed>Could not save the list.</ModlangMlSaveFailed>
+  <ModlangMlNamePrompt>List name</ModlangMlNamePrompt>
+  <ModlangMlNameInvalid>Enter a name</ModlangMlNameInvalid>
+  <ModlangMlSaveDo>Save</ModlangMlSaveDo>
+  <ModlangMlOverwrite>A list named "{0}" exists. Overwrite?</ModlangMlOverwrite>
+  <ModlangMlOverwriteDo>Overwrite</ModlangMlOverwriteDo>
+  <ModlangMlFetchFailed>Could not get some modLang info.</ModlangMlFetchFailed>
+  <ModlangMlNotInMenu>Cannot apply during a game. Open this from the main menu.</ModlangMlNotInMenu>
+  <ModlangMlRestartHint>Enter/Esc never restart the game.</ModlangMlRestartHint>
+  <ModlangMlRestartNow>Restart now</ModlangMlRestartNow>
+  <ModlangMlCardTitle>Mod list</ModlangMlCardTitle>
+  <ModlangMlCardDesc>Enable, disable, reorder, named lists and warnings in one window. With modLang info you also see Korean status and compatibility-ledger warnings.</ModlangMlCardDesc>
+  <ModlangMlUp>Up</ModlangMlUp>
+  <ModlangMlDown>Down</ModlangMlDown>
+  <ModlangMlDeleteFailed>Could not delete the list (only lists made by modLang are deleted).</ModlangMlDeleteFailed>
+</LanguageData>

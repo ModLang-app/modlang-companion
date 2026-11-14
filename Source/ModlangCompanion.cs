@@ -296,9 +296,10 @@ namespace ModlangCompanion
             y += sh + 10f;
 
             // 큰 카드 3장: 나란히, 좁으면 세로로.
-            var titles = new[] { "ModlangCheckList".Translate().ToString(), "ModlangGetPacks".Translate().ToString(), "ModlangSortSuggest".Translate().ToString() };
-            var descs = new[] { "ModlangCardCheckDesc".Translate().ToString(), "ModlangCardPacksDesc".Translate().ToString(), "ModlangCardSortDesc".Translate().ToString() };
-            var actions = new Action[] { CheckClient.Start, PackInstaller.Start, SortClient.Start };
+            // 네 번째 카드: 「모드 목록」 관리 창(T-132, 결정 0048) — 동의 없이도 열린다(로컬 기능).
+            var titles = new[] { "ModlangCheckList".Translate().ToString(), "ModlangGetPacks".Translate().ToString(), "ModlangSortSuggest".Translate().ToString(), "ModlangMlCardTitle".Translate().ToString() };
+            var descs = new[] { "ModlangCardCheckDesc".Translate().ToString(), "ModlangCardPacksDesc".Translate().ToString(), "ModlangCardSortDesc".Translate().ToString(), "ModlangMlCardDesc".Translate().ToString() };
+            var actions = new Action[] { CheckClient.Start, PackInstaller.Start, SortClient.Start, Dialog_ModlangModList.Open };
 
             int cols = SettingsLayout.CardColumns(rect.width, titles.Length);
             float cardW = SettingsLayout.ColumnWidth(rect.width, cols);

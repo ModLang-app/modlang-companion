@@ -7,7 +7,7 @@
 ## 1. 안전 규칙 (T-096 그대로)
 - 관리 도구가 켜져 있으면 동반 모드는 **`ModsConfig.xml` 을 쓰지 않는다.** 새로 쓰는 것은 Mod Manager 목록 폴더의 **새 파일 하나**뿐이고,
   실제로 목록을 바꾸는 것은 사용자가 Mod Manager 에서 그 목록을 불러올 때(그 뒤 Mod Manager 가 창을 닫으며 `ModsConfig` 를 저장)다.
-- 기존 파일을 덮지 않는다: 이름은 `modLang-<sort|pack>-yyyyMMdd-HHmmss.xml`, 같은 이름이 있으면 `-2`…`-9`, 쓰기는 `FileMode.CreateNew`.
+- 기존 파일을 덮지 않는다: 이름은 `modLang-<sort|pack|list>-yyyyMMdd-HHmmss.xml`(`list` = 「모드 목록」 창 내보내기, T-132), 같은 이름이 있으면 `-2`…`-9`, 쓰기는 `FileMode.CreateNew`.
 - 회전: 이름 꼴이 맞고 **파일 안에 우리 표식 주석**(`<!-- written by modLang Companion …`)이 있는 파일만 최근 5개를 남긴다.
   사용자 목록(`rjw.xml` 등)·게임 본편 `.rml`·우리 이름 꼴이지만 표식 없는 파일(사용자가 Mod Manager 에서 다시 저장하면 주석이 사라진다)은 건드리지 않는다.
 - 단추는 기존 단추([전체 순서 복사]·[닫기], 팩 안내 창)를 그대로 두고 하나 더 붙인다. Mod Manager (Continued)(`mlie.modmanager`)일 때만 — 원조 Fluffy Mod Manager(`fluffy.modmanager`)는 같은 계보지만 1.6 판이 없어 확인하지 않았다(미지원).
