@@ -38,6 +38,7 @@
     <Compile Include="PackLogicTests.cs" />
     <Compile Include="ContractSampleTests.cs" />
     <Compile Include="CheckViewTests.cs" />
+    <Compile Include="ModManagerListTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 
