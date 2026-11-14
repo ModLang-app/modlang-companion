@@ -208,7 +208,7 @@ namespace ModlangCompanion
             try
             {
                 ModLister.RebuildModList();
-                if (!ModsConfig.IsActive(PackPackageId) && ModListBackups.ManagerBlocks(PackPackageId, "modLang Korean Pack"))
+                if (!ModsConfig.IsActive(PackPackageId) && ModListBackups.ManagerBlocks(PackPackageId, "modLang Korean Pack", true, "pack"))
                 {
                     return; // 모드 관리 도구가 목록을 맡는다 — 안내만(T-096)
                 }

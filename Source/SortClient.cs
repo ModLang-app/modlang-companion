@@ -157,7 +157,7 @@ namespace ModlangCompanion
                 }
             }
             string orderText = string.Join("\n", order.ToArray());
-            Find.WindowStack.Add(new Dialog_MessageBox(sb.ToString(),
+            var dlg = new Dialog_MessageBox(sb.ToString(),
                 Str.T("ModlangManagerCopyOrder", "전체 순서 복사", "Copy full order"),
                 delegate
                 {
@@ -165,7 +165,17 @@ namespace ModlangCompanion
                     Messages.Message(Str.T("ModlangManagerCopied", "제안 순서를 클립보드에 복사했습니다.", "Copied the suggested order to the clipboard."),
                         MessageTypeDefOf.NeutralEvent, false);
                 },
-                Str.T("ModlangClose", "닫기", "Close"), null));
+                Str.T("ModlangClose", "닫기", "Close"), null);
+
+            // Mod Manager (Continued) 면 「목록으로 저장」 단추를 하나 더 단다(T-130).
+            if (moves.Count > 0 && ModManagerLists.Supports(manager))
+            {
+                var saveOrder = new List<string>(order);
+                dlg.buttonCText = ModManagerListWriter.ButtonLabel();
+                dlg.buttonCAction = delegate { ModManagerListWriter.SaveAndTell(manager, "sort", saveOrder); };
+                dlg.buttonCClose = true;
+            }
+            Find.WindowStack.Add(dlg);
         }
 
         /// 제안 순서를 적용한다. 선언 규칙을 새로 깨면 거부하고 false. interactive=false 면 창을 띄우지 않는다(자가 시험).

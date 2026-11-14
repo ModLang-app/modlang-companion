@@ -9,4 +9,10 @@
   <ModlangManagerCopyOrder>Copy full order</ModlangManagerCopyOrder>
   <ModlangManagerCopied>Copied the suggested order to the clipboard.</ModlangManagerCopied>
   <ModlangManagerShowMoves>Show moves</ModlangManagerShowMoves>
+  <!-- Mod Manager saved list (T-130) — writes a new list file only, never ModsConfig.xml -->
+  <ModlangMmListButton>Save as Mod Manager list</ModlangMmListButton>
+  <ModlangMmListSaved>Created the {0} saved list "{1}". modLang Companion did not change your mod list (ModsConfig.xml).\n\nTo load it: main menu "Mods" → the file icon (Mod lists) above the active mod list → "Import mod list..." → "From mod list..." → click "{1}" (Shift-click only adds to the current list). Check the order, close the mod window and restart the game.\n\nFile: {2}</ModlangMmListSaved>
+  <ModlangMmListSkipped>{0} mod(s) that are not installed were left out.</ModlangMmListSkipped>
+  <ModlangMmListRestartHint>If "{0}" is not in the list menu, restart the game and load it then.</ModlangMmListRestartHint>
+  <ModlangMmListFailed>Could not write the Mod Manager list file. See the log.</ModlangMmListFailed>
 </LanguageData>

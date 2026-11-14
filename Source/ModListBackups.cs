@@ -200,7 +200,7 @@ namespace ModlangCompanion
         /// 모드 관리 도구가 켜져 있으면 목록을 쓰지 않고 「그 도구에서 켜 주세요」 안내만 띄운다. 막았으면 true.
         /// 관리 도구는 자기 창에서 목록 사본을 들고 있다가 다시 쓰므로(공개 소스 Page_BetterModConfig.PostClose·
         /// ModButtonManager.Notify_ModListChanged), 동반 모드가 따로 쓰면 서로 덮어쓸 수 있다.
-        public static bool ManagerBlocks(string enableId, string enableName, bool interactive = true)
+        public static bool ManagerBlocks(string enableId, string enableName, bool interactive = true, string saveKind = null)
         {
             string mgr = ActiveManager();
             if (mgr == null) return false;
@@ -211,8 +211,39 @@ namespace ModlangCompanion
                 "{0} 이(가) 켜져 있어 modLang Companion 은 모드 목록을 직접 바꾸지 않았습니다. 파일은 설치했습니다.\n\n{0} 의 모드 화면에서 「{1}」을(를) 켠 뒤 게임을 다시 시작하세요.",
                 "{0} is active, so modLang Companion did not change your mod list itself. The files are installed.\n\nEnable \"{1}\" in {0}'s mod screen, then restart the game.",
                 name, string.IsNullOrEmpty(enableName) ? enableId : enableName);
-            LongEventHandler.ExecuteWhenFinished(delegate { Find.WindowStack.Add(new Dialog_MessageBox(body)); });
+            // 람다가 늦게 돌므로 값은 지역 변수로 잡아 둔다.
+            string mgrId = mgr;
+            string enId = enableId;
+            string kind = saveKind;
+            LongEventHandler.ExecuteWhenFinished(delegate
+            {
+                if (kind != null && ModManagerLists.Supports(mgrId))
+                {
+                    Find.WindowStack.Add(new Dialog_MessageBox(body,
+                        ModManagerListWriter.ButtonLabel(),
+                        delegate { ModManagerListWriter.SaveAndTell(mgrId, kind, ModManagerLists.OrderWithEnabled(CurrentActive(), enId, AfterOf(enId))); },
+                        Str.T("ModlangClose", "닫기", "Close"), null));
+                }
+                else
+                {
+                    Find.WindowStack.Add(new Dialog_MessageBox(body));
+                }
+            });
             return true;
+        }
+
+        /// 켜려는 모드가 About.xml 에 선언한 「이 모드 뒤에」 대상(loadAfter·forceLoadAfter·modDependencies).
+        static List<string> AfterOf(string id)
+        {
+            var after = new List<string>();
+            var m = ModLister.GetModWithIdentifier(OrderGuard.Norm(id), ignorePostfix: true);
+            if (m == null) return after;
+            if (m.LoadAfter != null) after.AddRange(m.LoadAfter);
+            if (m.ForceLoadAfter != null) after.AddRange(m.ForceLoadAfter);
+            if (m.Dependencies != null)
+                foreach (var d in m.Dependencies)
+                    if (d != null && !string.IsNullOrEmpty(d.packageId)) after.Add(d.packageId);
+            return after;
         }
 
         // ---- 안전한 변경 ----
