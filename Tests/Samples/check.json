@@ -19,14 +19,16 @@
    "slug": "fixture_core",
    "name": "Fixture Core Framework",
    "korean": "published",
-   "permission": "allowed"
+   "permission": "allowed",
+   "translated_at": "2026-11-14T10:19:12.114638+00:00"
   },
   {
    "package_id": "fixture.addon",
    "slug": "fixture_addon",
    "name": "Fixture Addon",
    "korean": "published",
-   "permission": "unknown"
+   "permission": "unknown",
+   "translated_at": "2026-11-14T10:19:12.114486+00:00"
   },
   {
    "package_id": "fixture.nd",
@@ -34,6 +36,7 @@
    "name": "Fixture NoDerivs",
    "korean": "forbidden",
    "permission": "unknown",
+   "translated_at": "2026-11-14T10:19:12.114503+00:00",
    "withheld_reason": "원작 라이선스(CC BY-NC-ND 4.0)가 변경·재배포를 허용하지 않아 번역팩을 배포하지 않습니다. modLang 동반 모드의 개인 번역으로 내 PC에서만 쓸 수 있습니다.",
    "withheld_license": "CC BY-NC-ND 4.0",
    "withheld_source_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1003",
@@ -44,7 +47,8 @@
    "slug": "fixture_nc",
    "name": "Fixture NonCommercial",
    "korean": "published",
-   "permission": "unknown"
+   "permission": "unknown",
+   "translated_at": "2026-11-14T10:19:12.114525+00:00"
   },
   {
    "package_id": "fixture.rjw.addon",
@@ -52,7 +56,8 @@
    "name": "Fixture Adult Addon",
    "korean": "published",
    "permission": "unknown",
-   "adult": true
+   "adult": true,
+   "translated_at": "2026-11-14T10:19:12.114563+00:00"
   },
   {
    "package_id": "fixture.old",
