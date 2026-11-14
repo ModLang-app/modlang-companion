@@ -8,6 +8,7 @@ namespace ModlangCompanion
     public class Dialog_ModlangLogResult : Window
     {
         readonly Dictionary<string, object> data;
+        readonly List<string> suspectIds;
         Vector2 scroll;
         bool showIgnored;
 
@@ -25,6 +26,40 @@ namespace ModlangCompanion
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = true;
+            suspectIds = CollectSuspectIds();
+        }
+
+        List<string> CollectSuspectIds()
+        {
+            var result = new List<string>();
+            try
+            {
+                var groups = GetList(data, "groups");
+                if (groups == null) return result;
+                foreach (var gObj in groups)
+                {
+                    var g = AsDict(gObj);
+                    if (g == null) continue;
+                    string sev = GetString(g, "severity");
+                    if (sev == "ignore") continue;
+
+                    var suspects = GetList(g, "suspects");
+                    if (suspects == null) continue;
+                    foreach (var sObj in suspects)
+                    {
+                        var s = AsDict(sObj);
+                        if (s == null) continue;
+                        string pid = GetString(s, "package_id");
+                        if (string.IsNullOrEmpty(pid)) continue;
+                        // 「patch」 근거는 그 경로에 패치를 건 모드일 뿐 원인이라는 뜻이 아니다(API.md) — 끄기 후보에서 뺀다.
+                        if (GetString(s, "evidence") == "patch") continue;
+                        pid = pid.ToLowerInvariant();
+                        if (!result.Contains(pid)) result.Add(pid);
+                    }
+                }
+            }
+            catch { }
+            return result;
         }
 
         public override Vector2 InitialSize => new Vector2(860f, 680f);
@@ -105,6 +140,17 @@ namespace ModlangCompanion
                 Widgets.EndScrollView();
 
                 float btnW = 220f;
+
+                if (suspectIds != null && suspectIds.Count > 0)
+                {
+                    var dis = new Rect(0f, inRect.height - btnH, 170f, btnH);
+                    if (Widgets.ButtonText(dis, Str.T("ModlangMlLogDisableBtn",
+                            "의심 모드 끄기(모드 목록)", "Turn off suspects (Mod list)")))
+                    {
+                        Dialog_ModlangModList.OpenDisabling(suspectIds);
+                    }
+                }
+
                 if (UserReport.HasReportable(data))
                 {
                     var reportRect = new Rect(width / 2f - btnW - 10f, inRect.height - btnH, btnW, btnH);

@@ -16,6 +16,9 @@
   <ModlangMlFilter_Official>Core &amp; DLC</ModlangMlFilter_Official>
   <ModlangMlFilter_Modlang>modLang</ModlangMlFilter_Modlang>
   <ModlangMlFilter_Local>Local mods</ModlangMlFilter_Local>
+  <ModlangMlFilter_NeedsUpdate>Pack update available</ModlangMlFilter_NeedsUpdate>
+  <ModlangMlFilter_No17>No 1.7 support declared</ModlangMlFilter_No17>
+  <ModlangMlFilter_HasPatch>Has compat patches</ModlangMlFilter_HasPatch>
   <ModlangMlNeedInfo>(needs modLang info)</ModlangMlNeedInfo>
   <ModlangMlFetch>Get modLang info</ModlangMlFetch>
   <ModlangMlFetching>Fetching…</ModlangMlFetching>
@@ -25,6 +28,7 @@
   <ModlangMlSortDone>Sort suggestion placed in the working list. Press [Apply] to use it.</ModlangMlSortDone>
   <ModlangMlPackPlace>Place Korean pack</ModlangMlPackPlace>
   <ModlangMlPackGet>Get translation pack</ModlangMlPackGet>
+  <ModlangMlPackUpdate>Update translation pack</ModlangMlPackUpdate>
   <ModlangMlInactive>Inactive mods {0}</ModlangMlInactive>
   <ModlangMlActive>Active mods {0} — in load order</ModlangMlActive>
   <ModlangMlKeysTip>↑↓ select · Ctrl+↑↓ move · Ctrl+Home/End top/bottom · Delete disable · Insert enable</ModlangMlKeysTip>
@@ -44,6 +48,10 @@
   <ModlangMlIssue_ServerMissingDependency>[modLang] "{0}" requires "{1}".</ModlangMlIssue_ServerMissingDependency>
   <ModlangMlIssue_ServerUnsupported>[modLang] "{0}" is not confirmed for 1.6.</ModlangMlIssue_ServerUnsupported>
   <ModlangMlIssue_ServerCycle>[modLang] "{0}" is in a load-order cycle (→ "{1}").</ModlangMlIssue_ServerCycle>
+  <ModlangMlIssue_Ready17>[modLang] 1.7: "{0}" — {1}</ModlangMlIssue_Ready17>
+  <ModlangMlIssue_PatchClobber>[modLang] "{0}" and "{1}" patch the same XML (the later one wins — for reference).</ModlangMlIssue_PatchClobber>
+  <ModlangMlIssue_CeExistingPatch>[modLang] A CE compatibility patch for "{0}" exists on the Workshop: {1}</ModlangMlIssue_CeExistingPatch>
+  <ModlangMlIssue_PackOutdated>[modLang] "{0}" has a newer translation than your installed pack (use Update translation pack).</ModlangMlIssue_PackOutdated>
   <ModlangMlLists>Lists...</ModlangMlLists>
   <ModlangMlSave>Save working list…</ModlangMlSave>
   <ModlangMlLoadReplace>Load — replace...</ModlangMlLoadReplace>
@@ -61,6 +69,14 @@
   <ModlangMlNoSources>No lists found</ModlangMlNoSources>
   <ModlangMlReadFailed>Could not read the list (unrecognized format).</ModlangMlReadFailed>
   <ModlangMlLoaded>Loaded into the working list. {0} mod(s) not installed were left out. Press [Apply] to use it.</ModlangMlLoaded>
+  <ModlangMlCompare>Compare...</ModlangMlCompare>
+  <ModlangMlNotePrompt>Note (optional)</ModlangMlNotePrompt>
+  <ModlangMlNoteShown>Note: {0}</ModlangMlNoteShown>
+  <ModlangMlDiffSame>Same as the working list.</ModlangMlDiffSame>
+  <ModlangMlDiffHead>Working list ↔ "{0}"</ModlangMlDiffHead>
+  <ModlangMlDiffOnlyA>Only in working list ({0}): {1}</ModlangMlDiffOnlyA>
+  <ModlangMlDiffOnlyB>Only in that list ({0}): {1}</ModlangMlDiffOnlyB>
+  <ModlangMlDiffMoved>Different position ({0}): {1}</ModlangMlDiffMoved>
   <ModlangMlExport>Export...</ModlangMlExport>
   <ModlangMlExportXml>ModsConfig-format XML file</ModlangMlExportXml>
   <ModlangMlExportFailed>Export failed. See the log.</ModlangMlExportFailed>
@@ -72,6 +88,44 @@
   <ModlangMlOpenCheck>Check window</ModlangMlOpenCheck>
   <ModlangMlOpenLog>Analyze error log</ModlangMlOpenLog>
   <ModlangMlOpenCompat>Get compatibility patches</ModlangMlOpenCompat>
+  <ModlangMlCombos>Load a verified combination...</ModlangMlCombos>
+  <ModlangMlCombosNone>No verified combinations published</ModlangMlCombosNone>
+  <ModlangMlCombosFailed>Could not get the verified combinations.</ModlangMlCombosFailed>
+  <ModlangMlComboOk>0 errors</ModlangMlComboOk>
+  <ModlangMlComboBad>{0} problem(s)</ModlangMlComboBad>
+  <ModlangMlComboMerged>Merged "{0}" into the working list. Not installed ({1}): {2}</ModlangMlComboMerged>
+  <ModlangMlBisect>Find a problem mod (halving)...</ModlangMlBisect>
+  <ModlangMlBisectManager>Not available while another mod manager is active.</ModlangMlBisectManager>
+  <ModlangMlBisectDirty>Apply or revert your edits first.</ModlangMlBisectDirty>
+  <ModlangMlBisectIntro>Finds the problem mod by turning mods off in halves. Each step changes the list (backed up every time) and restarts the game. After the restart, check whether the problem is still there and tell this window. Core, DLC, Harmony and modLang mods stay on. {0} candidates, about {1} steps.</ModlangMlBisectIntro>
+  <ModlangMlBisectStart>Start</ModlangMlBisectStart>
+  <ModlangMlBisectNoCandidates>No candidate mods to turn off.</ModlangMlBisectNoCandidates>
+  <ModlangMlBisectApplied>Step {0}: turned off {1} mod(s). Restart the game, check whether the problem is still there, then report it in this window (Mod list).</ModlangMlBisectApplied>
+  <ModlangMlBisectBanner>Halving step {0} — {2} of {1} candidates are off. Was the problem still there after the restart?</ModlangMlBisectBanner>
+  <ModlangMlBisectStill>Still there</ModlangMlBisectStill>
+  <ModlangMlBisectGone>Gone</ModlangMlBisectGone>
+  <ModlangMlBisectStop>Stop and restore</ModlangMlBisectStop>
+  <ModlangMlBisectBusy>A halving search is in progress. Finish or stop it first.</ModlangMlBisectBusy>
+  <ModlangMlBisectShow>Show result</ModlangMlBisectShow>
+  <ModlangMlBisectDone>The problem-mod search is done.</ModlangMlBisectDone>
+  <ModlangMlBisectFound>Likely cause: "{0}" ({1}). Restore the original list, then turn this mod off or check it with Analyze error log.</ModlangMlBisectFound>
+  <ModlangMlBisectNotFound>The problem remained with all candidates off. The cause may be Core, DLC, Harmony, a modLang mod or settings.</ModlangMlBisectNotFound>
+  <ModlangMlBisectRestore>Restore original list</ModlangMlBisectRestore>
+  <ModlangMlBisectRestoreWithout>Restore without this mod</ModlangMlBisectRestoreWithout>
+  <ModlangMlBisectRestored>Finished the halving search and restored the list ({0} mods). Restart the game to apply it.</ModlangMlBisectRestored>
+  <ModlangMlBisectReminder>modLang: a problem-mod search (halving) is in progress. Report the result in Settings → modLang → Mod list.</ModlangMlBisectReminder>
+  <ModlangMlPatchTag>Patch {0}</ModlangMlPatchTag>
+  <ModlangMlPatchTip>Installed {0} · available {1}</ModlangMlPatchTip>
+  <ModlangMlInfoNone>Select a mod to see its details</ModlangMlInfoNone>
+  <ModlangMlInfoAuthors>By: {0}</ModlangMlInfoAuthors>
+  <ModlangMlInfoVersions>Supported: {0}</ModlangMlInfoVersions>
+  <ModlangMlInfoNoVersions>not declared</ModlangMlInfoNoVersions>
+  <ModlangMlInfoKorean>Korean: {0}</ModlangMlInfoKorean>
+  <ModlangMlInfoWorkshop>Workshop</ModlangMlInfoWorkshop>
+  <ModlangMlInfoSite>modLang site</ModlangMlInfoSite>
+  <ModlangMlLogDisabled>Turned off {0} suspected mod(s) in the working list (not applied yet): {1}</ModlangMlLogDisabled>
+  <ModlangMlLogNothing>None of the suspected mods are in the list.</ModlangMlLogNothing>
+  <ModlangMlLogDisableBtn>Turn off suspects (Mod list)</ModlangMlLogDisableBtn>
   <ModlangMlRevert>Revert edits</ModlangMlRevert>
   <ModlangMlUndo>Undo last apply</ModlangMlUndo>
   <ModlangMlUndoConfirm>Restore the list from before the last apply in this window?</ModlangMlUndoConfirm>
@@ -104,4 +158,5 @@
   <ModlangMlUp>Up</ModlangMlUp>
   <ModlangMlDown>Down</ModlangMlDown>
   <ModlangMlDeleteFailed>Could not delete the list (only lists made by modLang are deleted).</ModlangMlDeleteFailed>
+  <ModlangMlBisectEndKeep>End (keep current list)</ModlangMlBisectEndKeep>
 </LanguageData>

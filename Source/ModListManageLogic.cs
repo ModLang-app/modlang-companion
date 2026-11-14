@@ -30,7 +30,8 @@ namespace ModlangCompanion
     public enum MlIssueKind
     {
         NotInstalled, Duplicate, MissingDependency, Incompatible, OrderBroken, VersionUnsupported,
-        ServerIncompatible, ServerMissingDependency, ServerUnsupported, ServerCycle
+        ServerIncompatible, ServerMissingDependency, ServerUnsupported, ServerCycle,
+        Ready17, PatchClobber, CeExistingPatch, PackOutdated
     }
 
     public class MlIssue
@@ -176,6 +177,33 @@ namespace ModlangCompanion
             return result;
         }
 
+        // ids 가운데 (keep==null||!keep(normId)) 이고 목록에 있는 것을 제거. 제거된 id 를 원래 순서대로 반환.
+        public static List<string> DisableMany(List<string> list, IEnumerable<string> ids, Func<string, bool> keep)
+        {
+            var removed = new List<string>();
+            if (list == null || ids == null) return removed;
+
+            var targets = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var raw in ids)
+            {
+                string n = OrderGuard.Norm(raw);
+                if (n.Length == 0) continue;
+                if (keep != null && keep(n)) continue;
+                targets.Add(n);
+            }
+            if (targets.Count == 0) return removed;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                string n = OrderGuard.Norm(list[i]);
+                if (!targets.Contains(n)) continue;
+                removed.Add(n);
+                list.RemoveAt(i);
+                i--;
+            }
+            return removed;
+        }
+
         public static List<string> Replace(IList<string> incoming, Func<string, bool> installed, out List<string> missing)
         {
             missing = new List<string>();
@@ -190,7 +218,7 @@ namespace ModlangCompanion
     }
 
     // 로컬 경고 5종(의존·비호환·순서·버전·미설치) + 서버 경고 합치기.
-    public static class ModListAnalyzer
+    public static partial class ModListAnalyzer
     {
         public static List<MlIssue> Analyze(IList<string> order, IDictionary<string, MlMod> installed, string gameVersion)
         {
@@ -394,7 +422,7 @@ namespace ModlangCompanion
         }
     }
 
-    public enum MlFilterKind { All, Issues, NeedsKorean, HasKorean, Official, Modlang, Local }
+    public enum MlFilterKind { All, Issues, NeedsKorean, HasKorean, Official, Modlang, Local, NeedsUpdate, No17, HasPatch }
 
     public class MlRowInfo
     {
@@ -405,6 +433,9 @@ namespace ModlangCompanion
         public bool Local;
         public bool HasIssue;
         public string KoreanGroup; // "todo" | "translated" | null
+        public bool NeedsUpdate;
+        public bool No17;
+        public int PatchCount;
     }
 
     public static class ModListFilter
@@ -430,6 +461,9 @@ namespace ModlangCompanion
                 case MlFilterKind.Official: return row.Official;
                 case MlFilterKind.Modlang: return row.Own;
                 case MlFilterKind.Local: return row.Local;
+                case MlFilterKind.NeedsUpdate: return row.NeedsUpdate;
+                case MlFilterKind.No17: return row.No17;
+                case MlFilterKind.HasPatch: return row.PatchCount > 0;
             }
             return false;
         }
@@ -441,6 +475,7 @@ namespace ModlangCompanion
         public string Name;
         public List<string> Ids = new List<string>();
         public List<string> Names = new List<string>();
+        public string Note;
     }
 
     // 이름 → 안전한 파일 이름, 우리 목록 XML 쓰기·읽기, 아무 형식 읽기(내용으로 판별).
@@ -485,6 +520,11 @@ namespace ModlangCompanion
 
         public static string ToXml(string name, IList<string> ids, Func<string, string> nameOf, DateTime savedAt)
         {
+            return ToXml(name, ids, nameOf, savedAt, null);
+        }
+
+        public static string ToXml(string name, IList<string> ids, Func<string, string> nameOf, DateTime savedAt, string note)
+        {
             string stamp = savedAt.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
             var sb = new StringBuilder();
             sb.Append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
@@ -492,6 +532,8 @@ namespace ModlangCompanion
             sb.Append("<modLangModList version=\"1\">\n");
             sb.Append("\t<name>").Append(Esc(name)).Append("</name>\n");
             sb.Append("\t<saved>").Append(stamp).Append("</saved>\n");
+            if (!string.IsNullOrEmpty(note))
+                sb.Append("\t<note>").Append(Esc(note)).Append("</note>\n");
             sb.Append("\t<mods>\n");
             if (ids != null)
                 foreach (var id in ids)
@@ -541,6 +583,8 @@ namespace ModlangCompanion
             {
                 result.Format = "modlang";
                 result.Name = ChildText(root, "name");
+                XmlElement noteEl = Child(root, "note");
+                if (noteEl != null) result.Note = noteEl.InnerText;
                 XmlElement mods = Child(root, "mods");
                 if (mods != null)
                     foreach (var li in ChildElements(mods, "li"))

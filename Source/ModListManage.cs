@@ -240,7 +240,7 @@ namespace ModlangCompanion
             return Path.Combine(ListsDir, safeName + NamedModLists.Extension);
         }
 
-        public static string SaveNamed(string name, List<string> ids)
+        public static string SaveNamed(string name, List<string> ids, string note = null)
         {
             string safe = NamedModLists.SafeName(name);
             if (string.IsNullOrEmpty(safe)) return null;
@@ -253,7 +253,7 @@ namespace ModlangCompanion
                     MlMod m;
                     return (id != null && installed.TryGetValue(OrderGuard.Norm(id), out m)) ? m.Name : null;
                 };
-                string xml = NamedModLists.ToXml(name.Trim(), ids, nameOf, DateTime.Now);
+                string xml = NamedModLists.ToXml(name.Trim(), ids, nameOf, DateTime.Now, note);
                 string path = NamedPath(safe);
                 string tmp = path + ".tmp";
                 File.WriteAllText(tmp, xml, new UTF8Encoding(false));
@@ -331,22 +331,42 @@ namespace ModlangCompanion
 
         // ---- 적용 / 되돌리기 ----
 
-        public static bool Apply(List<string> order, out string error)
+        // 적용 공통부 — Apply 는 여기에 last-apply.txt 기록을 더한다.
+        static bool ApplyCore(List<string> order, string reason, out string error, out string backupPath)
         {
             error = null;
+            backupPath = null;
             string why;
             if (!CanApplyNow(out why)) { error = "menu"; return false; }
             if (ActiveManager() != null) { error = "manager"; return false; }
 
             try
             {
-                string backup = ModListBackups.Write(ReasonApply);
+                string backup = ModListBackups.Write(reason);
                 if (backup == null) { error = "backup"; return false; }
 
-                ModListBackups.MarkPending(backup, ReasonApply);
+                ModListBackups.MarkPending(backup, reason);
                 ModsConfig.SetActiveToList(order);
                 ModsConfig.Save();
 
+                backupPath = backup;
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not apply the mod list: " + e);
+                error = "io";
+                return false;
+            }
+        }
+
+        public static bool Apply(List<string> order, out string error)
+        {
+            string backup;
+            if (!ApplyCore(order, ReasonApply, out error, out backup)) return false;
+
+            try
+            {
                 Directory.CreateDirectory(ListsDir);
                 File.WriteAllText(LastApplyPath, backup, new UTF8Encoding(false));
 
@@ -360,6 +380,13 @@ namespace ModlangCompanion
                 error = "io";
                 return false;
             }
+        }
+
+        // last-apply.txt 를 쓰지 않는 적용 — 반씩 끄기용.
+        public static bool ApplyRaw(List<string> order, string reason, out string error)
+        {
+            string backup;
+            return ApplyCore(order, reason, out error, out backup);
         }
 
         public static string LastApplyBackup()
@@ -404,9 +431,152 @@ namespace ModlangCompanion
             return ok;
         }
 
+        // ---- 번역팩 설치 시각 / 호환 패치 ----
+
+        public static DateTime? PackInstalledUtc()
+        {
+            try
+            {
+                DateTime? t = PackInstaller.InstalledAt(GenFilePaths.ModsFolderPath);
+                if (t.HasValue) return t.Value.ToUniversalTime();
+                return null;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not read the pack install time: " + e.Message);
+                return null;
+            }
+        }
+
+        public static List<CompatPatchInfo> InstalledPatches()
+        {
+            try { return CompatPatchInstaller.Installed(GenFilePaths.ModsFolderPath) ?? new List<CompatPatchInfo>(); }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not list installed patches: " + e.Message);
+                return new List<CompatPatchInfo>();
+            }
+        }
+
+        // ---- 검증된 조합 ----
+
+        public static List<MlCombo> LastCombos;
+
+        public static void FetchCombos(Action done)
+        {
+            if (!ModlangConsent.Ensure()) return;
+            try
+            {
+                ModlangRequests.Get(ModlangRequests.BaseUrl + "/v1/combos", delegate(UnityWebRequest req)
+                {
+                    try
+                    {
+                        string text = req.downloadHandler != null ? req.downloadHandler.text : null;
+                        if (req.result == UnityWebRequest.Result.Success)
+                        {
+                            LastCombos = ComboLogic.Parse(text) ?? new List<MlCombo>();
+                        }
+                        else
+                        {
+                            LastCombos = new List<MlCombo>();
+                            Messages.Message(Str.T("ModlangMlCombosFailed",
+                                "검증된 조합 목록을 받지 못했습니다.",
+                                "Could not get the verified combinations."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Warning("[modLang] could not parse combos: " + e.Message);
+                        LastCombos = new List<MlCombo>();
+                        Messages.Message(Str.T("ModlangMlCombosFailed",
+                            "검증된 조합 목록을 받지 못했습니다.",
+                            "Could not get the verified combinations."),
+                            MessageTypeDefOf.RejectInput, false);
+                    }
+                    finally { if (done != null) done(); }
+                });
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not start the combos request: " + e.Message);
+                LastCombos = new List<MlCombo>();
+                if (done != null) done();
+            }
+        }
+
+        // ---- 반씩 끄기 상태 ----
+
+        public static string BisectPath { get { return Path.Combine(ListsDir, "bisect.txt"); } }
+
+        public static ModBisect LoadBisect()
+        {
+            try
+            {
+                if (!File.Exists(BisectPath)) return null;
+                string text = File.ReadAllText(BisectPath, Encoding.UTF8);
+                return ModBisect.Parse(text);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not read the bisect state: " + e.Message);
+                return null;
+            }
+        }
+
+        public static bool SaveBisect(ModBisect b)
+        {
+            try
+            {
+                if (b == null) return false;
+                Directory.CreateDirectory(ListsDir);
+                File.WriteAllText(BisectPath, b.Serialize(), new UTF8Encoding(false));
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not save the bisect state: " + e.Message);
+                return false;
+            }
+        }
+
+        public static void ClearBisect()
+        {
+            try { if (File.Exists(BisectPath)) File.Delete(BisectPath); }
+            catch (Exception e) { Log.Warning("[modLang] could not clear the bisect state: " + e.Message); }
+        }
+
+        public static bool IsBisectCandidate(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            string n = OrderGuard.Norm(id);
+            if (string.IsNullOrEmpty(n)) return false;
+            if (OwnMods.IsOwn(id) || OwnMods.IsOfficial(id)) return false;
+            if (n == "brrainz.harmony") return false;
+            return true;
+        }
+
+        public static Func<string, IEnumerable<string>> DepsOf(Dictionary<string, MlMod> installed)
+        {
+            var map = installed;
+            return delegate(string id)
+            {
+                var result = new List<string>();
+                if (map == null || id == null) return result;
+                MlMod m;
+                if (map.TryGetValue(OrderGuard.Norm(id), out m) && m != null)
+                    foreach (var dep in m.Deps)
+                        if (dep != null && !string.IsNullOrEmpty(dep.Id)) result.Add(dep.Id);
+                return result;
+            };
+        }
+
         // ---- info 요청 캐시 (게임 실행 1회) ----
 
         public static List<Dictionary<string, string>> LastItems;
+        public static string LastCheckJson;
+        public static List<Readiness17Item> LastReadiness;
+        public static List<CompatPatchInfo> LastPatches;
         public static SortResult LastSort;
         public static string LastKey;
         public static bool Fetching;
@@ -437,9 +607,12 @@ namespace ModlangCompanion
             }
 
             bool failed = false;
+            bool finished = false;
 
             Action finish = delegate
             {
+                if (finished) return;
+                finished = true;
                 LastKey = key;
                 Fetching = false;
                 if (failed)
@@ -449,6 +622,58 @@ namespace ModlangCompanion
                             "Could not get some modLang info."),
                         MessageTypeDefOf.RejectInput, false);
                 if (done != null) done();
+            };
+
+            // (b) 호환 패치 목록 — 실패(null)해도 실패로 치지 않는다.
+            Action postPatches = null;
+            postPatches = delegate
+            {
+                try
+                {
+                    CompatPatchInstaller.FetchList(delegate(List<CompatPatchInfo> l)
+                    {
+                        LastPatches = l;
+                        finish();
+                    });
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("[modLang] could not start the patch list request: " + e.Message);
+                    finish();
+                }
+            };
+
+            // (a) 1.7 준비 상태 — 404(서버 기능 꺼짐)는 조용히 null.
+            Action postReadiness = null;
+            postReadiness = delegate
+            {
+                try
+                {
+                    ModlangRequests.Post(Readiness17Logic.Path, body, delegate(UnityWebRequest req)
+                    {
+                        try
+                        {
+                            string text = req.downloadHandler != null ? req.downloadHandler.text : null;
+                            if (req.result == UnityWebRequest.Result.Success)
+                                LastReadiness = Readiness17Logic.Parse(text);
+                            else
+                                LastReadiness = null;
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Warning("[modLang] could not parse readiness: " + e.Message);
+                            LastReadiness = null;
+                        }
+                        try { postPatches(); }
+                        catch (Exception e) { Log.Warning("[modLang] patch chain failed: " + e.Message); finish(); }
+                    });
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("[modLang] could not start readiness request: " + e.Message);
+                    try { postPatches(); }
+                    catch (Exception e2) { Log.Warning("[modLang] patch chain failed: " + e2.Message); finish(); }
+                }
             };
 
             Action postSort = null;
@@ -469,14 +694,16 @@ namespace ModlangCompanion
                             Log.Warning("[modLang] could not parse the sort response: " + e.Message);
                             failed = true;
                         }
-                        finally { finish(); }
+                        try { postReadiness(); }
+                        catch (Exception e) { Log.Warning("[modLang] readiness chain failed: " + e.Message); finish(); }
                     });
                 }
                 catch (Exception e)
                 {
                     Log.Warning("[modLang] could not start the sort request: " + e.Message);
                     failed = true;
-                    finish();
+                    try { postReadiness(); }
+                    catch (Exception e2) { Log.Warning("[modLang] readiness chain failed: " + e2.Message); finish(); }
                 }
             };
 
@@ -485,7 +712,11 @@ namespace ModlangCompanion
                 try
                 {
                     string text = req.downloadHandler != null ? req.downloadHandler.text : null;
-                    if (req.result == UnityWebRequest.Result.Success) LastItems = MiniJson.ParseItems(text);
+                    if (req.result == UnityWebRequest.Result.Success)
+                    {
+                        LastCheckJson = text;
+                        LastItems = MiniJson.ParseItems(text);
+                    }
                     else failed = true;
                 }
                 catch (Exception e)
@@ -611,6 +842,45 @@ namespace ModlangCompanion
                 if (dep != null && !string.IsNullOrEmpty(dep.Id)) list.Add(dep.Id);
             return list;
         }
+
+        // ---- 모드 상세 정보 ----
+
+        public static MlModInfo Info(string id)
+        {
+            try
+            {
+                var m = ModLister.GetModWithIdentifier(OrderGuard.Norm(id), ignorePostfix: true);
+                if (m == null) return null;
+
+                var info = new MlModInfo { Id = id };
+                info.Name = m.Name;
+                info.Authors = m.AuthorsString;
+                info.Description = m.Description;
+                info.Url = m.Url;
+
+                if (m.Source == ContentSource.SteamWorkshop && !string.IsNullOrEmpty(m.FolderName))
+                {
+                    bool digits = true;
+                    foreach (char c in m.FolderName)
+                        if (c < '0' || c > '9') { digits = false; break; }
+                    if (digits) info.WorkshopId = m.FolderName;
+                }
+
+                if (m.SupportedVersionsReadOnly != null)
+                    foreach (var v in m.SupportedVersionsReadOnly)
+                        if (v != null) info.Versions.Add(v.Major + "." + v.Minor);
+
+                try { info.Preview = m.PreviewImage; }
+                catch { info.Preview = null; }
+
+                return info;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not read mod info: " + e.Message);
+                return null;
+            }
+        }
     }
 
     /// 모드 목록 창 왼쪽의 소스 한 줄. Kind: mine/modmanager/rml/backup/export.
@@ -620,5 +890,18 @@ namespace ModlangCompanion
         public string Label;
         public string Path;
         public DateTime Time;
+    }
+
+    /// 모드 상세 정보 패널용 한 모드의 메타데이터.
+    public class MlModInfo
+    {
+        public string Id;
+        public string Name;
+        public string Authors;
+        public string Description;
+        public string Url;
+        public string WorkshopId;
+        public List<string> Versions = new List<string>();
+        public Texture2D Preview;
     }
 }

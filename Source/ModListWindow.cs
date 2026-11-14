@@ -31,6 +31,14 @@ namespace ModlangCompanion
         Dictionary<string, CheckRow> korean = new Dictionary<string, CheckRow>();
         List<string> inactive = new List<string>();
 
+        List<string> packIncluded = new List<string>();
+        DateTime? packInstalledUtc;
+        List<CompatPatchInfo> installedPatches = new List<CompatPatchInfo>();
+        Dictionary<string, MlPatchState> patchStates = new Dictionary<string, MlPatchState>();
+        ModBisect bisect;
+        MlModInfo infoCache;
+        string infoCacheId;
+
         string manager;
 
         bool hasLastApply;
@@ -58,6 +66,10 @@ namespace ModlangCompanion
             working = new List<string>(original);
             manager = ModListManage.ActiveManager();
             try { korean = ModListManage.KoreanRows(); } catch { korean = new Dictionary<string, CheckRow>(); }
+            try { packIncluded = PackInstaller.InstalledIncluded() ?? new List<string>(); } catch { packIncluded = new List<string>(); }
+            packInstalledUtc = ModListManage.PackInstalledUtc();
+            installedPatches = ModListManage.InstalledPatches();
+            try { bisect = ModListManage.LoadBisect(); } catch { bisect = null; }
             Recompute();
         }
 
@@ -90,6 +102,22 @@ namespace ModlangCompanion
             if (OwnMods.IsOfficial(id)) info.Official = true;
             info.Own = OwnMods.IsOwn(id);
             if (info.Official) info.Local = false;
+
+            if (!string.IsNullOrEmpty(id) && installed.TryGetValue(id, out m))
+            {
+                try { info.No17 = ModListAnalyzer.No17(m); } catch { info.No17 = false; }
+            }
+
+            string nid = OrderGuard.Norm(id);
+            if (issues != null)
+                foreach (var it in issues)
+                {
+                    if (it == null || it.Kind != MlIssueKind.PackOutdated) continue;
+                    if (OrderGuard.Norm(it.Id) == nid) { info.NeedsUpdate = true; break; }
+                }
+
+            int pi, pa;
+            if (TryPatchCounts(id, out pi, out pa)) info.PatchCount = pi + pa;
             info.HasIssue = flagged != null && flagged.Contains(id);
             CheckRow row;
             if (korean != null && korean.TryGetValue(id, out row) && row != null)
@@ -118,6 +146,39 @@ namespace ModlangCompanion
                 catch (Exception e) { Log.Warning("[modLang] could not read server issues: " + e.Message); }
             }
 
+            if (ModListManage.LastReadiness != null)
+            {
+                try
+                {
+                    var extra = ModListAnalyzer.FromReadiness(ModListManage.LastReadiness, working);
+                    if (extra != null) issues.AddRange(extra);
+                }
+                catch (Exception e) { Log.Warning("[modLang] could not read readiness issues: " + e.Message); }
+            }
+
+            if (ModListManage.LastCheckJson != null)
+            {
+                try
+                {
+                    var extra = ModListAnalyzer.FromCheckJson(ModListManage.LastCheckJson, working);
+                    if (extra != null) issues.AddRange(extra);
+                }
+                catch (Exception e) { Log.Warning("[modLang] could not read check issues: " + e.Message); }
+            }
+
+            if (ModListManage.LastItems != null)
+            {
+                try
+                {
+                    var extra = ModListAnalyzer.PackOutdated(ModListManage.LastItems, packIncluded, packInstalledUtc, working);
+                    if (extra != null) issues.AddRange(extra);
+                }
+                catch (Exception e) { Log.Warning("[modLang] could not read pack issues: " + e.Message); }
+            }
+
+            try { patchStates = ModListAnalyzer.PatchStates(installedPatches, ModListManage.LastPatches, working) ?? new Dictionary<string, MlPatchState>(); }
+            catch (Exception e) { Log.Warning("[modLang] could not read patch states: " + e.Message); patchStates = new Dictionary<string, MlPatchState>(); }
+
             try { flagged = ModListAnalyzer.Flagged(issues) ?? new HashSet<string>(); }
             catch { flagged = new HashSet<string>(); }
             foreach (var it in issues)
@@ -125,7 +186,8 @@ namespace ModlangCompanion
                 if (it == null) continue;
                 if (!string.IsNullOrEmpty(it.Id)) flagged.Add(OrderGuard.Norm(it.Id));
                 if (!string.IsNullOrEmpty(it.Other) &&
-                    (it.Kind == MlIssueKind.Incompatible || it.Kind == MlIssueKind.ServerIncompatible))
+                    (it.Kind == MlIssueKind.Incompatible || it.Kind == MlIssueKind.ServerIncompatible ||
+                     it.Kind == MlIssueKind.PatchClobber))
                     flagged.Add(OrderGuard.Norm(it.Other));
             }
 
@@ -134,7 +196,8 @@ namespace ModlangCompanion
             {
                 if (it == null) continue;
                 IndexIssue(it, it.Id);
-                if (it.Kind == MlIssueKind.Incompatible || it.Kind == MlIssueKind.ServerIncompatible)
+                if (it.Kind == MlIssueKind.Incompatible || it.Kind == MlIssueKind.ServerIncompatible ||
+                    it.Kind == MlIssueKind.PatchClobber)
                     IndexIssue(it, it.Other);
             }
 
@@ -170,6 +233,28 @@ namespace ModlangCompanion
                 return string.Compare(NameOf(a), NameOf(b), StringComparison.OrdinalIgnoreCase);
             });
             inactive = list;
+        }
+
+        int PatchCountOf(string id)
+        {
+            int pi, pa;
+            return TryPatchCounts(id, out pi, out pa) ? pi + pa : 0;
+        }
+
+        bool TryPatchCounts(string id, out int installedCount, out int availableCount)
+        {
+            installedCount = 0;
+            availableCount = 0;
+            try
+            {
+                if (patchStates == null) return false;
+                MlPatchState ps;
+                if (!patchStates.TryGetValue(id, out ps)) return false;
+                installedCount = ps.Installed;
+                availableCount = ps.Available;
+                return installedCount + availableCount > 0;
+            }
+            catch { return false; }
         }
 
         void UpdateLastApplyCache()
@@ -241,6 +326,13 @@ namespace ModlangCompanion
                     y += 22f;
                 }
 
+                if (bisect != null)
+                {
+                    float bh = bisect.AwaitingReport ? 62f : 30f;
+                    DrawBisectBanner(new Rect(x, y, w, bh));
+                    y += bh + 4f;
+                }
+
                 // 3. 도구 줄
                 y += 4f;
                 var tb = BuildToolbarButtons();
@@ -252,7 +344,7 @@ namespace ModlangCompanion
 
                 // 4. 아래쪽 예약
                 float bottomRowsH = 32f + 6f + 32f;
-                float issuesH = 120f;
+                float issuesH = 150f;
                 float bottomY = inRect.yMax - bottomRowsH;
                 float issuesY = bottomY - issuesH - 6f;
 
@@ -267,8 +359,8 @@ namespace ModlangCompanion
                 DrawPanel(new Rect(x, middleTop, leftW, middleH), true);
                 DrawPanel(new Rect(x + leftW + gap, middleTop, rightW, middleH), false);
 
-                // 6. 경고 칸
-                DrawIssues(new Rect(x, issuesY, w, issuesH));
+                // 6. 경고·정보 칸
+                DrawBottomArea(new Rect(x, issuesY, w, issuesH));
 
                 // 7. 아래 단추 두 줄
                 DrawBottomRow1(new Rect(x, bottomY, w, 32f));
@@ -304,6 +396,13 @@ namespace ModlangCompanion
             if (ModListManage.LastSort != null)
                 list.Add(new TbBtn(delegate { DoSortApply(); },
                     Str.T("ModlangMlSortApply", "정렬 제안 넣기", "Use sort suggestion"), true));
+
+            bool packOutdated = false;
+            foreach (var it in issues)
+                if (it != null && it.Kind == MlIssueKind.PackOutdated) { packOutdated = true; break; }
+            if (packOutdated)
+                list.Add(new TbBtn(delegate { Close(); PackInstaller.Start(); },
+                    Str.T("ModlangMlPackUpdate", "번역팩 갱신", "Update translation pack"), true));
 
             bool hasPack = installed.ContainsKey(OrderGuard.Norm(OwnMods.KoreanPackId));
             if (hasPack)
@@ -346,6 +445,8 @@ namespace ModlangCompanion
                     if ((k == MlFilterKind.NeedsKorean || k == MlFilterKind.HasKorean) &&
                         (korean == null || korean.Count == 0))
                         lbl += " " + Str.T("ModlangMlNeedInfo", "(modLang 정보 필요)", "(needs modLang info)");
+                    if (k == MlFilterKind.NeedsUpdate && ModListManage.LastItems == null)
+                        lbl += " " + Str.T("ModlangMlNeedInfo", "(modLang 정보 필요)", "(needs modLang info)");
                     var kk = k;
                     opts.Add(new FloatMenuOption(lbl, delegate { filter = kk; }));
                 }
@@ -381,6 +482,9 @@ namespace ModlangCompanion
                 case MlFilterKind.Official: return Str.T("ModlangMlFilter_Official", "본편·DLC", "Core & DLC");
                 case MlFilterKind.Modlang: return Str.T("ModlangMlFilter_Modlang", "modLang", "modLang");
                 case MlFilterKind.Local: return Str.T("ModlangMlFilter_Local", "로컬 모드", "Local mods");
+                case MlFilterKind.NeedsUpdate: return Str.T("ModlangMlFilter_NeedsUpdate", "번역팩 갱신 필요", "Pack update available");
+                case MlFilterKind.No17: return Str.T("ModlangMlFilter_No17", "1.7 지원 선언 없음", "No 1.7 support declared");
+                case MlFilterKind.HasPatch: return Str.T("ModlangMlFilter_HasPatch", "호환 패치 있음", "Has compat patches");
             }
             return k.ToString();
         }
@@ -390,6 +494,9 @@ namespace ModlangCompanion
             ModListManage.FetchInfo(new List<string>(working), delegate
             {
                 try { korean = ModListManage.KoreanRows(); } catch { }
+                try { packIncluded = PackInstaller.InstalledIncluded() ?? new List<string>(); } catch { packIncluded = new List<string>(); }
+                packInstalledUtc = ModListManage.PackInstalledUtc();
+                installedPatches = ModListManage.InstalledPatches();
                 Recompute();
             });
         }
@@ -532,8 +639,9 @@ namespace ModlangCompanion
             }
 
             const float koreanW = 110f;
+            const float patchW = 60f;
             const float issueW = 20f;
-            float nameW = avail - koreanW - issueW - 4f;
+            float nameW = avail - koreanW - patchW - issueW - 4f;
             if (nameW < 40f) nameW = 40f;
 
             string nm = NameOf(id);
@@ -554,7 +662,19 @@ namespace ModlangCompanion
                 GUI.color = Color.white;
             }
 
-            Rect ir = new Rect(cx + koreanW, r.y + 2f, issueW, 20f);
+            Rect pr = new Rect(cx + koreanW, r.y + 3f, patchW, 20f);
+            int pi, pa;
+            if (TryPatchCounts(id, out pi, out pa))
+            {
+                GUI.color = Color.grey;
+                Widgets.Label(pr, Str.T("ModlangMlPatchTag", "패치 {0}", "Patch {0}", pi + pa));
+                GUI.color = Color.white;
+                TooltipHandler.TipRegion(pr, Str.T("ModlangMlPatchTip",
+                    "설치됨 {0} · 받을 수 있음 {1}",
+                    "Installed {0} · available {1}", pi, pa));
+            }
+
+            Rect ir = new Rect(cx + koreanW + patchW, r.y + 2f, issueW, 20f);
             List<MlIssue> mine;
             if (issuesById != null && issuesById.TryGetValue(id, out mine) && mine != null && mine.Count > 0)
             {
@@ -713,6 +833,179 @@ namespace ModlangCompanion
 
         // ---- 경고 칸 ----
 
+        void DrawBottomArea(Rect r)
+        {
+            const float gap = 8f;
+            float leftW = (r.width - gap) * 0.58f;
+            float rightW = r.width - gap - leftW;
+            DrawIssues(new Rect(r.x, r.y, leftW, r.height));
+            DrawInfoPanel(new Rect(r.x + leftW + gap, r.y, rightW, r.height));
+        }
+
+        void DrawInfoPanel(Rect r)
+        {
+            Widgets.DrawMenuSection(r);
+            Rect inner = r.ContractedBy(6f);
+
+            if (string.IsNullOrEmpty(selected))
+            {
+                GUI.color = Color.grey;
+                Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
+                    Str.T("ModlangMlInfoNone",
+                        "모드를 고르면 정보가 여기 나옵니다",
+                        "Select a mod to see its details"));
+                GUI.color = Color.white;
+                return;
+            }
+
+            if (infoCacheId != selected)
+            {
+                infoCacheId = selected;
+                infoCache = null;
+                try { infoCache = ModListManage.Info(selected); } catch { infoCache = null; }
+            }
+
+            float y = inner.y;
+            const float prevW = 96f;
+            const float prevH = 54f;
+            bool hasPreview = false;
+            if (infoCache != null && infoCache.Preview != null)
+            {
+                try
+                {
+                    GUI.DrawTexture(new Rect(inner.x, y, prevW, prevH), infoCache.Preview, ScaleMode.ScaleToFit);
+                    hasPreview = true;
+                }
+                catch { hasPreview = false; }
+            }
+
+            float tx = hasPreview ? inner.x + prevW + 8f : inner.x;
+            float tw = inner.xMax - tx;
+            float ty = y;
+
+            string nm = infoCache != null ? infoCache.Name : NameOf(selected);
+            Text.WordWrap = false;
+            Widgets.Label(new Rect(tx, ty, tw, 22f), Truncate(nm ?? "", tw));
+            Text.WordWrap = true;
+            ty += 20f;
+
+            GUI.color = Color.grey;
+            Widgets.Label(new Rect(tx, ty, tw, 18f), infoCache != null ? (infoCache.Id ?? "") : (selected ?? ""));
+            GUI.color = Color.white;
+            ty += 18f;
+
+            if (infoCache != null && !string.IsNullOrEmpty(infoCache.Authors))
+            {
+                Widgets.Label(new Rect(tx, ty, tw, 18f),
+                    Str.T("ModlangMlInfoAuthors", "만든 이: {0}", "By: {0}", infoCache.Authors));
+                ty += 18f;
+            }
+
+            string versions = (infoCache != null && infoCache.Versions != null && infoCache.Versions.Count > 0)
+                ? string.Join(", ", infoCache.Versions.ToArray()) : null;
+            Widgets.Label(new Rect(tx, ty, tw, 18f), string.IsNullOrEmpty(versions)
+                ? Str.T("ModlangMlInfoNoVersions", "선언 없음", "not declared")
+                : Str.T("ModlangMlInfoVersions", "지원 버전: {0}", "Supported: {0}", versions));
+            ty += 18f;
+
+            CheckRow row = null;
+            bool hasKoreanRow = korean != null && korean.TryGetValue(selected, out row) && row != null;
+            if (hasKoreanRow)
+            {
+                string ktxt = ("ModlangCheckKind_" + row.Kind).Translate().ToString();
+                if (!string.IsNullOrEmpty(row.Reason)) ktxt += " — " + row.Reason;
+                Widgets.Label(new Rect(tx, ty, tw, 18f),
+                    Str.T("ModlangMlInfoKorean", "한국어: {0}", "Korean: {0}", ktxt));
+                ty += 18f;
+            }
+
+            int pi, pa;
+            if (TryPatchCounts(selected, out pi, out pa))
+            {
+                Widgets.Label(new Rect(tx, ty, tw, 18f),
+                    Str.T("ModlangMlPatchTip", "설치됨 {0} · 받을 수 있음 {1}", "Installed {0} · available {1}", pi, pa));
+                ty += 18f;
+            }
+
+            if (hasPreview && ty < y + prevH) ty = y + prevH;
+            ty += 2f;
+
+            const float bh = 24f;
+            const float bw = 110f;
+            float by = inner.yMax - bh;
+            float bx = inner.xMax;
+            if (hasKoreanRow && !string.IsNullOrEmpty(row.Slug) && !row.Adult)
+            {
+                bx -= bw;
+                if (Widgets.ButtonText(new Rect(bx, by, bw, bh), Str.T("ModlangMlInfoSite", "modLang 사이트", "modLang site")))
+                {
+                    try { ModlangLinks.Open(ModlangLinks.SlugPath(row.Slug)); } catch { }
+                }
+                bx -= 6f;
+            }
+            if (infoCache != null && !string.IsNullOrEmpty(infoCache.WorkshopId))
+            {
+                bx -= bw;
+                if (Widgets.ButtonText(new Rect(bx, by, bw, bh), Str.T("ModlangMlInfoWorkshop", "창작마당", "Workshop")))
+                {
+                    try { Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=" + infoCache.WorkshopId); } catch { }
+                }
+                bx -= 6f;
+            }
+
+            if (infoCache != null && !string.IsNullOrEmpty(infoCache.Description))
+            {
+                float dh = by - 4f - ty;
+                if (dh > 20f)
+                {
+                    string desc = infoCache.Description;
+                    if (desc.Length > 300) desc = desc.Substring(0, 300) + "…";
+                    GUI.color = Color.grey;
+                    Text.WordWrap = true;
+                    Widgets.Label(new Rect(inner.x, ty, inner.width, dh), desc);
+                    GUI.color = Color.white;
+                }
+            }
+        }
+
+        void DrawBisectBanner(Rect r)
+        {
+            if (bisect == null) return;
+            Widgets.DrawMenuSection(r);
+            Rect inner = r.ContractedBy(4f);
+
+            if (bisect.AwaitingReport)
+            {
+                GUI.color = WarnColor;
+                Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f), Str.T("ModlangMlBisectBanner",
+                    "반씩 끄기 {0}단계 — 후보 {1}개 중 {2}개를 꺼 둔 상태입니다. 다시 시작한 게임에서 문제가 그대로였나요?",
+                    "Halving step {0} — {2} of {1} candidates are off. Was the problem still there after the restart?",
+                    bisect.Step, bisect.Suspects != null ? bisect.Suspects.Count : 0,
+                    bisect.Disabled != null ? bisect.Disabled.Count : 0));
+                GUI.color = Color.white;
+
+                float by = inner.y + 26f;
+                const float bh = 26f;
+                float bx = inner.x;
+                if (Widgets.ButtonText(new Rect(bx, by, 150f, bh), Str.T("ModlangMlBisectStill", "그대로 있음", "Still there")))
+                    OnBisectReport(true);
+                bx += 156f;
+                if (Widgets.ButtonText(new Rect(bx, by, 150f, bh), Str.T("ModlangMlBisectGone", "사라짐", "Gone")))
+                    OnBisectReport(false);
+                bx += 156f;
+                if (Widgets.ButtonText(new Rect(bx, by, 220f, bh), Str.T("ModlangMlBisectStop", "그만두고 원래 목록으로", "Stop and restore")))
+                    FinishBisect(true, null);
+            }
+            else if (bisect.Done)
+            {
+                Widgets.Label(new Rect(inner.x, inner.y, inner.width - 130f, 22f),
+                    Str.T("ModlangMlBisectDone", "문제 모드 찾기가 끝났습니다.", "The problem-mod search is done."));
+                if (Widgets.ButtonText(new Rect(inner.xMax - 120f, inner.y, 120f, 22f),
+                        Str.T("ModlangMlBisectShow", "결과 보기", "Show result")))
+                    ShowBisectResult();
+            }
+        }
+
         void DrawIssues(Rect r)
         {
             Widgets.DrawMenuSection(r);
@@ -809,6 +1102,27 @@ namespace ModlangCompanion
                     return Str.T("ModlangMlIssue_ServerCycle",
                         "[modLang] 「{0}」은(는) 순환 순서 규칙에 걸려 있습니다(→ 「{1}」).",
                         "[modLang] \"{0}\" is in a load-order cycle (→ \"{1}\").", n0, n1);
+                case MlIssueKind.Ready17:
+                    {
+                        string r17;
+                        try { r17 = i.Other != null ? i.Other.Translate(NameOf(i.Id)).ToString() : n0; }
+                        catch { r17 = i.Other ?? n0; }
+                        return Str.T("ModlangMlIssue_Ready17",
+                            "[modLang] 1.7: 「{0}」 — {1}",
+                            "[modLang] 1.7: \"{0}\" — {1}", n0, r17);
+                    }
+                case MlIssueKind.PatchClobber:
+                    return Str.T("ModlangMlIssue_PatchClobber",
+                        "[modLang] 「{0}」와(과) 「{1}」의 XML 패치가 같은 곳을 고칩니다(나중에 실린 쪽이 이김 — 참고).",
+                        "[modLang] \"{0}\" and \"{1}\" patch the same XML (the later one wins — for reference).", n0, n1);
+                case MlIssueKind.CeExistingPatch:
+                    return Str.T("ModlangMlIssue_CeExistingPatch",
+                        "[modLang] 「{0}」용 CE 호환 패치가 창작마당에 있습니다: {1}",
+                        "[modLang] A CE compatibility patch for \"{0}\" exists on the Workshop: {1}", n0, i.Other);
+                case MlIssueKind.PackOutdated:
+                    return Str.T("ModlangMlIssue_PackOutdated",
+                        "[modLang] 「{0}」의 번역이 설치된 번역팩보다 새로워졌습니다([번역팩 갱신]으로 받기).",
+                        "[modLang] \"{0}\" has a newer translation than your installed pack (use Update translation pack).", n0);
             }
             return "";
         }
@@ -883,9 +1197,9 @@ namespace ModlangCompanion
                 Str.T("ModlangMlSave", "현재 작업 목록 저장…", "Save working list…"),
                 delegate
                 {
-                    Find.WindowStack.Add(new Dialog_ModlangListName(delegate(string name)
+                    Find.WindowStack.Add(new Dialog_ModlangListName(delegate(string name, string note)
                     {
-                        string path = ModListManage.SaveNamed(name, new List<string>(working));
+                        string path = ModListManage.SaveNamed(name, new List<string>(working), note);
                         if (path != null)
                             Messages.Message(Str.T("ModlangMlSaved",
                                 "목록 「{0}」을(를) 저장했습니다.", "Saved the list \"{0}\".", name),
@@ -912,8 +1226,78 @@ namespace ModlangCompanion
             opts.Add(new FloatMenuOption(
                 Str.T("ModlangMlDeleteList", "내 목록 지우기...", "Delete my list..."),
                 delegate { ShowDeleteMenu(); }));
+            opts.Add(new FloatMenuOption(
+                Str.T("ModlangMlCompare", "비교...", "Compare..."),
+                delegate { ShowCompareSources(); }));
 
             Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        void ShowCompareSources()
+        {
+            List<MlSource> srcs = null;
+            try { srcs = ModListManage.Sources(); } catch { }
+
+            var opts = new List<FloatMenuOption>();
+            if (srcs == null || srcs.Count == 0)
+            {
+                opts.Add(new FloatMenuOption(
+                    Str.T("ModlangMlNoSources", "불러올 목록이 없습니다", "No lists found"), null));
+            }
+            else
+            {
+                foreach (var s in srcs)
+                {
+                    var ss = s;
+                    string lbl = "[" + SrcLabel(ss.Kind) + "] " + ss.Label;
+                    opts.Add(new FloatMenuOption(lbl, delegate { DoCompare(ss); }));
+                }
+            }
+            Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        void DoCompare(MlSource s)
+        {
+            var p = ModListManage.Read(s.Path);
+            if (p == null || p.Format == null)
+            {
+                Messages.Message(Str.T("ModlangMlReadFailed",
+                    "목록을 읽지 못했습니다(알아볼 수 없는 형식).",
+                    "Could not read the list (unrecognized format)."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            MlDiff d;
+            try { d = ModListDiff.Compare(working, p.Ids); }
+            catch (Exception e) { Log.Warning("[modLang] could not compare lists: " + e.Message); return; }
+            if (d == null) return;
+
+            if (d.Same)
+            {
+                Find.WindowStack.Add(new Dialog_MessageBox(Str.T("ModlangMlDiffSame",
+                    "작업 목록과 같습니다.", "Same as the working list.")));
+                return;
+            }
+
+            var sb = new StringBuilder();
+            sb.Append(Str.T("ModlangMlDiffHead", "작업 목록 ↔ 「{0}」", "Working list ↔ \"{0}\"", s.Label));
+            AppendDiffLine(sb, "ModlangMlDiffOnlyA", "작업 목록에만 {0}개: {1}", "Only in working list ({0}): {1}", d.OnlyA);
+            AppendDiffLine(sb, "ModlangMlDiffOnlyB", "그 목록에만 {0}개: {1}", "Only in that list ({0}): {1}", d.OnlyB);
+            AppendDiffLine(sb, "ModlangMlDiffMoved", "자리가 다른 모드 {0}개: {1}", "Different position ({0}): {1}", d.Moved);
+            Find.WindowStack.Add(new Dialog_MessageBox(sb.ToString()));
+        }
+
+        void AppendDiffLine(StringBuilder sb, string key, string ko, string en, List<string> ids)
+        {
+            if (ids == null || ids.Count == 0) return;
+            var names = new List<string>();
+            int n = Mathf.Min(15, ids.Count);
+            for (int i = 0; i < n; i++) names.Add(NameOf(ids[i]));
+            string joined = string.Join(", ", names.ToArray());
+            if (ids.Count > 15) joined += " …";
+            sb.Append("\n");
+            sb.Append(Str.T(key, ko, en, ids.Count, joined));
         }
 
         void ShowSourcesMenu(bool merge)
@@ -1034,10 +1418,13 @@ namespace ModlangCompanion
                 working = ModListEdit.Clean(working);
             }
 
+            string noteSuffix = string.IsNullOrEmpty(p.Note)
+                ? ""
+                : "\n" + Str.T("ModlangMlNoteShown", "메모: {0}", "Note: {0}", p.Note);
             Messages.Message(Str.T("ModlangMlLoaded",
                 "목록을 작업 목록에 넣었습니다. 설치되지 않은 모드 {0}개는 뺐습니다. [적용]을 눌러야 바뀝니다.",
                 "Loaded into the working list. {0} mod(s) not installed were left out. Press [Apply] to use it.",
-                missing),
+                missing) + noteSuffix,
                 MessageTypeDefOf.NeutralEvent, false);
             Recompute();
         }
@@ -1097,13 +1484,311 @@ namespace ModlangCompanion
                 delegate { LogClient.Start(); }));
             opts.Add(new FloatMenuOption(Str.T("ModlangMlOpenCompat", "호환 패치 받기", "Get compatibility patches"),
                 delegate { CompatPatchInstaller.Start(); }));
+            opts.Add(new FloatMenuOption(Str.T("ModlangMlCombos", "검증된 조합 불러오기...", "Load a verified combination..."),
+                delegate { ShowCombos(); }));
+            opts.Add(new FloatMenuOption(Str.T("ModlangMlBisect", "문제 모드 찾기(반씩 끄기)...", "Find a problem mod (halving)..."),
+                delegate { StartBisect(); }));
             Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        void ShowCombos()
+        {
+            ModListManage.FetchCombos(delegate
+            {
+                var list = ModListManage.LastCombos;
+                if (list == null || list.Count == 0)
+                {
+                    var none = new List<FloatMenuOption>();
+                    none.Add(new FloatMenuOption(
+                        Str.T("ModlangMlCombosNone", "공개된 검증 조합이 없습니다", "No verified combinations published"), null));
+                    Find.WindowStack.Add(new FloatMenu(none));
+                    return;
+                }
+
+                var opts = new List<FloatMenuOption>();
+                foreach (var c in list)
+                {
+                    if (c == null) continue;
+                    var cc = c;
+                    string lbl = (cc.Name ?? "") + " — " +
+                        (cc.Ok
+                            ? Str.T("ModlangMlComboOk", "오류 0건", "0 errors")
+                            : Str.T("ModlangMlComboBad", "문제 {0}건", "{0} problem(s)", cc.Errors));
+                    if (cc.CheckedAt != null && cc.CheckedAt.Length >= 10)
+                        lbl += " · " + cc.CheckedAt.Substring(0, 10);
+                    opts.Add(new FloatMenuOption(lbl, delegate { ApplyCombo(cc); }));
+                }
+                Find.WindowStack.Add(new FloatMenu(opts));
+            });
+        }
+
+        void ApplyCombo(MlCombo c)
+        {
+            if (c == null || c.Members == null) return;
+
+            var installedMembers = new List<string>();
+            var missing = new List<string>();
+            foreach (var id in c.Members)
+            {
+                string n = OrderGuard.Norm(id);
+                if (string.IsNullOrEmpty(n)) continue;
+                if (installed.ContainsKey(n)) installedMembers.Add(n);
+                else missing.Add(id);
+            }
+
+            try
+            {
+                working = ModListEdit.Merge(working, installedMembers);
+                working = ModListEdit.Clean(working);
+            }
+            catch (Exception e) { Log.Warning("[modLang] could not merge the combo: " + e.Message); }
+            Recompute();
+
+            var names = new List<string>();
+            int n2 = Mathf.Min(10, missing.Count);
+            for (int i = 0; i < n2; i++) names.Add(NameOf(missing[i]));
+            Messages.Message(Str.T("ModlangMlComboMerged",
+                "「{0}」 조합을 작업 목록에 합쳤습니다. 설치되지 않은 모드 {1}개: {2}",
+                "Merged \"{0}\" into the working list. Not installed ({1}): {2}",
+                c.Name ?? "", missing.Count, string.Join(", ", names.ToArray())),
+                MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        // ---- 반씩 끄기 ----
+
+        void StartBisect()
+        {
+            if (bisect != null)
+            {
+                Messages.Message(Str.T("ModlangMlBisectBusy",
+                    "반씩 끄기가 진행 중입니다. 끝내거나 그만둔 뒤에 쓰세요.",
+                    "A halving search is in progress. Finish or stop it first."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (manager != null)
+            {
+                Messages.Message(Str.T("ModlangMlBisectManager",
+                    "다른 모드 관리 도구가 켜져 있어 쓸 수 없습니다.",
+                    "Not available while another mod manager is active."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            string why;
+            if (!ModListManage.CanApplyNow(out why))
+            {
+                Messages.Message(why ?? "", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (Dirty)
+            {
+                Messages.Message(Str.T("ModlangMlBisectDirty",
+                    "먼저 편집을 적용하거나 되돌리세요.",
+                    "Apply or revert your edits first."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            int cand = 0;
+            foreach (var id in original)
+                if (ModListManage.IsBisectCandidate(id)) cand++;
+            int steps = (int)Math.Ceiling(Math.Log(Math.Max(cand, 1), 2)) + 1;
+
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                Str.T("ModlangMlBisectIntro",
+                    "문제를 일으키는 모드를 반씩 꺼 가며 찾습니다. 단계마다 목록을 바꾸고(매번 백업) 게임을 다시 시작합니다. 다시 시작한 뒤 문제가 그대로인지 확인하고 이 창에서 알려 주세요. 본편·DLC·Harmony·modLang 모드는 끄지 않습니다. 후보 {0}개, 약 {1}단계.",
+                    "Finds the problem mod by turning mods off in halves. Each step changes the list (backed up every time) and restarts the game. After the restart, check whether the problem is still there and tell this window. Core, DLC, Harmony and modLang mods stay on. {0} candidates, about {1} steps.",
+                    cand, steps),
+                Str.T("ModlangMlBisectStart", "시작", "Start"),
+                delegate
+                {
+                    ModBisect b = null;
+                    try
+                    {
+                        b = ModBisect.Start(original, ModListManage.IsBisectCandidate,
+                            ModListBackups.Write("bisect-start"));
+                    }
+                    catch (Exception e) { Log.Warning("[modLang] could not start bisect: " + e.Message); }
+
+                    if (b == null || b.Done)
+                    {
+                        Messages.Message(Str.T("ModlangMlBisectNoCandidates",
+                            "끌 수 있는 후보 모드가 없습니다.",
+                            "No candidate mods to turn off."),
+                            MessageTypeDefOf.RejectInput, false);
+                        return;
+                    }
+                    DoBisectStep(b);
+                },
+                Str.T("ModlangClose", "닫기", "Close"), null));
+        }
+
+        void DoBisectStep(ModBisect b)
+        {
+            if (b == null) return;
+
+            List<string> order = null;
+            try { order = b.NextOrder(ModListManage.DepsOf(installed)); }
+            catch (Exception e) { Log.Warning("[modLang] could not compute the bisect order: " + e.Message); }
+            if (order == null) { ModListManage.ClearBisect(); bisect = null; return; }
+
+            bisect = b;
+            ModListManage.SaveBisect(b);
+
+            string err;
+            bool ok;
+            try { ok = ModListManage.ApplyRaw(order, "bisect", out err); }
+            catch (Exception e) { Log.Warning("[modLang] could not apply the bisect order: " + e.Message); ok = false; err = "exception"; }
+
+            if (ok)
+            {
+                Close(false);
+                Dialog_ModlangRestart.Show(Str.T("ModlangMlBisectApplied",
+                    "{0}단계: 모드 {1}개를 껐습니다. 게임을 다시 시작해 문제가 그대로인지 확인한 뒤 이 창(모드 목록)에서 결과를 알려 주세요.",
+                    "Step {0}: turned off {1} mod(s). Restart the game, check whether the problem is still there, then report it in this window (Mod list).",
+                    b.Step, b.Disabled != null ? b.Disabled.Count : 0));
+            }
+            else
+            {
+                ModListManage.ClearBisect();
+                bisect = null;
+                Messages.Message(Str.T("ModlangMlApplyFailed",
+                    "적용하지 못했습니다({0}). 목록은 바뀌지 않았습니다.",
+                    "Could not apply ({0}). The list was not changed.", err ?? ""),
+                    MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        void OnBisectReport(bool problemStill)
+        {
+            if (bisect == null) return;
+            try { bisect.Report(problemStill); }
+            catch (Exception e) { Log.Warning("[modLang] could not report bisect: " + e.Message); }
+            ModListManage.SaveBisect(bisect);
+            if (bisect.Done) ShowBisectResult();
+            else DoBisectStep(bisect);
+        }
+
+        void ShowBisectResult()
+        {
+            if (bisect == null) return;
+            string c = bisect.Culprit;
+            string text = c != null
+                ? Str.T("ModlangMlBisectFound",
+                    "원인으로 보이는 모드: 「{0}」 ({1}). 원래 목록으로 되돌린 뒤 이 모드를 끄거나 [오류 로그 분석]으로 확인하세요.",
+                    "Likely cause: \"{0}\" ({1}). Restore the original list, then turn this mod off or check it with Analyze error log.",
+                    NameOf(c), c)
+                : Str.T("ModlangMlBisectNotFound",
+                    "후보 모드를 다 꺼도 문제가 남았습니다. 원인은 본편·DLC·Harmony·modLang 모드나 설정 쪽일 수 있습니다.",
+                    "The problem remained with all candidates off. The cause may be Core, DLC, Harmony, a modLang mod or settings.");
+
+            if (c != null)
+            {
+                Find.WindowStack.Add(new Dialog_MessageBox(text,
+                    Str.T("ModlangMlBisectRestore", "원래 목록으로 되돌리기", "Restore original list"),
+                    delegate { FinishBisect(true, null); },
+                    Str.T("ModlangMlBisectRestoreWithout", "이 모드만 빼고 되돌리기", "Restore without this mod"),
+                    delegate { FinishBisect(true, c); },
+                    null, false));
+            }
+            else
+            {
+                Find.WindowStack.Add(new Dialog_MessageBox(text,
+                    Str.T("ModlangMlBisectRestore", "원래 목록으로 되돌리기", "Restore original list"),
+                    delegate { FinishBisect(true, null); },
+                    Str.T("ModlangMlBisectEndKeep", "끝내기(지금 목록 그대로)", "End (keep current list)"),
+                    delegate { FinishBisect(false, null); }));
+            }
+        }
+
+        void FinishBisect(bool restore, string without)
+        {
+            if (bisect == null) return;
+            var order = new List<string>(bisect.Original != null ? bisect.Original : new List<string>());
+            if (without != null) order.Remove(without);
+
+            if (!restore)
+            {
+                ModListManage.ClearBisect();
+                bisect = null;
+                return;
+            }
+
+            string err;
+            bool ok;
+            try { ok = ModListManage.ApplyRaw(order, "bisect-end", out err); }
+            catch (Exception e) { Log.Warning("[modLang] could not restore the bisect order: " + e.Message); ok = false; err = "exception"; }
+
+            if (ok)
+            {
+                // 되돌리기에 성공한 뒤에만 상태를 지운다(실패하면 다시 시도할 수 있게 남긴다).
+                ModListManage.ClearBisect();
+                bisect = null;
+                Close(false);
+                Dialog_ModlangRestart.Show(Str.T("ModlangMlBisectRestored",
+                    "반씩 끄기를 끝내고 목록을 되돌렸습니다(모드 {0}개). 게임을 다시 시작해야 적용됩니다.",
+                    "Finished the halving search and restored the list ({0} mods). Restart the game to apply it.",
+                    order.Count));
+            }
+            else
+            {
+                Messages.Message(Str.T("ModlangMlApplyFailed",
+                    "적용하지 못했습니다({0}). 목록은 바뀌지 않았습니다.",
+                    "Could not apply ({0}). The list was not changed.", err ?? ""),
+                    MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        // ---- 의심 모드 끄기 (로그 분석 결과에서) ----
+
+        public static void OpenDisabling(IEnumerable<string> ids)
+        {
+            if (ids == null) return;
+
+            var w = new Dialog_ModlangModList();
+            var off = new List<string>();
+            try
+            {
+                off = ModListEdit.DisableMany(w.working, ids, delegate(string id)
+                {
+                    return OwnMods.IsOwn(id) || OwnMods.IsOfficial(id) || OrderGuard.Norm(id) == "brrainz.harmony";
+                });
+            }
+            catch (Exception e) { Log.Warning("[modLang] could not disable the suspects: " + e.Message); }
+            w.Recompute();
+            Find.WindowStack.Add(w);
+
+            if (off == null || off.Count == 0)
+            {
+                Messages.Message(Str.T("ModlangMlLogNothing",
+                    "끌 의심 모드가 목록에 없습니다.",
+                    "None of the suspected mods are in the list."),
+                    MessageTypeDefOf.NeutralEvent, false);
+                return;
+            }
+
+            var names = new List<string>();
+            int n = Mathf.Min(10, off.Count);
+            for (int i = 0; i < n; i++) names.Add(w.NameOf(off[i]));
+            Messages.Message(Str.T("ModlangMlLogDisabled",
+                "의심 모드 {0}개를 작업 목록에서 껐습니다(아직 적용 안 함): {1}",
+                "Turned off {0} suspected mod(s) in the working list (not applied yet): {1}",
+                off.Count, string.Join(", ", names.ToArray())),
+                MessageTypeDefOf.NeutralEvent, false);
         }
 
         // ---- 적용 / 닫기 ----
 
         void DoApply()
         {
+            if (bisect != null)
+            {
+                Messages.Message(Str.T("ModlangMlBisectBusy",
+                    "반씩 끄기가 진행 중입니다. 끝내거나 그만둔 뒤에 쓰세요.",
+                    "A halving search is in progress. Finish or stop it first."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
             if (manager != null)
             {
                 string txt = Str.T("ModlangMlApplyManager",
@@ -1198,6 +1883,14 @@ namespace ModlangCompanion
 
         void DoUndoLast()
         {
+            if (bisect != null)
+            {
+                Messages.Message(Str.T("ModlangMlBisectBusy",
+                    "반씩 끄기가 진행 중입니다. 끝내거나 그만둔 뒤에 쓰세요.",
+                    "A halving search is in progress. Finish or stop it first."),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
             Find.WindowStack.Add(new Dialog_MessageBox(
                 Str.T("ModlangMlUndoConfirm",
                     "이 창에서 마지막으로 적용하기 전 목록으로 되돌릴까요?",
@@ -1323,14 +2016,16 @@ namespace ModlangCompanion
     /// 이름 붙인 목록 저장 창. Enter 로도 저장(파일 쓰기 자체는 위험하지 않음).
     public class Dialog_ModlangListName : Window
     {
-        readonly Action<string> onSave;
+        readonly Action<string, string> onSave;
         string text;
+        string note;
         bool focused;
 
-        public Dialog_ModlangListName(Action<string> onSave, string initial)
+        public Dialog_ModlangListName(Action<string, string> onSave, string initial)
         {
             this.onSave = onSave;
             text = initial ?? "";
+            note = "";
             closeOnAccept = false;
             closeOnCancel = true;
             doCloseX = true;
@@ -1338,7 +2033,7 @@ namespace ModlangCompanion
             forcePause = true;
         }
 
-        public override Vector2 InitialSize { get { return new Vector2(460f, 190f); } }
+        public override Vector2 InitialSize { get { return new Vector2(460f, 290f); } }
 
         public override void OnAcceptKeyPressed() { DoSave(); }
 
@@ -1355,12 +2050,17 @@ namespace ModlangCompanion
                 string newText = Widgets.TextField(new Rect(0f, 26f, inRect.width, 30f), text ?? "");
                 if (newText != text) text = newText;
 
+                Widgets.Label(new Rect(0f, 62f, inRect.width, 22f),
+                    Str.T("ModlangMlNotePrompt", "메모(선택)", "Note (optional)"));
+                string newNote = Widgets.TextArea(new Rect(0f, 88f, inRect.width, 60f), note ?? "");
+                if (newNote != note) note = newNote;
+
                 string safe = null;
                 try { safe = NamedModLists.SafeName(text); } catch { }
                 if (string.IsNullOrEmpty(safe))
                 {
                     GUI.color = Color.grey;
-                    Widgets.Label(new Rect(0f, 60f, inRect.width, 22f),
+                    Widgets.Label(new Rect(0f, 150f, inRect.width, 22f),
                         Str.T("ModlangMlNameInvalid", "이름을 입력하세요", "Enter a name"));
                     GUI.color = Color.white;
                 }
@@ -1408,8 +2108,29 @@ namespace ModlangCompanion
 
         void DoSaveNow()
         {
-            if (onSave != null) onSave(text);
+            if (onSave != null) onSave(text, note);
             Close();
+        }
+    }
+
+    /// 게임 시작 후 반씩 끄기가 진행 중이면 한 번 알린다.
+    [StaticConstructorOnStartup]
+    public static class ModlangBisectNotice
+    {
+        static ModlangBisectNotice()
+        {
+            LongEventHandler.ExecuteWhenFinished(delegate
+            {
+                try
+                {
+                    if (ModListManage.LoadBisect() != null)
+                        Messages.Message(Str.T("ModlangMlBisectReminder",
+                            "modLang: 문제 모드 찾기(반씩 끄기)가 진행 중입니다. 설정 → modLang → 모드 목록에서 결과를 알려 주세요.",
+                            "modLang: a problem-mod search (halving) is in progress. Report the result in Settings → modLang → Mod list."),
+                            MessageTypeDefOf.CautionInput, false);
+                }
+                catch { }
+            });
         }
     }
 }

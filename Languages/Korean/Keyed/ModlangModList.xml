@@ -16,6 +16,9 @@
   <ModlangMlFilter_Official>본편·DLC</ModlangMlFilter_Official>
   <ModlangMlFilter_Modlang>modLang</ModlangMlFilter_Modlang>
   <ModlangMlFilter_Local>로컬 모드</ModlangMlFilter_Local>
+  <ModlangMlFilter_NeedsUpdate>번역팩 갱신 필요</ModlangMlFilter_NeedsUpdate>
+  <ModlangMlFilter_No17>1.7 지원 선언 없음</ModlangMlFilter_No17>
+  <ModlangMlFilter_HasPatch>호환 패치 있음</ModlangMlFilter_HasPatch>
   <ModlangMlNeedInfo>(modLang 정보 필요)</ModlangMlNeedInfo>
   <ModlangMlFetch>modLang 정보 받기</ModlangMlFetch>
   <ModlangMlFetching>받는 중…</ModlangMlFetching>
@@ -25,6 +28,7 @@
   <ModlangMlSortDone>정렬 제안을 작업 목록에 넣었습니다. [적용]을 눌러야 바뀝니다.</ModlangMlSortDone>
   <ModlangMlPackPlace>한국어 팩 알맞은 자리에</ModlangMlPackPlace>
   <ModlangMlPackGet>번역팩 받기</ModlangMlPackGet>
+  <ModlangMlPackUpdate>번역팩 갱신</ModlangMlPackUpdate>
   <ModlangMlInactive>꺼진 모드 {0}</ModlangMlInactive>
   <ModlangMlActive>켜진 모드 {0} — 순서대로</ModlangMlActive>
   <ModlangMlKeysTip>↑↓ 선택 · Ctrl+↑↓ 옮기기 · Ctrl+Home/End 맨 위/아래 · Delete 끄기 · Insert 켜기</ModlangMlKeysTip>
@@ -44,6 +48,10 @@
   <ModlangMlIssue_ServerMissingDependency>[modLang] 「{0}」은(는) 「{1}」이(가) 필요합니다.</ModlangMlIssue_ServerMissingDependency>
   <ModlangMlIssue_ServerUnsupported>[modLang] 「{0}」은(는) 1.6 지원이 확인되지 않았습니다.</ModlangMlIssue_ServerUnsupported>
   <ModlangMlIssue_ServerCycle>[modLang] 「{0}」은(는) 순환 순서 규칙에 걸려 있습니다(→ 「{1}」).</ModlangMlIssue_ServerCycle>
+  <ModlangMlIssue_Ready17>[modLang] 1.7: 「{0}」 — {1}</ModlangMlIssue_Ready17>
+  <ModlangMlIssue_PatchClobber>[modLang] 「{0}」와(과) 「{1}」의 XML 패치가 같은 곳을 고칩니다(나중에 실린 쪽이 이김 — 참고).</ModlangMlIssue_PatchClobber>
+  <ModlangMlIssue_CeExistingPatch>[modLang] 「{0}」용 CE 호환 패치가 창작마당에 있습니다: {1}</ModlangMlIssue_CeExistingPatch>
+  <ModlangMlIssue_PackOutdated>[modLang] 「{0}」의 번역이 설치된 번역팩보다 새로워졌습니다([번역팩 갱신]으로 받기).</ModlangMlIssue_PackOutdated>
   <ModlangMlLists>목록...</ModlangMlLists>
   <ModlangMlSave>현재 작업 목록 저장…</ModlangMlSave>
   <ModlangMlLoadReplace>불러오기 — 바꾸기...</ModlangMlLoadReplace>
@@ -61,6 +69,14 @@
   <ModlangMlNoSources>불러올 목록이 없습니다</ModlangMlNoSources>
   <ModlangMlReadFailed>목록을 읽지 못했습니다(알아볼 수 없는 형식).</ModlangMlReadFailed>
   <ModlangMlLoaded>목록을 작업 목록에 넣었습니다. 설치되지 않은 모드 {0}개는 뺐습니다. [적용]을 눌러야 바뀝니다.</ModlangMlLoaded>
+  <ModlangMlCompare>비교...</ModlangMlCompare>
+  <ModlangMlNotePrompt>메모(선택)</ModlangMlNotePrompt>
+  <ModlangMlNoteShown>메모: {0}</ModlangMlNoteShown>
+  <ModlangMlDiffSame>작업 목록과 같습니다.</ModlangMlDiffSame>
+  <ModlangMlDiffHead>작업 목록 ↔ 「{0}」</ModlangMlDiffHead>
+  <ModlangMlDiffOnlyA>작업 목록에만 {0}개: {1}</ModlangMlDiffOnlyA>
+  <ModlangMlDiffOnlyB>그 목록에만 {0}개: {1}</ModlangMlDiffOnlyB>
+  <ModlangMlDiffMoved>자리가 다른 모드 {0}개: {1}</ModlangMlDiffMoved>
   <ModlangMlExport>내보내기...</ModlangMlExport>
   <ModlangMlExportXml>ModsConfig 형식 XML 파일</ModlangMlExportXml>
   <ModlangMlExportFailed>내보내지 못했습니다. 로그를 확인하세요.</ModlangMlExportFailed>
@@ -72,6 +88,44 @@
   <ModlangMlOpenCheck>점검 창</ModlangMlOpenCheck>
   <ModlangMlOpenLog>오류 로그 분석</ModlangMlOpenLog>
   <ModlangMlOpenCompat>호환 패치 받기</ModlangMlOpenCompat>
+  <ModlangMlCombos>검증된 조합 불러오기...</ModlangMlCombos>
+  <ModlangMlCombosNone>공개된 검증 조합이 없습니다</ModlangMlCombosNone>
+  <ModlangMlCombosFailed>검증된 조합 목록을 받지 못했습니다.</ModlangMlCombosFailed>
+  <ModlangMlComboOk>오류 0건</ModlangMlComboOk>
+  <ModlangMlComboBad>문제 {0}건</ModlangMlComboBad>
+  <ModlangMlComboMerged>「{0}」 조합을 작업 목록에 합쳤습니다. 설치되지 않은 모드 {1}개: {2}</ModlangMlComboMerged>
+  <ModlangMlBisect>문제 모드 찾기(반씩 끄기)...</ModlangMlBisect>
+  <ModlangMlBisectManager>다른 모드 관리 도구가 켜져 있어 쓸 수 없습니다.</ModlangMlBisectManager>
+  <ModlangMlBisectDirty>먼저 편집을 적용하거나 되돌리세요.</ModlangMlBisectDirty>
+  <ModlangMlBisectIntro>문제를 일으키는 모드를 반씩 꺼 가며 찾습니다. 단계마다 목록을 바꾸고(매번 백업) 게임을 다시 시작합니다. 다시 시작한 뒤 문제가 그대로인지 확인하고 이 창에서 알려 주세요. 본편·DLC·Harmony·modLang 모드는 끄지 않습니다. 후보 {0}개, 약 {1}단계.</ModlangMlBisectIntro>
+  <ModlangMlBisectStart>시작</ModlangMlBisectStart>
+  <ModlangMlBisectNoCandidates>끌 수 있는 후보 모드가 없습니다.</ModlangMlBisectNoCandidates>
+  <ModlangMlBisectApplied>{0}단계: 모드 {1}개를 껐습니다. 게임을 다시 시작해 문제가 그대로인지 확인한 뒤 이 창(모드 목록)에서 결과를 알려 주세요.</ModlangMlBisectApplied>
+  <ModlangMlBisectBanner>반씩 끄기 {0}단계 — 후보 {1}개 중 {2}개를 꺼 둔 상태입니다. 다시 시작한 게임에서 문제가 그대로였나요?</ModlangMlBisectBanner>
+  <ModlangMlBisectStill>그대로 있음</ModlangMlBisectStill>
+  <ModlangMlBisectGone>사라짐</ModlangMlBisectGone>
+  <ModlangMlBisectStop>그만두고 원래 목록으로</ModlangMlBisectStop>
+  <ModlangMlBisectBusy>반씩 끄기가 진행 중입니다. 끝내거나 그만둔 뒤에 쓰세요.</ModlangMlBisectBusy>
+  <ModlangMlBisectShow>결과 보기</ModlangMlBisectShow>
+  <ModlangMlBisectDone>문제 모드 찾기가 끝났습니다.</ModlangMlBisectDone>
+  <ModlangMlBisectFound>원인으로 보이는 모드: 「{0}」 ({1}). 원래 목록으로 되돌린 뒤 이 모드를 끄거나 [오류 로그 분석]으로 확인하세요.</ModlangMlBisectFound>
+  <ModlangMlBisectNotFound>후보 모드를 다 꺼도 문제가 남았습니다. 원인은 본편·DLC·Harmony·modLang 모드나 설정 쪽일 수 있습니다.</ModlangMlBisectNotFound>
+  <ModlangMlBisectRestore>원래 목록으로 되돌리기</ModlangMlBisectRestore>
+  <ModlangMlBisectRestoreWithout>이 모드만 빼고 되돌리기</ModlangMlBisectRestoreWithout>
+  <ModlangMlBisectRestored>반씩 끄기를 끝내고 목록을 되돌렸습니다(모드 {0}개). 게임을 다시 시작해야 적용됩니다.</ModlangMlBisectRestored>
+  <ModlangMlBisectReminder>modLang: 문제 모드 찾기(반씩 끄기)가 진행 중입니다. 설정 → modLang → 모드 목록에서 결과를 알려 주세요.</ModlangMlBisectReminder>
+  <ModlangMlPatchTag>패치 {0}</ModlangMlPatchTag>
+  <ModlangMlPatchTip>설치됨 {0} · 받을 수 있음 {1}</ModlangMlPatchTip>
+  <ModlangMlInfoNone>모드를 고르면 정보가 여기 나옵니다</ModlangMlInfoNone>
+  <ModlangMlInfoAuthors>만든 이: {0}</ModlangMlInfoAuthors>
+  <ModlangMlInfoVersions>지원 버전: {0}</ModlangMlInfoVersions>
+  <ModlangMlInfoNoVersions>선언 없음</ModlangMlInfoNoVersions>
+  <ModlangMlInfoKorean>한국어: {0}</ModlangMlInfoKorean>
+  <ModlangMlInfoWorkshop>창작마당</ModlangMlInfoWorkshop>
+  <ModlangMlInfoSite>modLang 사이트</ModlangMlInfoSite>
+  <ModlangMlLogDisabled>의심 모드 {0}개를 작업 목록에서 껐습니다(아직 적용 안 함): {1}</ModlangMlLogDisabled>
+  <ModlangMlLogNothing>끌 의심 모드가 목록에 없습니다.</ModlangMlLogNothing>
+  <ModlangMlLogDisableBtn>의심 모드 끄기(모드 목록)</ModlangMlLogDisableBtn>
   <ModlangMlRevert>편집 되돌리기</ModlangMlRevert>
   <ModlangMlUndo>마지막 적용 되돌리기</ModlangMlUndo>
   <ModlangMlUndoConfirm>이 창에서 마지막으로 적용하기 전 목록으로 되돌릴까요?</ModlangMlUndoConfirm>
@@ -104,4 +158,5 @@
   <ModlangMlUp>위로</ModlangMlUp>
   <ModlangMlDown>아래로</ModlangMlDown>
   <ModlangMlDeleteFailed>목록을 지우지 못했습니다(modLang 이 만든 목록만 지웁니다).</ModlangMlDeleteFailed>
+  <ModlangMlBisectEndKeep>끝내기(지금 목록 그대로)</ModlangMlBisectEndKeep>
 </LanguageData>

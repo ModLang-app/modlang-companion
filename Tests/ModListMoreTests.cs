@@ -236,7 +236,8 @@ namespace ModlangCompanion.Tests
         static void RunBisectNotFound()
         {
             var b = ModBisect.Start(L("core", "m1", "m2", "m3"), id => id != "core", null);
-            Solve(b, null, NoDeps, 10); // 다 꺼도 문제가 그대로 → 후보 밖(본편·라이브러리·설정) 원인
+            // 다 꺼도 문제가 그대로 → 후보 밖(본편·라이브러리·설정) 원인. 시험마다 「그대로 있음」.
+            for (int i = 0; i < 10 && !b.Done; i++) { b.NextOrder(NoDeps); b.Report(true); }
             Program.True("bisect none -> done, no culprit", b.Done && b.Culprit == null);
             var one = ModBisect.Start(L("core", "m1"), id => id != "core", null);
             Program.True("bisect single suspect still needs a test", !one.Done);

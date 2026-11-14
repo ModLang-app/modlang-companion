@@ -183,6 +183,8 @@ namespace ModlangCompanion
             add("sort_guard_refuses", StepSortGuardRefuses);
             add("sort_apply_ok_backs_up", StepSortApplyOk);
             add("modlist_window_roundtrip", StepModListWindow);
+            add("modlist_bisect_mmlist_roundtrip", StepModListBisect);
+            add("api_combos", StepApiCombos);
             add("api_check", StepApiCheck);
             add("api_sort_guarded", StepApiSort);
             add("pack_install_temp", StepPackInstall);
@@ -349,6 +351,68 @@ namespace ModlangCompanion
             done(orderWarn && cleanNow && windowOk && listed && readBack && deleted && exported && applied && diskSubset && hasUndo && undone && diskBack && undoCleared,
                 "synth=" + synth + " orderWarn=" + orderWarn + " cleanNow=" + cleanNow + " window=" + windowOk + " saved/listed/read/deleted=" + (saved != null) + "/" + listed + "/" + readBack + "/" + deleted
                 + " exported=" + exported + " applied=" + applied + "(" + err + ") diskSubset=" + diskSubset + " undoRecorded=" + hasUndo + " undone=" + undone + "(" + n + ") diskBack=" + diskBack + " undoCleared=" + undoCleared);
+        }
+
+        /// T-134: 반씩 끄기 한 단계(상태 저장·읽기·적용·되돌리기, 디스크 확인) + Mod Manager 목록 쓰기→읽기 왕복 + 공개 표본 경고 읽기.
+        static void StepModListBisect(Action<bool, string> done)
+        {
+            var cur = ModListBackups.CurrentActive();
+            var installed = ModListManage.InstalledMods();
+            var b = ModBisect.Start(cur, ModListManage.IsBisectCandidate, ModListBackups.Write("selftest-bisect-start"));
+            bool candidatesOk = b.Suspects.Count > 0 && b.Suspects.All(ModListManage.IsBisectCandidate) && !b.Suspects.Contains(ModListBackups.SelfId);
+            var order = b.NextOrder(ModListManage.DepsOf(installed));
+            bool saved = ModListManage.SaveBisect(b);
+            var back = ModListManage.LoadBisect();
+            bool persisted = back != null && Same(back.Original, b.Original) && Same(back.Disabled, b.Disabled) && back.Step == 1 && back.AwaitingReport;
+            // 꺼 둔 모드에 기대는 켜진 모드가 없어야 한다(빠진 의존으로 게임이 목록을 초기화하지 않게).
+            var after = ModListAnalyzer.Analyze(order, installed, ModListManage.GameVersion());
+            bool noMissingDeps = !after.Any(i => i.Kind == MlIssueKind.MissingDependency);
+            string err1, err2;
+            bool applied = ModListManage.ApplyRaw(order, "selftest-bisect", out err1);
+            bool diskStep = Same(order, DiskActive());
+            bool restored = ModListManage.ApplyRaw(b.Original, "selftest-bisect-end", out err2);
+            bool diskBack = Same(cur, DiskActive());
+            ModListManage.ClearBisect();
+            bool cleared = ModListManage.LoadBisect() == null;
+            ModListBackups.ClearPending();
+
+            // Mod Manager 목록 파일: 기존 작성기로 쓰고 우리 읽기로 다시 읽는다(임시 폴더 — 진짜 ModLists 는 건드리지 않음).
+            string tmp = Path.Combine(GenFilePaths.ConfigFolderPath, "modLang", "selftest-mmlists");
+            List<string> skipped;
+            string mmErr;
+            string mmPath = ModManagerLists.Save(tmp, "list", cur, delegate (string id)
+            {
+                var m = ModLister.GetModWithIdentifier(OrderGuard.Norm(id), ignorePostfix: true);
+                return m == null ? null : new MmListMod { Id = m.PackageId, Name = m.Name, SteamId = "0" };
+            }, DateTime.Now, ModManagerLists.Keep, out skipped, out mmErr);
+            var mp = mmPath != null ? ModListManage.Read(mmPath) : new MlParsedList();
+            bool mmRound = mp.Format == "modmanager" && Same(cur, mp.Ids) && Path.GetFileName(mmPath ?? "").StartsWith("modLang-list-", StringComparison.Ordinal);
+            try { Directory.Delete(tmp, true); } catch (Exception) { }
+
+            done(candidatesOk && saved && persisted && noMissingDeps && applied && diskStep && restored && diskBack && cleared && mmRound,
+                "suspects=" + Join(b.Suspects) + " disabled=" + Join(b.Disabled) + " candidatesOk=" + candidatesOk + " saved/persisted=" + saved + "/" + persisted
+                + " noMissingDeps=" + noMissingDeps + " applied=" + applied + "(" + err1 + ") diskStep=" + diskStep + " restored=" + restored + "(" + err2 + ") diskBack=" + diskBack
+                + " stateCleared=" + cleared + " mmList=" + Path.GetFileName(mmPath ?? "null") + " mmRoundtrip=" + mmRound + (mmErr != null ? " mmErr=" + mmErr : ""));
+        }
+
+        /// T-134: GET /v1/combos(web 배포 전이면 404 — 그때는 동반 모드가 「받지 못함」으로 넘어가는지만 본다).
+        static void StepApiCombos(Action<bool, string> done)
+        {
+            ModlangRequests.Get(ModlangRequests.BaseUrl + "/v1/combos", delegate (UnityWebRequest req)
+            {
+                string text = req.downloadHandler != null ? req.downloadHandler.text : "";
+                if (req.result == UnityWebRequest.Result.Success && req.responseCode == 200)
+                {
+                    var list = ComboLogic.Parse(text);
+                    bool shape = text.Contains("\"combos\"");
+                    done(shape, "deployed=True combos=" + list.Count + (list.Count > 0 ? " first='" + list[0].Name + "' members=" + list[0].Members.Count + " ok=" + list[0].Ok : ""));
+                }
+                else
+                {
+                    var list = ComboLogic.Parse(text);
+                    done(req.responseCode == 404 && list.Count == 0, "deployed=False http=" + req.responseCode + " parsedAsEmpty=" + (list.Count == 0));
+                }
+            });
         }
 
         static string apiPublishedSlug;
