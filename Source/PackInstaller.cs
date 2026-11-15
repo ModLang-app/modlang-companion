@@ -10,6 +10,7 @@ namespace ModlangCompanion
 {
     /// 공개된 한국어 번역을 모아 하나의 번역팩 모드로 설치한다.
     /// 서버로 보내는 것은 활성 모드의 packageId와, 요청한 slug 목록뿐이다.
+    /// 팩은 모드별 zip을 내용 주소(slug+해시가 박힌 URL)로 받아 Config/modLang/packcache에 캐시한다 — 그 밖에는 보내지 않는다.
     public static class PackInstaller
     {
         public const string PackPackageId = "modlang.koreanpack";
@@ -40,6 +41,7 @@ namespace ModlangCompanion
         static void OnCheckResponse(UnityWebRequest req)
         {
             List<string> slugs;
+            List<Dictionary<string, string>> items;
             try
             {
                 if (req.result != UnityWebRequest.Result.Success)
@@ -49,7 +51,9 @@ namespace ModlangCompanion
                     return;
                 }
 
-                slugs = PublishedSlugs(req.downloadHandler != null ? req.downloadHandler.text : null);
+                string text = req.downloadHandler != null ? req.downloadHandler.text : null;
+                items = MiniJson.ParseItems(text);
+                slugs = PublishedSlugs(items);
             }
             catch (Exception e)
             {
@@ -64,7 +68,7 @@ namespace ModlangCompanion
             List<WithdrawnPack> withdrawn;
             try
             {
-                withdrawn = WithdrawnInInstalledPack(req.downloadHandler != null ? req.downloadHandler.text : null);
+                withdrawn = WithdrawnInInstalledPack(items);
             }
             catch (Exception e)
             {
@@ -86,7 +90,7 @@ namespace ModlangCompanion
                 Find.WindowStack.Add(new Dialog_MessageBox(
                     body,
                     "ModlangPackWithdrawnContinue".Translate(),
-                    delegate { if (busy) return; busy = true; RequestPack(slugs); },
+                    delegate { if (busy) return; busy = true; RequestPack(slugs, items); },
                     "ModlangLater".Translate(),
                     null,
                     "ModlangPackWithdrawnTitle".Translate()));
@@ -100,10 +104,21 @@ namespace ModlangCompanion
                 return;
             }
 
-            RequestPack(slugs);
+            RequestPack(slugs, items);
         }
 
-        static void RequestPack(List<string> slugs)
+        static void RequestPack(List<string> slugs, List<Dictionary<string, string>> items)
+        {
+            List<PackRef> plan = null;
+            try { plan = PackFetchLogic.Plan(items); }
+            catch (Exception e) { Log.Warning("[modLang] could not plan per-mod packs: " + e.Message); }
+
+            if (plan == null) { RequestPackJson(slugs); return; }
+            FetchPacks(plan, slugs);
+        }
+
+        /// 옛 경로: 서버가 만든 pack.json 한 장. 모든 실패의 대비책.
+        static void RequestPackJson(List<string> slugs)
         {
             try
             {
@@ -114,6 +129,223 @@ namespace ModlangCompanion
                 Log.Error("[modLang] could not request the pack: " + e);
                 busy = false;
                 Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        static string CacheDir()
+        {
+            return Path.Combine(Path.Combine(GenFilePaths.ConfigFolderPath, "modLang"), "packcache");
+        }
+
+        /// 모드별 zip 을 캐시에서 꺼내고, 빠진 것만 묶음/개별 GET 으로 받은 뒤 합쳐 설치한다.
+        static void FetchPacks(List<PackRef> plan, List<string> slugs)
+        {
+            var zips = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            var missing = new List<PackRef>();
+            string dir = CacheDir();
+
+            foreach (var r in plan)
+            {
+                try
+                {
+                    string path = Path.Combine(dir, PackFetchLogic.CacheFileName(r));
+                    if (File.Exists(path))
+                    {
+                        byte[] bytes = File.ReadAllBytes(path);
+                        if (PackFetchLogic.Verify(bytes, r)) { zips[r.Name] = bytes; continue; }
+                    }
+                    missing.Add(r);
+                }
+                catch (Exception)
+                {
+                    missing.Add(r);
+                }
+            }
+
+            if (missing.Count == 0)
+            {
+                FinishFetch(plan, zips, new List<PackRef>(), slugs);
+                return;
+            }
+
+            if (PackFetchLogic.UseBundle(missing.Count)) FetchBundle(plan, slugs, zips, missing);
+            else FetchIndividually(plan, slugs, zips, missing);
+        }
+
+        static void Fallback(List<string> slugs, string why)
+        {
+            Log.Warning("[modLang] per-mod pack download failed, using pack.json: " + why);
+            RequestPackJson(slugs);
+        }
+
+        static void FetchBundle(List<PackRef> plan, List<string> slugs, Dictionary<string, byte[]> zips, List<PackRef> missing)
+        {
+            try
+            {
+                ModlangRequests.Post("/v1/packs/bundle", PackFetchLogic.BundleBody(missing), delegate (UnityWebRequest req)
+                {
+                    try
+                    {
+                        if (req.result != UnityWebRequest.Result.Success)
+                        {
+                            Fallback(slugs, "bundle http " + req.error);
+                            return;
+                        }
+                        var got = PackFetchLogic.SplitBundle(req.downloadHandler != null ? req.downloadHandler.data : null, missing);
+                        if (got.Count != missing.Count)
+                        {
+                            Fallback(slugs, "bundle incomplete");
+                            return;
+                        }
+                        foreach (var kv in got) zips[kv.Key] = kv.Value;
+                        FinishFetch(plan, zips, missing, slugs);
+                    }
+                    catch (Exception e)
+                    {
+                        Fallback(slugs, "bundle " + e.Message);
+                    }
+                }, 120);
+            }
+            catch (Exception e)
+            {
+                Fallback(slugs, "bundle request " + e.Message);
+            }
+        }
+
+        // 개별 GET 의 동시 실행 상태.
+        class FetchState
+        {
+            public List<PackRef> Missing;
+            public Dictionary<string, byte[]> Zips;
+            public int Next;
+            public int InFlight;
+            public bool Failed;
+        }
+
+        static void FetchIndividually(List<PackRef> plan, List<string> slugs, Dictionary<string, byte[]> zips, List<PackRef> missing)
+        {
+            var st = new FetchState { Missing = missing, Zips = zips };
+            int initial = Math.Min(PackFetchLogic.Concurrency, missing.Count);
+            for (int i = 0; i < initial; i++) StartOne(plan, slugs, st);
+        }
+
+        static void StartOne(List<PackRef> plan, List<string> slugs, FetchState st)
+        {
+            if (st.Failed || st.Next >= st.Missing.Count) return;
+            var r = st.Missing[st.Next];
+            st.Next++;
+            st.InFlight++;
+            try
+            {
+                ModlangRequests.Get(ModlangRequests.BaseUrl + r.Url, delegate (UnityWebRequest req)
+                {
+                    try
+                    {
+                        st.InFlight--;
+                        if (st.Failed) return;
+                        if (req.result != UnityWebRequest.Result.Success || !PackFetchLogic.Verify(req.downloadHandler != null ? req.downloadHandler.data : null, r))
+                        {
+                            st.Failed = true;
+                            Fallback(slugs, "get " + r.Name);
+                            return;
+                        }
+                        st.Zips[r.Name] = req.downloadHandler.data;
+                        if (st.Next < st.Missing.Count) StartOne(plan, slugs, st);
+                        else if (st.InFlight == 0) FinishFetch(plan, st.Zips, st.Missing, slugs);
+                    }
+                    catch (Exception e)
+                    {
+                        if (!st.Failed) { st.Failed = true; Fallback(slugs, "get " + e.Message); }
+                    }
+                }, 60);
+            }
+            catch (Exception e)
+            {
+                st.InFlight--;
+                if (!st.Failed) { st.Failed = true; Fallback(slugs, "get request " + e.Message); }
+            }
+        }
+
+        /// 받은 zip 을 캐시에 저장·정리하고, 합쳐서 설치한다. busy 는 여기서 지운다.
+        static void FinishFetch(List<PackRef> plan, Dictionary<string, byte[]> zips, List<PackRef> downloaded, List<string> slugs)
+        {
+            string dir = CacheDir();
+            try { Directory.CreateDirectory(dir); }
+            catch (Exception) { }
+
+            foreach (var r in downloaded)
+            {
+                try
+                {
+                    byte[] bytes;
+                    if (!zips.TryGetValue(r.Name, out bytes)) continue;
+                    File.WriteAllBytes(Path.Combine(dir, PackFetchLogic.CacheFileName(r)), bytes);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("[modLang] could not cache pack " + r.Name + ": " + e.Message);
+                }
+            }
+            PruneCache(dir, plan);
+
+            List<string> included;
+            Dictionary<string, string> files;
+            try
+            {
+                files = PackFetchLogic.Merge(plan, zips, out included);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not merge packs: " + e.Message);
+                files = null;
+                included = null;
+            }
+
+            if (files == null)
+            {
+                Fallback(slugs, "merge failed"); // busy 는 pack.json 경로가 지운다
+                return;
+            }
+
+            int count = included != null ? included.Count : 0;
+            try
+            {
+                InstallFiles(files, count);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[modLang] pack install failed: " + e);
+                Messages.Message("ModlangPackFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+
+        /// 캐시 폴더에서 이번 계획에 없는 팩 파일만 지운다(다른 파일은 건드리지 않는다).
+        static void PruneCache(string dir, List<PackRef> plan)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                var keep = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var r in plan) keep.Add(PackFetchLogic.CacheFileName(r));
+                foreach (var path in Directory.GetFiles(dir))
+                {
+                    try
+                    {
+                        string name = Path.GetFileName(path);
+                        if (!PackFetchLogic.IsCacheFileName(name)) continue;
+                        if (keep.Contains(name)) continue;
+                        File.Delete(path);
+                    }
+                    catch (Exception) { }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[modLang] could not prune pack cache: " + e.Message);
             }
         }
 
@@ -153,12 +385,12 @@ namespace ModlangCompanion
             }
         }
 
-        static List<string> PublishedSlugs(string json)
+        static List<string> PublishedSlugs(List<Dictionary<string, string>> items)
         {
             var slugs = new List<string>();
             var seen = new HashSet<string>();
 
-            foreach (var it in MiniJson.ParseItems(json))
+            foreach (var it in items)
             {
                 string slug;
                 string korean;
@@ -196,9 +428,16 @@ namespace ModlangCompanion
             }
 
             string json = req.downloadHandler != null ? req.downloadHandler.text : null;
-            int includedCount;
+            var files = MiniJson.ParseStringMap(json, "files");
+            var included = MiniJson.ParseStringArray(json, "included");
+            InstallFiles(files, included != null ? included.Count : 0);
+        }
+
+        /// 이미 파싱한 (files, includedCount) 로 검증·저장·활성화까지. WriteFiles 오류 코드는 그대로 안내로 바뀐다.
+        static void InstallFiles(Dictionary<string, string> files, int includedCount)
+        {
             string target;
-            string err = WritePack(json, GenFilePaths.ModsFolderPath, out target, out includedCount);
+            string err = WriteFiles(files, includedCount, GenFilePaths.ModsFolderPath, out target);
             if (err != null)
             {
                 Messages.Message((err == "busy" ? "ModlangPackFolderBusy" : "ModlangPackFailed").Translate(), MessageTypeDefOf.RejectInput, false);
@@ -246,6 +485,13 @@ namespace ModlangCompanion
             var files = MiniJson.ParseStringMap(json, "files");
             var included = MiniJson.ParseStringArray(json, "included");
             includedCount = included != null ? included.Count : 0;
+            return WriteFiles(files, includedCount, modsFolder, out target);
+        }
+
+        /// (files, includedCount) 를 검증해 modsFolder/modLang_Korean_Pack 에 쓴다. 성공하면 null, 아니면 오류 코드("invalid"·"unsafe"·"busy"·"io").
+        /// 모드 목록은 건드리지 않는다(자가 시험은 임시 폴더를 넘긴다).
+        public static string WriteFiles(Dictionary<string, string> files, int includedCountIn, string modsFolder, out string target)
+        {
             target = Path.Combine(modsFolder, TargetFolderName);
 
             // 디스크를 건드리기 전에 내용과 모든 경로를 검증한다.
@@ -308,7 +554,7 @@ namespace ModlangCompanion
         }
 
         /// 확인 응답에서 공개된 번역의 slug 목록(자가 시험도 쓴다).
-        public static List<string> PublishedSlugsOf(string json) { return PublishedSlugs(json); }
+        public static List<string> PublishedSlugsOf(string json) { return PublishedSlugs(MiniJson.ParseItems(json)); }
 
         /// About/About.xml이 우리 팩의 packageId를 담고 있는지.
         static bool HasPackIdentity(Dictionary<string, string> files)
