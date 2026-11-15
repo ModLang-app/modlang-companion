@@ -28,6 +28,7 @@ namespace ModlangCompanion.Tests
                 TrReportTests.Run();
                 Compat17Tests.Run();
                 PackLogicTests.Run();
+                PackFetchTests.Run();
                 ContractSampleTests.Run();
                 CheckViewTests.Run();
                 ModManagerListTests.Run();

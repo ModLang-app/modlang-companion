@@ -25,6 +25,7 @@
     <Compile Include="../Source/TrReportLogic.cs" />
     <Compile Include="../Source/Compat17Logic.cs" />
     <Compile Include="../Source/PackLogic.cs" />
+    <Compile Include="../Source/PackFetchLogic.cs" />
     <Compile Include="../Source/SortLogic.cs" />
     <Compile Include="../Source/CheckView.cs" />
     <Compile Include="../Source/ModManagerListLogic.cs" />
@@ -39,6 +40,7 @@
     <Compile Include="TrReportTests.cs" />
     <Compile Include="Compat17Tests.cs" />
     <Compile Include="PackLogicTests.cs" />
+    <Compile Include="PackFetchTests.cs" />
     <Compile Include="ContractSampleTests.cs" />
     <Compile Include="CheckViewTests.cs" />
     <Compile Include="ModManagerListTests.cs" />
