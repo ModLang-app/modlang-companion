@@ -31,6 +31,7 @@
     <Compile Include="../Source/ModManagerListLogic.cs" />
     <Compile Include="../Source/ModListManageLogic.cs" />
     <Compile Include="../Source/ModListMoreLogic.cs" />
+    <Compile Include="../Source/UpdateCheckLogic.cs" />
     <Compile Include="ProviderTests.cs" />
     <Compile Include="ReportTests.cs" />
     <Compile Include="SafetyTests.cs" />
@@ -46,6 +47,7 @@
     <Compile Include="ModManagerListTests.cs" />
     <Compile Include="ModListManageTests.cs" />
     <Compile Include="ModListMoreTests.cs" />
+    <Compile Include="UpdateCheckTests.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 
