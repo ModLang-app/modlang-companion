@@ -295,6 +295,23 @@ namespace ModlangCompanion
             GUI.color = prev;
             y += sh + 10f;
 
+            // 새 판 알림(T-165): 시작 때 동의 전이라 못 물었으면 여기서 한 번. 결과가 있으면 한 줄 + 단추(창 없음).
+            UpdateCheckClient.Start();
+            var upd = UpdateCheckClient.Notice;
+            if (upd != null)
+            {
+                string msg = "ModlangUpdateAvailable".Translate(upd.Version, UpdateCheckLogic.CurrentVersion).ToString();
+                string openLabel = "ModlangUpdateOpen".Translate().ToString();
+                float bw = Mathf.Min(rect.width, Mathf.Max(140f, Text.CalcSize(openLabel).x + 30f));
+                float mh = Text.CalcHeight(msg, rect.width);
+                GUI.color = new Color(1f, 0.85f, 0.45f);
+                Widgets.Label(new Rect(rect.x, y, rect.width, mh), msg);
+                GUI.color = prev;
+                y += mh + 4f;
+                if (Widgets.ButtonText(new Rect(rect.x, y, bw, SmallButtonHeight), openLabel)) UpdateCheckClient.OpenDownloadPage();
+                y += SmallButtonHeight + 10f;
+            }
+
             // 큰 카드 3장: 나란히, 좁으면 세로로.
             // 네 번째 카드: 「모드 목록」 관리 창(T-132, 결정 0048) — 동의 없이도 열린다(로컬 기능).
             var titles = new[] { "ModlangCheckList".Translate().ToString(), "ModlangGetPacks".Translate().ToString(), "ModlangSortSuggest".Translate().ToString(), "ModlangMlCardTitle".Translate().ToString() };

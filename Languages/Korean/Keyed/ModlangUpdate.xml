@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- T-165 새 판 알림(직접 내려받은 설치본만, 동의 뒤) -->
+  <ModlangUpdateAvailable>새 버전이 나왔습니다: {0} (지금 {1}). 새 zip 으로 모드 폴더를 바꾸면 갱신됩니다.</ModlangUpdateAvailable>
+  <ModlangUpdateOpen>내려받기 쪽 열기</ModlangUpdateOpen>
+</LanguageData>

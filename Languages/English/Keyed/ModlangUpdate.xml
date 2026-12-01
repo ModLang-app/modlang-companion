@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- T-165 update notice (manual installs only, after consent) -->
+  <ModlangUpdateAvailable>Version {0} is available (you have {1}). Replace the mod folder with the new zip to update.</ModlangUpdateAvailable>
+  <ModlangUpdateOpen>Open download page</ModlangUpdateOpen>
+</LanguageData>

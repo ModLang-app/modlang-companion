@@ -1,5 +1,9 @@
 # 변경 이력 / Changelog
 
+## 2.2.0 (2026-12-02) 직접 내려받기 준비·새 버전 알림 / Direct download and update notice
+- GitHub Release zip 으로 직접 설치할 수 있게 준비(README 설치·업데이트·지우기·보내는 것·창작마당 판으로 옮기기 안내, MIT 라이선스, 제3자 고지). 판 표시 2.1.0 → 2.2.0. / Prepared for direct installs from a GitHub Release zip (README with install, update, uninstall, what is sent and moving to the Workshop version; MIT license; third-party notices). Version 2.1.0 → 2.2.0.
+- 직접 설치한(창작마당 아닌) 동반 모드는, 이미 동의했다면 게임 시작 때(또는 modLang 설정을 열 때) 한 실행에 한 번 modlang.app 에 최신 판만 묻고(본문 없는 요청), 더 새 판이 있으면 modLang 설정 맨 위에 한 줄과 [내려받기 쪽 열기] 단추를 보여 줌. 창을 띄우거나 자동으로 받지 않으며, 동의 전·창작마당 판·연결 실패에는 아무것도 하지 않음. / Manual (non-Workshop) installs that already have consent ask modlang.app for the latest version once per run (a body-less request) at startup or when the modLang settings open, and show a one-line notice with "Open download page" at the top of the modLang settings when a newer version exists. No popup and no automatic download; nothing happens before consent, on the Workshop version, or when offline.
+
 ## 2026-11-15 번역팩 받기 빠르게 / Faster translation-pack downloads
 - 번역팩을 모드별 파일로 받아 내 PC(`Config/modLang/packcache`)에 두고, 다음부터는 번역이 바뀐 모드만 다시 받음. 받은 파일은 서버가 알려 준 SHA-256 으로 확인하며, 설치되는 팩 내용은 이전과 같음. 서버가 아직 이 방식을 모르거나 받기·확인에 실패하면 예전 방식으로 받음. 서버로 보내는 것은 예전과 같음(켠 모드 packageId, 받을 번역 이름). / Translation packs are now downloaded per mod and kept on your PC (`Config/modLang/packcache`); later updates only download mods whose translation changed. Each file is checked against the SHA-256 the server lists, and the installed pack is the same as before. If the server does not support this yet, or a download or check fails, the old download is used. Nothing more is sent to the server than before (active mods' packageIds and the names of the translations to fetch).
 

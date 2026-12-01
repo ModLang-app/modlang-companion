@@ -120,3 +120,11 @@ v2.1은 개인 번역에 쓸 제공자를 프리셋으로 고르게 한다. 아�
 
 ## 모드 목록 창 (2026-11-14, T-132 — 결정 0048)
 별도 관리 모드 대신 동반 모드 안 「모드 목록」 창. 명세·단계·미확인은 `docs/MODLIST_MANAGER.md`. 기존 원칙(바닐라 화면 Harmony 없음, 의존 0, 쓰기 전 백업, 다른 관리 도구가 켜져 있으면 ModsConfig 안 씀)은 그대로.
+
+## 직접 배포·새 판 알림 (2026-12-02, T-165 — 오너 결정: MIT·GitHub Release zip·새 판 알림·나중에 Steam 이전)
+- 배포물: `tools/make_release.sh` → `dist/modLang-companion-<판>.zip`(+`.sha256`). zip 안 `modLang_Companion/` 에 About(About.xml·Preview.png)·`1.6/Assemblies/ModlangCompanion.dll`·Languages·LICENSE·THIRD_PARTY_NOTICES.md·README.md 만(pdb·소스 없음). 결정적(이름순·마지막 커밋 시각).
+- 판: `About.xml` `modVersion` = `UpdateCheckLogic.CurrentVersion`(단위 시험·스크립트가 확인). 사용자에게 보이는 판을 바꿀 때 둘 다 올린다.
+- 새 판 알림(`UpdateCheckClient`·`UpdateCheckLogic`): 조건 = 동의(`ModlangConsent.Granted`) + 창작마당 설치본 아님(`ModMetaData.OnSteamWorkshop`, 모르면 묻지 않음) + 한 실행에 한 번. 시점 = 시작(`LongEventHandler.ExecuteWhenFinished`) 또는 설정 주요 기능 탭을 그릴 때(시작 때 동의 전이었던 경우). 요청 = `GET /v1/companion/latest`(본문 없음, 10초). 동의 전에는 동의 창도 띄우지 않는다(Readiness17 과 같은 규칙).
+- 응답 `{schema:1, version, url, published_at}` — 판 비교는 내 PC 에서(숫자 판, `v` 허용, 4자리까지, 못 읽으면 알리지 않음). 링크는 https `github.com/ModLang-app/…`·`modlang.app` 또는 설정한 서버 주소와 같은 스킴·호스트·포트만, 사용자 정보(@) 거부, 열기 직전에 다시 검사. 실패·404·이상한 응답은 조용히.
+- 표시: 설정 주요 기능 탭 상태 줄 아래 한 줄 + [내려받기 쪽 열기]. 창·Messages 없음(EULA 행동 유도 금지와 맞춰 기능 안내만).
+- 서버: web `companion_release.py` — 자료는 패키지 안 `companion_latest.json`(배포 전 `version: null` → 404). 계약 `../pipeline/docs/contracts/v1/companion_latest.response.schema.json`.
