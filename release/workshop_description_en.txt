@@ -51,6 +51,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 [*]Privacy: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
 [*]Author takedown / correction requests: [url=https://modlang.app/takedown]https://modlang.app/takedown[/url]
 [*]Contact: contact@modlang.app
+[*]If you installed it manually from GitHub, delete the [b]Mods/modLang_Companion[/b] folder before subscribing (so the mod is not installed twice).
 [/list]
 
 [i]This is an unofficial fan-made tool and is not affiliated with Ludeon Studios.[/i]

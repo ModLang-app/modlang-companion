@@ -50,6 +50,7 @@
 [*]사이트: [url=https://modlang.app]https://modlang.app[/url]
 [*]개인정보 처리 안내: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
 [*]원작자 삭제·수정 요청: [url=https://modlang.app/takedown]https://modlang.app/takedown[/url]
+[*]GitHub 에서 직접 받아 설치했던 분은 [b]Mods/modLang_Companion[/b] 폴더를 먼저 지운 뒤 구독하세요(같은 모드가 두 번 깔리지 않게).
 [*]문의: contact@modlang.app
 [/list]
 
