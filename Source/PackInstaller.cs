@@ -188,21 +188,23 @@ namespace ModlangCompanion
                     {
                         if (req.result != UnityWebRequest.Result.Success)
                         {
-                            Fallback(slugs, "bundle http " + req.error);
+                            // 붐빔(503·429 — 다시 묻기를 다 쓴 뒤)·너무 큼(413)·끊김: pack.json(서버가 더 비싼 경로) 대신
+                            // 모드별 GET(내용 주소·가장자리 캐시)으로 받는다(T-166).
+                            BundleToIndividual(plan, slugs, zips, missing, null, "bundle http " + req.responseCode + " " + req.error);
                             return;
                         }
                         var got = PackFetchLogic.SplitBundle(req.downloadHandler != null ? req.downloadHandler.data : null, missing);
+                        foreach (var kv in got) zips[kv.Key] = kv.Value;
                         if (got.Count != missing.Count)
                         {
-                            Fallback(slugs, "bundle incomplete");
+                            BundleToIndividual(plan, slugs, zips, missing, got, "bundle incomplete");
                             return;
                         }
-                        foreach (var kv in got) zips[kv.Key] = kv.Value;
                         FinishFetch(plan, zips, missing, slugs);
                     }
                     catch (Exception e)
                     {
-                        Fallback(slugs, "bundle " + e.Message);
+                        BundleToIndividual(plan, slugs, zips, missing, null, "bundle " + e.Message);
                     }
                 }, 120);
             }
@@ -212,19 +214,39 @@ namespace ModlangCompanion
             }
         }
 
+        /// 묶음에서 못 받은 것만 모드별 GET 으로. 받은 것(got)은 이미 zips 에 있다. 저장할 목록은 missing 전체.
+        static void BundleToIndividual(List<PackRef> plan, List<string> slugs, Dictionary<string, byte[]> zips, List<PackRef> missing,
+            Dictionary<string, byte[]> got, string why)
+        {
+            Log.Warning("[modLang] pack bundle failed, downloading per mod instead: " + why);
+            var rest = PackFetchLogic.NotReceived(missing, got);
+            if (rest.Count == 0) { FinishFetch(plan, zips, missing, slugs); return; }
+            FetchIndividually(plan, slugs, zips, rest, missing);
+        }
+
+        /// 서버가 붐벼 모드별 GET 도 거절했다 — pack.json 으로 가지 않고 나중에 다시 하라고 알린다(T-166).
+        static void ServerBusy(string why)
+        {
+            Log.Warning("[modLang] pack download stopped, server busy: " + why);
+            busy = false;
+            Messages.Message("ModlangServerBusy".Translate(), MessageTypeDefOf.RejectInput, false);
+        }
+
         // 개별 GET 의 동시 실행 상태.
         class FetchState
         {
             public List<PackRef> Missing;
+            public List<PackRef> Downloaded; // 캐시에 저장할 것(묶음에서 이어 온 경우 묶음 몫까지)
             public Dictionary<string, byte[]> Zips;
             public int Next;
             public int InFlight;
             public bool Failed;
         }
 
-        static void FetchIndividually(List<PackRef> plan, List<string> slugs, Dictionary<string, byte[]> zips, List<PackRef> missing)
+        static void FetchIndividually(List<PackRef> plan, List<string> slugs, Dictionary<string, byte[]> zips, List<PackRef> missing,
+            List<PackRef> downloaded = null)
         {
-            var st = new FetchState { Missing = missing, Zips = zips };
+            var st = new FetchState { Missing = missing, Downloaded = downloaded ?? missing, Zips = zips };
             int initial = Math.Min(PackFetchLogic.Concurrency, missing.Count);
             for (int i = 0; i < initial; i++) StartOne(plan, slugs, st);
         }
@@ -246,12 +268,16 @@ namespace ModlangCompanion
                         if (req.result != UnityWebRequest.Result.Success || !PackFetchLogic.Verify(req.downloadHandler != null ? req.downloadHandler.data : null, r))
                         {
                             st.Failed = true;
-                            Fallback(slugs, "get " + r.Name);
+                            long code = req.responseCode;
+                            if (req.result != UnityWebRequest.Result.Success && !PackFetchLogic.PackJsonAfterGetFailure(code))
+                                ServerBusy("get " + r.Name + " http " + code);
+                            else
+                                Fallback(slugs, "get " + r.Name);
                             return;
                         }
                         st.Zips[r.Name] = req.downloadHandler.data;
                         if (st.Next < st.Missing.Count) StartOne(plan, slugs, st);
-                        else if (st.InFlight == 0) FinishFetch(plan, st.Zips, st.Missing, slugs);
+                        else if (st.InFlight == 0) FinishFetch(plan, st.Zips, st.Downloaded, slugs);
                     }
                     catch (Exception e)
                     {

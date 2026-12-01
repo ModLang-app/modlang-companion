@@ -27,6 +27,28 @@ namespace ModlangCompanion
 
         public static bool UseBundle(int missingCount) { return missingCount > GetThreshold; }
 
+        /// 묶음에서 받지 못한 것(순서 유지) — 묶음이 실패하면 이것만 모드별 GET 으로 받는다(T-166).
+        public static List<PackRef> NotReceived(List<PackRef> wanted, Dictionary<string, byte[]> got)
+        {
+            var rest = new List<PackRef>();
+            if (wanted == null) return rest;
+            foreach (var r in wanted)
+            {
+                if (r == null) continue;
+                if (got != null && got.ContainsKey(r.Name)) continue;
+                rest.Add(r);
+            }
+            return rest;
+        }
+
+        /// 모드별 GET 이 실패했을 때 pack.json 으로 물러날지. 서버가 붐벼 거절한 것(503·429·413)이면 아니다 —
+        /// pack.json 은 서버가 zip 을 풀어 다시 만드는 더 비싼 경로라 붐빔을 키운다(T-166, 2026-12-02 부하 시험).
+        /// 낡은 주소(404)·sha 불일치 같은 실패는 예전대로 pack.json 으로.
+        public static bool PackJsonAfterGetFailure(long responseCode)
+        {
+            return !(RetryPolicy.IsRetryable(responseCode) || responseCode == 413);
+        }
+
         const string LudeonDisclaimer =
             "Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. " +
             "All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.";
@@ -241,6 +263,61 @@ namespace ModlangCompanion
                 included.Add(r.Slug);
             }
             return files;
+        }
+    }
+
+    /// 서버가 붐빌 때(503 + Retry-After, 또는 속도 제한 429) 다시 묻는 규칙(T-166). 순수 로직 — 시험 프로젝트에서도 컴파일된다.
+    /// 거절된 요청은 서버가 계산을 시작하지 않은 것이라(web loadshed) 다시 보내도 안전하다.
+    public static class RetryPolicy
+    {
+        public const int MaxRetries = 3;
+        public const float MaxDelaySeconds = 30f;
+        const float BaseDelaySeconds = 2f;
+
+        public static bool IsRetryable(long responseCode)
+        {
+            return responseCode == 503 || responseCode == 429;
+        }
+
+        /// Retry-After 의 초 값(0 이상 정수). HTTP 날짜 형식·잘못된 값은 null.
+        public static int? ParseRetryAfter(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return null;
+            string v = value.Trim();
+            if (v.Length == 0 || v.Length > 6) return null;
+            for (int i = 0; i < v.Length; i++)
+                if (v[i] < '0' || v[i] > '9') return null;
+            return int.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// attempt 번째(0부터) 다시 묻기 전 기다릴 초. jitter01 은 [0,1) 난수.
+        /// Retry-After 가 있으면 그 값 이상(흔들림은 더하기만, 최대 1.5배), 없으면 2·4·8초 × (0.5~1.5). 상한 30초.
+        public static float Delay(int attempt, string retryAfter, double jitter01)
+        {
+            if (jitter01 < 0) jitter01 = 0;
+            if (jitter01 >= 1) jitter01 = 0.999;
+            int? ra = ParseRetryAfter(retryAfter);
+            double d;
+            if (ra.HasValue)
+            {
+                d = Math.Max(1, ra.Value) * (1.0 + 0.5 * jitter01);
+            }
+            else
+            {
+                int n = Math.Max(0, Math.Min(attempt, 10));
+                d = BaseDelaySeconds * Math.Pow(2, n) * (0.5 + jitter01);
+            }
+            if (d > MaxDelaySeconds) d = MaxDelaySeconds;
+            return (float)d;
+        }
+
+        /// attempt = 이미 다시 물은 횟수. 다시 물어야 하면 true 와 기다릴 초.
+        public static bool ShouldRetry(long responseCode, int attempt, string retryAfter, double jitter01, out float delaySeconds)
+        {
+            delaySeconds = 0f;
+            if (!IsRetryable(responseCode) || attempt < 0 || attempt >= MaxRetries) return false;
+            delaySeconds = Delay(attempt, retryAfter, jitter01);
+            return true;
         }
     }
 }

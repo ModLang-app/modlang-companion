@@ -39,6 +39,7 @@
   <ModlangPackFolderBusy>같은 이름의 다른 폴더가 있어 설치하지 않았습니다.</ModlangPackFolderBusy>
   <ModlangNoPacks>받을 번역이 없습니다.</ModlangNoPacks>
   <ModlangPackFailed>번역팩을 받지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangPackFailed>
+  <ModlangServerBusy>modLang 서버가 지금 붐빕니다. 몇 분 뒤에 다시 시도해 주십시오(이미 받은 번역은 그대로 둡니다).</ModlangServerBusy>
   <ModlangSortFailed>정렬 제안을 받지 못했습니다. 잠시 후 다시 시도해 주십시오.</ModlangSortFailed>
   <ModlangSortTitle>정렬 제안</ModlangSortTitle>
   <ModlangSortChanged>순서가 바뀌는 모드: {0}개</ModlangSortChanged>

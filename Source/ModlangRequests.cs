@@ -69,24 +69,70 @@ namespace ModlangCompanion
 
         public static void Post(string path, string json, Action<UnityWebRequest> callback, int timeoutSeconds = 20)
         {
-            var req = new UnityWebRequest(BaseUrl + path, "POST");
+            SendPost(BaseUrl + path, json, callback, timeoutSeconds, 0);
+        }
+
+        static void SendPost(string url, string json, Action<UnityWebRequest> callback, int timeoutSeconds, int attempt)
+        {
+            var req = new UnityWebRequest(url, "POST");
             req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json ?? "{}"));
             req.downloadHandler = new DownloadHandlerBuffer();
             req.SetRequestHeader("Content-Type", "application/json");
             req.timeout = timeoutSeconds;
 
             var op = req.SendWebRequest();
-            ModlangPoller.Enqueue(req, op, callback);
+            ModlangPoller.Enqueue(req, op, WithRetry(callback, attempt,
+                delegate (int next) { SendPost(url, json, callback, timeoutSeconds, next); }));
         }
 
         /// 완성된 절대 URL로 GET. 호출자가 URL을 구성한다.
         public static void Get(string url, Action<UnityWebRequest> callback, int timeoutSeconds = 20)
         {
+            SendGet(url, callback, timeoutSeconds, 0);
+        }
+
+        static void SendGet(string url, Action<UnityWebRequest> callback, int timeoutSeconds, int attempt)
+        {
             var req = UnityWebRequest.Get(url);
             req.timeout = timeoutSeconds;
 
             var op = req.SendWebRequest();
-            ModlangPoller.Enqueue(req, op, callback);
+            // 우리 서버 주소일 때만 다시 묻는다(T-166).
+            string b = BaseUrl;
+            bool ours = !string.IsNullOrEmpty(b) && url != null && url.StartsWith(b, StringComparison.Ordinal);
+            ModlangPoller.Enqueue(req, op, !ours ? callback : WithRetry(callback, attempt,
+                delegate (int next) { SendGet(url, callback, timeoutSeconds, next); }));
+        }
+
+        static readonly System.Random RetryRng = new System.Random();
+
+        /// 서버가 붐벼 거절하면(503·429) Retry-After 를 지켜 흔들린 간격으로 몇 번 다시 보낸다(T-166, RetryPolicy).
+        /// 거절된 요청은 서버가 계산하지 않은 것이라 다시 보내도 안전하다. 마지막 응답(성공·실패)만 callback 으로 넘긴다.
+        static Action<UnityWebRequest> WithRetry(Action<UnityWebRequest> callback, int attempt, Action<int> resend)
+        {
+            return delegate (UnityWebRequest r)
+            {
+                float delay = 0f;
+                bool again = false;
+                try
+                {
+                    string retryAfter = r != null ? r.GetResponseHeader("Retry-After") : null;
+                    double jitter;
+                    lock (RetryRng) jitter = RetryRng.NextDouble();
+                    again = r != null && RetryPolicy.ShouldRetry(r.responseCode, attempt, retryAfter, jitter, out delay);
+                }
+                catch (Exception)
+                {
+                    again = false;
+                }
+                if (again)
+                {
+                    Log.Message("[modLang] server busy (" + r.responseCode + "), retrying in " + delay.ToString("0.0") + "s");
+                    ModlangPoller.After(delay, delegate { resend(attempt + 1); });
+                    return;
+                }
+                if (callback != null) callback(r);
+            };
         }
 
         /// 절대 URL로 JSON POST. bearerKey가 비어 있지 않으면 Authorization 헤더를 붙인다.

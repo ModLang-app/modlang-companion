@@ -39,6 +39,7 @@
   <ModlangPackFolderBusy>Not installed: another folder with the same name already exists.</ModlangPackFolderBusy>
   <ModlangNoPacks>No translations available to download.</ModlangNoPacks>
   <ModlangPackFailed>Downloads failed. Please try again later.</ModlangPackFailed>
+  <ModlangServerBusy>The modLang server is busy right now. Please try again in a few minutes (translations you already have are kept).</ModlangServerBusy>
   <ModlangSortFailed>Load order suggestion failed. Please try again later.</ModlangSortFailed>
   <ModlangSortTitle>Suggested load order</ModlangSortTitle>
   <ModlangSortChanged>Mods that change position: {0}</ModlangSortChanged>
