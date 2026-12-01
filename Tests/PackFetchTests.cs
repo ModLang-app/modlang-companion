@@ -157,6 +157,60 @@ namespace ModlangCompanion.Tests
             Program.True("fetch.mode.bundle", PackFetchLogic.UseBundle(PackFetchLogic.GetThreshold + 1));
             Program.True("fetch.concurrency", PackFetchLogic.Concurrency >= 2 && PackFetchLogic.Concurrency <= 8);
             Program.Eq("fetch.bundle.body", "{\"packs\":[\"" + plan[0].Name + "\",\"" + plan[1].Name + "\"]}", PackFetchLogic.BundleBody(plan));
+
+            RunRetryAndFallback(plan);
+        }
+
+        // T-166 — 서버가 붐비면(503·429) Retry-After 를 지켜 흔들린 간격으로 다시 묻고, 묶음이 안 되면 pack.json(서버가
+        // 더 비싼 경로) 대신 모드별 GET(내용 주소·가장자리 캐시)으로 받는다.
+        static void RunRetryAndFallback(List<PackRef> plan)
+        {
+            // ---- 다시 물을지 ----
+            Program.True("retry.code.503", RetryPolicy.IsRetryable(503));
+            Program.True("retry.code.429", RetryPolicy.IsRetryable(429));
+            Program.True("retry.code.500", !RetryPolicy.IsRetryable(500));
+            Program.True("retry.code.413", !RetryPolicy.IsRetryable(413));
+            Program.True("retry.code.0", !RetryPolicy.IsRetryable(0));
+            Program.True("retry.code.200", !RetryPolicy.IsRetryable(200));
+            float d;
+            Program.True("retry.first", RetryPolicy.ShouldRetry(503, 0, null, 0.5, out d) && d > 0f);
+            Program.True("retry.last", RetryPolicy.ShouldRetry(503, RetryPolicy.MaxRetries - 1, null, 0.5, out d));
+            Program.True("retry.exhausted", !RetryPolicy.ShouldRetry(503, RetryPolicy.MaxRetries, null, 0.5, out d));
+            Program.True("retry.notretryable", !RetryPolicy.ShouldRetry(404, 0, null, 0.5, out d));
+            Program.True("retry.max.small", RetryPolicy.MaxRetries >= 2 && RetryPolicy.MaxRetries <= 4);
+
+            // ---- Retry-After 를 지킨다(초 단위), 흔들림은 더하기만 — 서버가 말한 것보다 일찍 오지 않는다 ----
+            Program.True("retry.after.parse", RetryPolicy.ParseRetryAfter("5") == 5);
+            Program.True("retry.after.space", RetryPolicy.ParseRetryAfter(" 7 ") == 7);
+            Program.True("retry.after.bad", RetryPolicy.ParseRetryAfter("soon") == null);
+            Program.True("retry.after.empty", RetryPolicy.ParseRetryAfter("") == null && RetryPolicy.ParseRetryAfter(null) == null);
+            Program.True("retry.after.neg", RetryPolicy.ParseRetryAfter("-3") == null);
+            float lo = RetryPolicy.Delay(0, "5", 0.0);
+            float hi = RetryPolicy.Delay(0, "5", 0.999);
+            Program.True("retry.after.respected", lo >= 5f && hi >= lo && hi <= 5f * 1.5f + 0.01f);
+            Program.True("retry.after.capped", RetryPolicy.Delay(0, "3600", 0.5) <= RetryPolicy.MaxDelaySeconds + 0.01f);
+
+            // ---- 머리가 없으면 지수 간격 + 흔들림, 상한 ----
+            float a0 = RetryPolicy.Delay(0, null, 0.5);
+            float a1 = RetryPolicy.Delay(1, null, 0.5);
+            float a2 = RetryPolicy.Delay(2, null, 0.5);
+            Program.True("retry.backoff.grows", a0 > 0f && a1 > a0 && a2 > a1);
+            Program.True("retry.backoff.jitter", RetryPolicy.Delay(1, null, 0.0) < RetryPolicy.Delay(1, null, 0.99));
+            Program.True("retry.backoff.cap", RetryPolicy.Delay(20, null, 0.99) <= RetryPolicy.MaxDelaySeconds + 0.01f);
+
+            // ---- 묶음이 안 되면: pack.json 이 아니라 모드별 GET 으로 — 받은 것은 두고 못 받은 것만 ----
+            var got = new Dictionary<string, byte[]> { { plan[0].Name, new byte[] { 1 } } };
+            var rest = PackFetchLogic.NotReceived(plan, got);
+            Program.EqI("fallback.rest.count", plan.Count - 1, rest.Count);
+            Program.Eq("fallback.rest.first", plan[1].Name, rest[0].Name);
+            Program.EqI("fallback.rest.none", plan.Count, PackFetchLogic.NotReceived(plan, null).Count);
+
+            // ---- 모드별 GET 이 실패했을 때: 붐빔(503·429·413)이면 pack.json 으로 가지 않는다 ----
+            Program.True("fallback.packjson.503", !PackFetchLogic.PackJsonAfterGetFailure(503));
+            Program.True("fallback.packjson.429", !PackFetchLogic.PackJsonAfterGetFailure(429));
+            Program.True("fallback.packjson.413", !PackFetchLogic.PackJsonAfterGetFailure(413));
+            Program.True("fallback.packjson.404", PackFetchLogic.PackJsonAfterGetFailure(404)); // 낡은 주소 — 새 목록으로
+            Program.True("fallback.packjson.verify", PackFetchLogic.PackJsonAfterGetFailure(200)); // 받았지만 sha 불일치
         }
     }
 }
