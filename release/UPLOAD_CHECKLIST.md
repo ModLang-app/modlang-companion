@@ -50,3 +50,8 @@ rsync -a --exclude='.git*' --exclude='Source' --exclude='Tests' --exclude='docs'
 ## 5. 주의
 - 모드 안과 창작마당 페이지에 광고·후원 요청을 넣지 않습니다. Ludeon 로고는 쓰지 않습니다.
 - 설명문은 사실 그대로만(다운로드 수·"모든 모드 지원" 같은 표현 금지).
+
+## 6. 직접 내려받기 판과 함께 쓸 때 (T-165)
+- 창작마당 판과 GitHub Release zip 은 같은 packageId(`modlang.companion`)다. 창작마당 설명에 「직접 설치했던 분은 `Mods/modLang_Companion` 폴더를 먼저 지운 뒤 구독」 한 줄을 넣는다(README 「나중에 Steam 창작마당 판으로 옮기기」).
+- 창작마당 판에는 `About/PublishedFileId.txt` 가 생기지만 직접 배포 zip 에는 넣지 않는다(`tools/make_release.sh` 가 있으면 멈춤 — 업로드용 복사본 폴더에만 둔다).
+- 창작마당 판은 새 판 알림을 띄우지 않는다(`ModMetaData.OnSteamWorkshop`). 두 판의 `modVersion` 은 같게 유지한다.
