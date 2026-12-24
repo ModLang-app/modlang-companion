@@ -70,5 +70,5 @@ git status --short
 ## 8. 계약
 - `/v1` 응답 파싱(`MiniJson` → `CheckClient`·`SortClient`·`PackInstaller`·`LogClient`)은 `../web/docs/API.md` 를 따른다. 판정 기준: 번역 받기는 `korean == "published"` 인 slug 만, 정렬은 `order`·`fallback`·`violations` 등(`/v1/sort` 응답).
 - web 이 필드를 **추가**하는 것은 안전해야 한다(모르는 필드 무시). 이름 변경·삭제가 필요하면 web·companion 을 같은 작업에서 고치고 selftest 로 실제 서버 응답을 확인.
-- 서버 응답 파싱 단위 시험은 아직 없다(T-022) — selftest 가 실제 API 로 대신 확인한다.
+- 서버 응답 파싱은 `Tests/ContractSampleTests.cs` 가 pipeline `docs/contracts/` 의 표본으로 확인하고, selftest 가 실제 API 로 한 번 더 확인한다.
 - 결정·작업·기록은 `../pipeline/docs/decisions/`, `../pipeline/TASKS.md`, `../pipeline/docs/worklog/` 에만 쓴다.
