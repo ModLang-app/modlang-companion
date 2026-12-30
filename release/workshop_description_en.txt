@@ -7,7 +7,9 @@ Checks your mod list against modLang (https://modlang.app), shows the Korean loc
 [*][b]Mod list check[/b] — shows, per active mod, whether modLang has a Korean translation.
 [*][b]Translation packs[/b] — downloads and installs packs that modLang made itself — published as soon as they are translated; only mods whose author does not want translations, or took them down, are excluded — as a local mod folder, and activates them.
 [*][b]Compatibility patches[/b] — the check result window shows how many compatibility patches exist for your mod combination; [Install/Update] downloads them into a single local mod folder (modLang_CompatPatches) and activates it (the mod list is backed up first). Only small XML patches that modLang generated automatically and that passed its verification are offered, and your PC re-checks each one (sha256 hash and allowed patch operations only) before installing. Each patch runs only when all of its mods are active, and patches withdrawn from the server are removed on the next update. Experimental patches such as Combat Extended value alignment are downloaded only if you enable "Get experimental CE patches" in the settings (off by default).
-[*][b]Load-order suggestion[/b] — previews reordered mods, incompatible pairs, missing dependencies and mods that do not support 1.6. The order changes only when you press Apply.
+[*][b]Load-order suggestion[/b] — previews reordered mods, incompatible pairs, missing dependencies and mods that do not support your game version. The order changes only when you press Apply.
+[*][b]Mod list manager[/b] — enable, disable and reorder mods, save and load named lists, and narrow down a problem mod by halves.
+[*][b]Report a translated line[/b] — find an awkward Korean line and send a suggested fix.
 [*][b]Player.log analysis[/b] — summary, error groups and suspected mods.
 [*][b]Author portal links[/b] — opens links to modLang's pages for mod authors.
 [*][b]Personal translation[/b] — makes a Korean translation on your own PC with your own AI service key. The default is a free provider (Google Gemini); 24 presets including Groq, OpenRouter, GitHub Models, DeepSeek, OpenAI, Anthropic and Ollama (local) are available. If a daily quota runs out, progress is saved and you can resume later.
@@ -18,6 +20,8 @@ Checks your mod list against modLang (https://modlang.app), shows the Korean loc
 [*]A consent window appears on first use. [b]Until you agree, the mod makes no network requests to modLang.[/b] You can withdraw consent in the settings at any time.
 [*][b]Mod list check, packs, compatibility patches, load order[/b]: only the list of active packageIds and, when requesting packs, the slugs you asked for. No Steam ID, no personal paths, no logs.
 [*][b]Log analysis[/b]: Player.log is read only when you press the button. User folder paths (C:\Users\name, /home/name), Steam IDs, IP addresses and e-mail addresses are masked on your PC. You see the size, the number of masked items and a preview, and the log is sent only after you press Send.
+[*][b]Error reports and line reports[/b]: sent only after you review the content, tick the box and press Send. An error report contains the game version, active packageIds and a masked error summary; a line report contains the mod, the line, your suggested fix, your note and the game version.
+[*][b]Game 1.7 or later[/b]: once you have consented, the list of active packageIds is sent once at each game start to check for mods with known 1.7 problems.
 [*][b]Personal translation[/b]: the English text of mods goes only to the AI service you chose, never to modLang. The glossary is downloaded from modLang only if you have consented. Your API key is stored in plain text in the mod settings file, so do not use this on a shared PC (a warning is shown).
 [*]What the server keeps is described at: [url=https://modlang.app/privacy]https://modlang.app/privacy[/url]
 [*]No ads and no donation requests inside the mod.
@@ -28,7 +32,7 @@ Results are written only to a local mod folder on your PC (modLang_Personal_...)
 
 [h2]Compatibility and load order[/h2]
 [list]
-[*]Supported version: RimWorld [b]1.6[/b]
+[*]Supported version: RimWorld [b]1.6, 1.7[/b]
 [*]Dependencies: [b]none[/b] (works without Harmony or any other mod)
 [*]Load order: anywhere.
 [*]This mod itself does not add or change game data (Defs). If you install compatibility patches, a separate local mod (modLang_CompatPatches) changes Def values of the mods involved. Effects on saves have not been tested on real saves. After activating a pack, compatibility patches or a personal translation, restart the game.
